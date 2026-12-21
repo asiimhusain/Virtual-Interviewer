@@ -1,0 +1,9 @@
+/* Apply one proportional scale across app pages while leaving both landing views unchanged. */
+body:not(.start-page):not(.landing-page):not(.auth-page) {
+  zoom: 0.8;
+}
+
+/* Keep auth centering and pointer hit areas stable; scale the centered card itself. */
+.auth-page .auth-card {
+  zoom: 0.8;
+}

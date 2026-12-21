@@ -140,15 +140,6 @@ body.theme-dark .landing-card {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
 
-/* Ambient background on landing page: container ignores events, images interactive */
-.ambient-cluster { pointer-events: none; }
-.ambient-cluster img { pointer-events: auto; }
-
-body.interview-mode .ambient-cluster,
-body.feedback-mode .ambient-cluster {
-  display: none;
-}
-
 /* Landing Card Controls */
 .landing-controls {
   display: flex;
@@ -765,8 +756,8 @@ body.theme-dark .feedback-heading {
     padding: 6px 10px;
   }
 
-  .landing-card #start-btn.goo-button,
-  .landing-card #take-quiz-btn.goo-button {
+  .landing-card #start-btn.app-button,
+  .landing-card #take-quiz-btn.app-button {
     padding: 9px 12px;
     font-size: 13.5px;
   }
@@ -800,8 +791,8 @@ body.theme-dark .feedback-heading {
     font-size: 12px;
   }
 
-  .landing-card #start-btn.goo-button,
-  .landing-card #take-quiz-btn.goo-button {
+  .landing-card #start-btn.app-button,
+  .landing-card #take-quiz-btn.app-button {
     padding: 8px 11px;
     font-size: 12.5px;
   }
@@ -897,7 +888,7 @@ body.theme-dark .code-container {
 /* Disable hover effects on mobile (touch) only for all buttons */
 @media (hover: none) {
   button:hover,
-  .goo-button:hover,
+  .app-button:hover,
   .mic-btn:hover,
   .next-btn:hover,
   .submit-btn:hover {
@@ -906,8 +897,8 @@ body.theme-dark .code-container {
     filter: none !important;
     opacity: 1 !important;
   }
-  /* Also neutralize goo-button hover-specific variables */
-  .goo-button:hover { --a: 0 !important; --hover-y: 0 !important; --hover-scale: 0 !important; }
+  /* Also neutralize app-button hover-specific variables */
+  .app-button:hover { --a: 0 !important; --hover-y: 0 !important; --hover-scale: 0 !important; }
 }
 
 body.theme-dark .code-container:hover {
@@ -938,7 +929,7 @@ body.theme-dark .code-container code {
   inherits: true;
 }
 
-.goo-button {
+.app-button {
   --a: 0%;
   --hue: 170deg;
   --x: 50;
@@ -974,25 +965,25 @@ body.theme-dark .code-container code {
   text-decoration: none;
 }
 
-/* Reduce height of start-page primary goo-buttons (Start Demo, Login, Sign Up) by 2px */
-body.start-page .goo-button {
+/* Reduce height of start-page primary app-buttons (Start Demo, Login, Sign Up) by 2px */
+body.start-page .app-button {
   padding: 11px 16px; /* original 14px 18px -> reduce vertical padding by 2px */
 }
 
-.landing-card #start-btn.goo-button,
-.landing-card #take-quiz-btn.goo-button {
+.landing-card #start-btn.app-button,
+.landing-card #take-quiz-btn.app-button {
   padding: 12px 15px; /* make landing page Start Interview / Take Quiz buttons 2px shorter */
 }
 
-#submit-btn.goo-button {
+#submit-btn.app-button {
   padding: 10px 13px;
 }
 
-#restart-btn.goo-button {
+#restart-btn.app-button {
   padding: 11px 13px;
   font-size: 14px;
 }
-.goo-button:hover {
+.app-button:hover {
   --a: 100%;
   transition-duration: .35s;
   opacity: 1;
@@ -1001,7 +992,7 @@ body.start-page .goo-button {
 }
 
 
-.goo-button:before {
+.app-button:before {
   content: "";
   position: absolute;
   inset: 0em;
@@ -1022,12 +1013,12 @@ body.start-page .goo-button {
   border-radius: 3px;
 }
 
-.goo-button:disabled {
+.app-button:disabled {
   cursor: not-allowed;
   opacity: 1; /* keep vivid color when disabled */
 }
 
-.goo-button:disabled::before {
+.app-button:disabled::before {
   opacity: 1; /* keep glow visible at normal intensity */
 }
 
@@ -1094,7 +1085,7 @@ body.interview-mode .page-corner-leaderboard a {
 }
 
 /* Make the fixed Dashboard corner button narrower so it doesn't span too wide */
-.page-corner-dashboard .goo-button {
+.page-corner-dashboard .app-button {
   padding: 11px 13px; /* reduce horizontal/vertical padding */
   font-size: 13px;   /* slightly smaller text */
   min-width: 0;      /* allow shrinking below default content-based width */
@@ -1104,7 +1095,7 @@ body.interview-mode .page-corner-leaderboard a {
   text-transform: uppercase;
 }
 
-.page-corner-leaderboard .goo-button {
+.page-corner-leaderboard .app-button {
   padding: 11px 13px;
   font-size: 13px;
   min-width: 0;

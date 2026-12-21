@@ -144,90 +144,93 @@
     window.ivRefreshGooButtons();
   }
 
-  const ambientImages = Array.from(document.querySelectorAll('.ambient-cluster img'));
-  if (ambientImages.length) {
-    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!prefersReduced) {
-      const shuffle = (arr) => {
-        for (let i = arr.length - 1; i > 0; i -= 1) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
-      };
+  const particleCanvas = document.querySelector('.falling-particles');
+  const particleContext = particleCanvas && particleCanvas.getContext('2d');
+  if (particleContext) {
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const particles = [];
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let frameId = null;
+    let previousFrame = 0;
 
-      let order = shuffle(ambientImages.slice());
-      let index = 0;
-      let active = null;
-      const displayMs = 5000;
-      const fadeOutLeadMs = 1000;
+    const resizeCanvas = () => {
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvasWidth = window.innerWidth;
+      canvasHeight = window.innerHeight;
+      particleCanvas.width = Math.round(canvasWidth * pixelRatio);
+      particleCanvas.height = Math.round(canvasHeight * pixelRatio);
+      particleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      particles.length = 0;
 
-      const showNext = () => {
-        if (index >= order.length) {
-          order = shuffle(ambientImages.slice());
-          index = 0;
-        }
-        active = order[index];
-        index += 1;
-        active.classList.add('ambient-active');
-
-        setTimeout(() => {
-          active?.classList.remove('ambient-active');
-        }, Math.max(0, displayMs - fadeOutLeadMs));
-
-        setTimeout(() => {
-          showNext();
-        }, displayMs);
-      };
-
-      const startCycle = () => {
-        showNext();
-      };
-
-      const waitForReady = () => {
-        if (!document.body.classList.contains('heading-anim-init')) {
-          startCycle();
-          return;
-        }
-        requestAnimationFrame(waitForReady);
-      };
-
-      if (document.readyState === 'complete') {
-        waitForReady();
-      } else {
-        window.addEventListener('load', () => {
-          waitForReady();
-        }, { once: true });
+      const count = Math.max(48, Math.min(96, Math.round((canvasWidth * canvasHeight) / 16000)));
+      for (let i = 0; i < count; i += 1) {
+        particles.push({
+          x: Math.random() * canvasWidth,
+          y: Math.random() * canvasHeight,
+          radius: 0.7 + Math.random() * 0.5,
+          speed: 18 + Math.random() * 14,
+          angle: (Math.random() - 0.5) * 1.05,
+          opacity: 0.22 + Math.random() * 0.18,
+        });
       }
-    }
-  }
+    };
 
-})();
+    const drawParticles = (timestamp) => {
+      if (document.hidden) {
+        frameId = null;
+        return;
+      }
 
-// Wire the Login / Sign Up buttons (start page) to backend routes
-(function () {
-  try {
-    const authSection = document.querySelector('.start-auth');
-    if (!authSection) {
-      return;
-    }
+      const elapsed = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
+      previousFrame = timestamp;
+      particleContext.clearRect(0, 0, canvasWidth, canvasHeight);
+      const particleColor = document.body.classList.contains('theme-dark') ? '226, 232, 240' : '15, 23, 42';
 
-    const authButtons = authSection.querySelectorAll('.goo-button');
-    if (authButtons && authButtons.length >= 2) {
-      const loginBtn = authButtons[0];
-      const signupBtn = authButtons[1];
-      loginBtn.addEventListener('click', () => { window.location.href = '/login'; });
-      signupBtn.addEventListener('click', () => { window.location.href = '/signup'; });
-    } else {
-      // Fallback: detect by visible text within the auth section only
-      authSection.querySelectorAll('.goo-button').forEach((btn) => {
-        const txt = (btn.textContent || '').trim().toLowerCase();
-        if (txt === 'login') btn.addEventListener('click', () => { window.location.href = '/login'; });
-        if (txt === 'sign up' || txt === 'signup') btn.addEventListener('click', () => { window.location.href = '/signup'; });
+      particles.forEach((particle) => {
+        if (!reducedMotion) {
+          particle.y += Math.cos(particle.angle) * particle.speed * elapsed;
+          particle.x += Math.sin(particle.angle) * particle.speed * elapsed;
+          if (particle.y > canvasHeight + 2) {
+            particle.y = -2;
+            particle.x = Math.random() * canvasWidth;
+          }
+          if (particle.x < -2) particle.x = canvasWidth + 2;
+          if (particle.x > canvasWidth + 2) particle.x = -2;
+        }
+
+        particleContext.beginPath();
+        particleContext.fillStyle = `rgba(${particleColor}, ${particle.opacity})`;
+        particleContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+        particleContext.fill();
       });
-    }
-  } catch (e) {
-    // noop — keep page functional even if wiring fails
-    console.warn('Auth button wiring failed', e);
+
+      if (!reducedMotion) frameId = window.requestAnimationFrame(drawParticles);
+    };
+
+    const startParticles = () => {
+      if (!reducedMotion && frameId === null && !document.hidden) {
+        previousFrame = 0;
+        frameId = window.requestAnimationFrame(drawParticles);
+      } else if (reducedMotion) {
+        drawParticles(0);
+      }
+    };
+
+    resizeCanvas();
+    startParticles();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (reducedMotion) drawParticles(0);
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+        frameId = null;
+      } else {
+        startParticles();
+      }
+    });
   }
+
 })();

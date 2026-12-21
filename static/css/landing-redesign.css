@@ -1,0 +1,798 @@
+/* Signed-in landing page refresh. The session chart internals stay unchanged. */
+.landing-page:not(.interview-mode):not(.feedback-mode) {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(96, 165, 250, 0.12), transparent 28rem),
+    radial-gradient(ellipse at 88% 84%, rgba(99, 102, 241, 0.08), transparent 30rem),
+    #f5f7fb;
+  color: #152238;
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .app-container {
+  max-width: 1120px;
+  padding: 88px 28px 48px;
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+  max-width: 1040px;
+  gap: 28px;
+  padding: clamp(28px, 4vw, 52px);
+  border: 1px solid #e4e9f1;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 28px 80px rgba(30, 48, 79, 0.11);
+  backdrop-filter: blur(12px);
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .landing-intro {
+  max-width: 690px;
+  padding-bottom: 6px;
+}
+
+.landing-page .landing-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #2454d7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.landing-page .landing-eyebrow::before {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+}
+
+.landing-page .landing-intro h1 {
+  margin: 14px 0 9px;
+  color: #17243a;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.16;
+}
+
+.landing-page .landing-intro p {
+  max-width: 590px;
+  margin: 0;
+  color: #6c7788;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.landing-page .landing-setup {
+  padding: 21px 22px 22px;
+  border: 1px solid #e9edf4;
+  border-radius: 20px;
+  background: #f8faff;
+}
+
+.landing-page .landing-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.landing-page .landing-step {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #dbe5ff;
+  border-radius: 11px;
+  background: #edf3ff;
+  color: #2856d9;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.landing-page .landing-section-heading h2 {
+  margin: 0 0 2px;
+  color: #1a2940;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.landing-page .landing-section-heading p {
+  margin: 0;
+  color: #8791a0;
+  font-size: 12px;
+}
+
+.landing-page .landing-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.landing-page .landing-controls label {
+  min-width: 0;
+  align-items: flex-start;
+  gap: 8px;
+  color: #536074;
+  font-family: 'Poppins', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.landing-page .landing-controls label strong {
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.landing-page .landing-controls select,
+.landing-page .landing-controls input[type="number"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid #dce3ed;
+  border-radius: 12px;
+  background-color: #fff;
+  color: #26354a;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 2px 5px rgba(28, 45, 73, 0.025);
+}
+
+.landing-page .landing-controls select:focus,
+.landing-page .landing-controls input[type="number"]:focus {
+  border-color: #6b8cf0;
+  outline: 3px solid rgba(63, 105, 232, 0.13);
+}
+
+.landing-page .landing-widgets {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.landing-page .landing-widgets .badge-card {
+  align-content: start;
+  gap: 16px;
+  padding: 17px 19px;
+  border: 1px solid #e6ebf3;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.landing-page .landing-widgets .badge-title {
+  color: #6f7b8c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.landing-page .landing-widgets .badge-list {
+  gap: 8px;
+}
+
+.landing-page .landing-widgets .badge-item {
+  min-height: 42px;
+  grid-template-columns: 36px 1fr;
+  gap: 11px;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.landing-page .landing-widgets .badge-item:hover {
+  transform: translateX(2px);
+  border-color: #e6edfb;
+  background: #f7f9fd;
+}
+
+.landing-page .landing-widgets .badge-item img {
+  width: 30px;
+  height: 30px;
+}
+
+.landing-page .landing-widgets .badge-item span {
+  color: #25334a;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.landing-page .landing-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 2px;
+}
+
+.landing-page .landing-action-row > p {
+  margin: 0;
+  color: #8993a2;
+  font-size: 13px;
+}
+
+.landing-page .landing-actions,
+.landing-page .landing-actions #app {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.landing-page .landing-action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+.landing-page .landing-card #start-btn.app-button,
+.landing-page .landing-card #take-quiz-btn.app-button {
+  --button: #2553d8;
+  min-height: 46px;
+  padding: 0 19px;
+  border: 1px solid #2553d8;
+  border-radius: 13px;
+  background: #2553d8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 18px rgba(37, 83, 216, 0.18);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.landing-page .landing-card #start-btn.app-button::before,
+.landing-page .landing-card #take-quiz-btn.app-button::before {
+  border-radius: inherit;
+}
+
+.landing-page .landing-card #take-quiz-btn.app-button {
+  --button: #ffffff;
+  border-color: #d8e0ee;
+  background: #fff;
+  color: #294164;
+  box-shadow: none;
+}
+
+.landing-page .landing-card #start-btn.app-button:hover,
+.landing-page .landing-card #take-quiz-btn.app-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 22px rgba(37, 83, 216, 0.2);
+}
+
+.landing-page .landing-card #take-quiz-btn.app-button:hover {
+  border-color: #9db4f3;
+  background: #f5f8ff;
+}
+
+body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
+  background:
+    radial-gradient(ellipse at 12% 10%, rgba(59, 98, 210, 0.16), transparent 28rem),
+    radial-gradient(ellipse at 88% 84%, rgba(77, 66, 172, 0.12), transparent 30rem),
+    #101722;
+  color: #e8eef8;
+}
+
+body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+  border-color: #293649;
+  background: rgba(20, 30, 44, 0.97);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.3);
+}
+
+body.theme-dark.landing-page .landing-intro h1,
+body.theme-dark.landing-page .landing-section-heading h2 {
+  color: #eef3fb;
+}
+
+body.theme-dark.landing-page .landing-intro p,
+body.theme-dark.landing-page .landing-section-heading p,
+body.theme-dark.landing-page .landing-action-row > p {
+  color: #a1aec0;
+}
+
+body.theme-dark.landing-page .landing-setup {
+  border-color: #29384d;
+  background: #172337;
+}
+
+body.theme-dark.landing-page .landing-step {
+  border-color: #2f477a;
+  background: #20345c;
+  color: #a9c0ff;
+}
+
+body.theme-dark.landing-page .landing-controls label {
+  color: #bdc8d8;
+}
+
+body.theme-dark.landing-page .landing-controls select,
+body.theme-dark.landing-page .landing-controls input[type="number"] {
+  border-color: #35445a;
+  background-color: #111b2a;
+  color: #e6edf8;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-card {
+  border-color: #2b394b;
+  background: #151f2d;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-item span {
+  color: #e1e8f2;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-item:hover {
+  border-color: #34445b;
+  background: #1b293b;
+}
+
+body.theme-dark.landing-page .landing-card #take-quiz-btn.app-button {
+  border-color: #3b4b63;
+  background: #1c2a3d;
+  color: #dce7f9;
+}
+
+@media (max-width: 760px) {
+  .landing-page:not(.interview-mode):not(.feedback-mode) .app-container {
+    padding: 82px 18px 30px;
+  }
+
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+    gap: 22px;
+    padding: 28px 24px;
+  }
+
+  .landing-page .landing-widgets {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-page .landing-action-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .landing-page .landing-actions,
+  .landing-page .landing-actions #app {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 540px) {
+  .landing-page:not(.interview-mode):not(.feedback-mode) .app-container {
+    padding: 78px 14px 24px;
+  }
+
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+    max-width: none;
+    padding: 23px 18px;
+    border-radius: 23px;
+  }
+
+  .landing-page .landing-intro h1 {
+    font-size: 29px;
+  }
+
+  .landing-page .landing-intro p {
+    font-size: 13px;
+  }
+
+  .landing-page .landing-setup {
+    padding: 17px 14px;
+  }
+
+  .landing-page .landing-controls {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .landing-page .landing-controls select,
+  .landing-page .landing-controls input[type="number"] {
+    min-height: 44px;
+  }
+
+  .landing-page .landing-action-buttons {
+    width: 100%;
+  }
+
+  .landing-page .landing-card #start-btn.app-button,
+  .landing-page .landing-card #take-quiz-btn.app-button {
+    flex: 1 1 auto;
+  }
+}
+
+/* Warm editorial direction: paper, ink, and a little olive. */
+.landing-page:not(.interview-mode):not(.feedback-mode) {
+  background: #f3f0e8;
+  color: #302f27;
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .falling-particles {
+  display: none;
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .app-container {
+  max-width: 1180px;
+  padding-top: 94px;
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+  display: grid;
+  grid-template-columns: minmax(245px, 0.78fr) minmax(0, 1.55fr);
+  align-items: start;
+  column-gap: clamp(28px, 5vw, 66px);
+  row-gap: 28px;
+  max-width: 1080px;
+  padding: clamp(30px, 4.6vw, 58px);
+  border: 1px solid #ded8ca;
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 18px 48px rgba(59, 53, 41, 0.1), 0 2px 5px rgba(59, 53, 41, 0.04);
+}
+
+.landing-page:not(.interview-mode):not(.feedback-mode) .landing-intro {
+  grid-column: 1 / -1;
+  max-width: 720px;
+  padding: 0 0 26px;
+  border-bottom: 1px solid #eae5da;
+}
+
+.landing-page .landing-eyebrow {
+  gap: 8px;
+  color: #71805b;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+
+.landing-page .landing-eyebrow::before {
+  width: 18px;
+  height: 1px;
+}
+
+.landing-page .landing-intro h1 {
+  max-width: 680px;
+  margin: 13px 0 12px;
+  color: #302f27;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(36px, 5vw, 54px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.landing-page .landing-intro p {
+  max-width: 520px;
+  color: #787466;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.landing-page .landing-setup {
+  align-self: stretch;
+  padding: 0 0 0 19px;
+  border: 0;
+  border-left: 2px solid #b7bd9a;
+  border-radius: 0;
+  background: transparent;
+}
+
+.landing-page .landing-section-heading {
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.landing-page .landing-step {
+  width: 29px;
+  height: 29px;
+  flex-basis: 29px;
+  border: 1px solid #d9ddca;
+  border-radius: 50%;
+  background: #f1f2e8;
+  color: #67734f;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.landing-page .landing-section-heading h2 {
+  margin: 1px 0 5px;
+  color: #343329;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.landing-page .landing-section-heading p {
+  color: #898575;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.landing-page .landing-controls {
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.landing-page .landing-controls label {
+  gap: 6px;
+  color: #787466;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.landing-page .landing-controls label strong {
+  color: #605d51;
+  font-size: 10px;
+  letter-spacing: 0.11em;
+}
+
+.landing-page .landing-controls select,
+.landing-page .landing-controls input[type="number"] {
+  min-height: 44px;
+  border: 1px solid #dcd7cb;
+  border-radius: 5px;
+  background-color: #fffefa;
+  color: #36352e;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 14px;
+  box-shadow: inset 0 1px 2px rgba(65, 59, 45, 0.04);
+}
+
+.landing-page .landing-controls select:focus,
+.landing-page .landing-controls input[type="number"]:focus {
+  border-color: #87936b;
+  outline: 2px solid rgba(135, 147, 107, 0.16);
+}
+
+.landing-page .landing-widgets {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+
+.landing-page .landing-widgets .badge-card {
+  align-content: start;
+  gap: 13px;
+  padding: 15px 14px;
+  border-color: #e6e0d4;
+  border-radius: 8px;
+  background: #faf8f1;
+}
+
+.landing-page .landing-widgets .badge-title {
+  color: #777364;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.landing-page .landing-widgets .badge-list {
+  gap: 6px;
+}
+
+.landing-page .landing-widgets .badge-item {
+  grid-template-columns: 30px 1fr;
+  gap: 7px;
+  min-height: 38px;
+  padding: 3px 5px;
+  border-radius: 5px;
+}
+
+.landing-page .landing-widgets .badge-item:hover {
+  border-color: #ebe5d9;
+  background: #fffdf8;
+  transform: none;
+}
+
+.landing-page .landing-widgets .badge-item img {
+  width: 27px;
+  height: 27px;
+}
+
+.landing-page .landing-widgets .badge-item span {
+  color: #48463c;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.landing-page .landing-action-row {
+  grid-column: 1 / -1;
+  padding-top: 21px;
+  border-top: 1px solid #eae5da;
+}
+
+.landing-page .landing-action-row > p {
+  color: #827e70;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-style: italic;
+}
+
+.landing-page .landing-card #start-btn.app-button,
+.landing-page .landing-card #take-quiz-btn.app-button {
+  --button: #69764e;
+  min-height: 43px;
+  padding: 0 17px;
+  border: 1px solid #69764e;
+  border-radius: 5px;
+  background: transparent;
+  color: #fffdf8;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: none;
+}
+
+.landing-page .landing-card #start-btn.app-button::before,
+.landing-page .landing-card #take-quiz-btn.app-button::before {
+  border-radius: inherit;
+}
+
+.landing-page .landing-card #take-quiz-btn.app-button {
+  --button: #fffdf8;
+  border-color: #c9c4b5;
+  color: #555347;
+}
+
+.landing-page .landing-card #start-btn.app-button:hover,
+.landing-page .landing-card #take-quiz-btn.app-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(59, 53, 41, 0.1);
+}
+
+.landing-page .page-corner-dashboard .app-button,
+.landing-page .page-corner-leaderboard .app-button {
+  --button: #69764e;
+  border-radius: 5px;
+  color: #fffdf8;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.landing-page .page-corner-dashboard .app-button::before,
+.landing-page .page-corner-leaderboard .app-button::before {
+  border-radius: inherit;
+}
+
+body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
+  background: #25271f;
+  color: #eee9dc;
+}
+
+body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+  border-color: #4a493d;
+  background: #302f27;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+}
+
+body.theme-dark.landing-page .landing-intro {
+  border-color: #4a493d;
+}
+
+body.theme-dark.landing-page .landing-eyebrow {
+  color: #b6c18d;
+}
+
+body.theme-dark.landing-page .landing-intro h1,
+body.theme-dark.landing-page .landing-section-heading h2 {
+  color: #f1ecdf;
+}
+
+body.theme-dark.landing-page .landing-intro p,
+body.theme-dark.landing-page .landing-section-heading p,
+body.theme-dark.landing-page .landing-action-row > p {
+  color: #b9b29f;
+}
+
+body.theme-dark.landing-page .landing-setup {
+  border-color: #7b8560;
+}
+
+body.theme-dark.landing-page .landing-step {
+  border-color: #606a49;
+  background: #414733;
+  color: #d3dcb0;
+}
+
+body.theme-dark.landing-page .landing-controls label,
+body.theme-dark.landing-page .landing-controls label strong {
+  color: #c9c3b3;
+}
+
+body.theme-dark.landing-page .landing-controls select,
+body.theme-dark.landing-page .landing-controls input[type="number"] {
+  border-color: #5a594c;
+  background: #282820;
+  color: #eee9dc;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-card {
+  border-color: #4a493d;
+  background: #292920;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-item span {
+  color: #e5dfd0;
+}
+
+body.theme-dark.landing-page .landing-widgets .badge-item:hover {
+  border-color: #535244;
+  background: #333328;
+}
+
+body.theme-dark.landing-page .landing-action-row {
+  border-color: #4a493d;
+}
+
+body.theme-dark.landing-page .landing-card #take-quiz-btn.app-button {
+  --button: #302f27;
+  border-color: #777261;
+  color: #eee9dc;
+}
+
+@media (max-width: 880px) {
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+    grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 28px;
+  }
+
+  .landing-page .landing-widgets {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .landing-page:not(.interview-mode):not(.feedback-mode) .app-container {
+    padding-top: 82px;
+  }
+
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+    grid-template-columns: 1fr;
+    row-gap: 23px;
+    padding: 28px 24px;
+  }
+
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-intro,
+  .landing-page .landing-action-row {
+    grid-column: auto;
+  }
+
+  .landing-page .landing-intro h1 {
+    font-size: clamp(35px, 10vw, 48px);
+  }
+
+  .landing-page .landing-widgets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .landing-page .landing-action-row {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-page:not(.interview-mode):not(.feedback-mode) .landing-card {
+    padding: 24px 18px;
+  }
+
+  .landing-page .landing-widgets {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-page .landing-action-row {
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .landing-page .landing-actions,
+  .landing-page .landing-actions #app,
+  .landing-page .landing-action-buttons {
+    width: 100%;
+  }
+}

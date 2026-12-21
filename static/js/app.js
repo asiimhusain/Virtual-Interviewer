@@ -13,38 +13,12 @@ class VirtualInterviewer {
         this.showAnswerWarning = false;
         this.recognition = null;
         this.finalTranscript = '';
-        this.femaleVoice = null;
         this.difficulty = 'Easy';
         this.questionTimerId = null;
         this.questionTimeRemaining = 0;
         
         this.initializeEventListeners();
         this.hideSplashScreen();
-        this.loadVoices();
-    }
-
-    loadVoices() {
-        const loadVoices = () => {
-            const voices = window.speechSynthesis.getVoices();
-            const femaleVoice = 
-                voices.find(v => v.name === "Google US English Female") ||      
-                voices.find(v => v.name === "Microsoft Zira Desktop") ||       
-                voices.find(v => v.name === "Samantha") ||                    
-                voices.find(v => v.name.includes("Female")) ||         
-                voices.find(v => v.name.includes("Zira")) ||      
-                voices.find(v => v.name.includes("Karen")) ||             
-                voices.find(v => v.name.includes("Tessa")) ||              
-                voices.find(v => v.name.includes("Moira")) ||                  
-                voices.find(v => !v.name.includes("Male") && !v.name.includes("David"));
-            
-            this.femaleVoice = femaleVoice || null;
-        };
-
-        if (window.speechSynthesis.getVoices().length > 0) {
-            loadVoices();
-        } else {
-            window.speechSynthesis.onvoiceschanged = loadVoices;
-        }
     }
 
     hideSplashScreen() {
@@ -395,12 +369,12 @@ class VirtualInterviewer {
                     Starting
                 </div>
             `;
-            startButton.style.cursor = 'none';
+            startButton.style.cursor = 'progress';
         } else {
             // Re-enable button and show normal text
             startButton.disabled = false;
-            startButton.innerHTML = 'Start Interview';
-            startButton.style.cursor = 'none';
+            startButton.innerHTML = 'AI Interview';
+            startButton.style.cursor = '';
             if (startButton && typeof startButton.__gooRefresh === 'function') {
                 requestAnimationFrame(() => {
                     if (!startButton.disabled) {
@@ -429,11 +403,11 @@ class VirtualInterviewer {
                     Preparing
                 </div>
             `;
-            quizButton.style.cursor = 'none';
+            quizButton.style.cursor = 'progress';
         } else {
             quizButton.disabled = false;
             quizButton.innerHTML = 'Take Quiz';
-            quizButton.style.cursor = 'none';
+            quizButton.style.cursor = '';
             if (typeof quizButton.__gooRefresh === 'function') {
                 requestAnimationFrame(() => {
                     if (!quizButton.disabled) {
@@ -452,7 +426,6 @@ class VirtualInterviewer {
         }
 
         this.stopMic();
-        window.speechSynthesis.cancel();
 
         const answerBox = document.getElementById('answer-box');
         const warning = document.getElementById('answer-warning');
@@ -543,6 +516,7 @@ class VirtualInterviewer {
                 submitButton.disabled = false;
                 const isLastQuestion = this.currentQuestionIndex + 1 >= this.questions.length;
                 submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
+                submitButton.classList.toggle('is-final-action', isLastQuestion);
             }
 
             if (!submissionCompleted) {
@@ -572,12 +546,8 @@ class VirtualInterviewer {
             <div class="question-timer" id="question-timer" aria-live="polite">
                 <span class="timer-value" id="question-timer-value">${timerDisplay}</span>
             </div>
-            <p style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+            <p class="question-heading">
                 <strong>Question ${index + 1}:</strong>
-                <img src="/static/assets/icons/speaker.png" alt="Speak" 
-                     onclick="virtualInterviewer.speakQuestion('${this.escapeHtml(question)}')"
-                     style="width: 30px; height: 30px; cursor: pointer;" 
-                     title="Click to listen">
             </p>
             <div>${this.formatQuestionWithCode(question)}</div>
         `;
@@ -586,30 +556,11 @@ class VirtualInterviewer {
         if (submitButton) {
             const isLastQuestion = index + 1 >= this.questions.length;
             submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
+            submitButton.classList.toggle('is-final-action', isLastQuestion);
             submitButton.disabled = false;
         }
 
         this.startQuestionTimer(duration);
-    }
-
-    speakQuestion(question) {
-        const synth = window.speechSynthesis;
-
-        if (synth.speaking) {
-            synth.cancel();
-            return;
-        }
-
-        const utterance = new SpeechSynthesisUtterance(question);
-        utterance.lang = "en-US";
-        utterance.rate = 1;
-        
-        // Use female voice if available
-        if (this.femaleVoice) {
-            utterance.voice = this.femaleVoice;
-        }
-
-        synth.speak(utterance);
     }
 
     handleStartListening() {
@@ -716,7 +667,6 @@ class VirtualInterviewer {
 
     handleBack() {
         this.stopMic();
-        window.speechSynthesis.cancel(); 
         
         if (this.currentSession) {
             fetch(`/api/end_session/${this.currentSession}`, { method: 'DELETE' });
@@ -739,7 +689,6 @@ class VirtualInterviewer {
 
     handleRestart() {
         this.stopMic();
-        window.speechSynthesis.cancel(); 
         
         this.resetInterview();
         document.getElementById('results-section').style.display = 'none';
@@ -771,7 +720,6 @@ class VirtualInterviewer {
         document.getElementById('answer-box').value = '';
         this.finalTranscript = '';
         this.stopMic();
-        window.speechSynthesis.cancel();
         this.clearQuestionTimer();
         this.questionTimeRemaining = 0;
         this.updateQuestionTimerDisplay();
@@ -1014,18 +962,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     // Force reflow for initial states
     left.offsetWidth; right.offsetWidth; bar.offsetWidth;
 
-    // Sequence: fade in separator line after 1000ms, then start word reveal after line fully visible
+    // Reveal the separator, BOT, and INTERVIEW in about 2.65 seconds.
     setTimeout(()=>{
         bar.style.opacity='1';
-        // After line fade completes (~700ms), start BOT then INTERV
+        // Start BOT after the separator finishes fading in.
         setTimeout(()=>{
-            right.style.transition='clip-path 1000ms cubic-bezier(.4,0,.2,1)';
+            right.style.transition='clip-path 700ms cubic-bezier(.4,0,.2,1)';
             right.style.clipPath='inset(0 0 0 0)';
             right.addEventListener('transitionend', function handler(e){
                 if(e.propertyName!=='clip-path') return;
                 right.removeEventListener('transitionend', handler);
                 setTimeout(()=>{
-                    left.style.transition='clip-path 1000ms cubic-bezier(.4,0,.2,1)';
+                    left.style.transition='clip-path 850ms cubic-bezier(.4,0,.2,1)';
                     left.style.clipPath='inset(0 0 0 0)';
                     left.addEventListener('transitionend', function endLeft(ev){
                         if(ev.propertyName!=='clip-path') return;
@@ -1033,10 +981,10 @@ document.addEventListener('DOMContentLoaded',()=>{
                         body.classList.remove('heading-anim-init');
                         revealSubheading();
                     });
-                },150);
+                },100);
             });
-        },750); // delay matches bar fade duration for clean staging
-    },1000);
+        },500);
+    },500);
 });
 
 if (typeof module !== 'undefined' && module.exports) {

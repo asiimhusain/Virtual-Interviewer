@@ -315,8 +315,8 @@
         <h3 id="confirm-title" class="confirm-title">Submit Quiz</h3>
         <p class="confirm-text">Not Allowed to Modify the Answers. Are You Sure</p>
         <div class="confirm-actions">
-          <button type="button" class="goo-button" data-goo-magnet="off" id="confirm-cancel">Cancel</button>
-          <button type="button" class="goo-button" data-goo-magnet="off" id="confirm-continue">Continue</button>
+          <button type="button" class="app-button"  id="confirm-cancel">Cancel</button>
+          <button type="button" class="app-button"  id="confirm-continue">Continue</button>
         </div>
       </div>
     `
@@ -654,7 +654,7 @@
             doc.setTextColor(255, 255, 255)
             doc.setFont('helvetica', 'bold')
             doc.setFontSize(34)
-            doc.text('IntervBot', margin, 80)
+            doc.text('InterviewBot', margin, 80)
             doc.setFontSize(11)
             doc.setFont('helvetica', 'normal')
             const participant = quizState?.userName || quizState?.user || 'Participant'

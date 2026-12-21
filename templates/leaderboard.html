@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Leaderboard • IntervBot</title>
+    <title>Leaderboard • InterviewBot</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard-calm.css', v='calm-1') }}" />
         <script>
             window.IS_AUTHENTICATED = {{ 'true' if session.get('user_id') else 'false' }};
         </script>
@@ -40,7 +43,7 @@
             <div>
                 <h1 class="leaderboard-title">Leaderboard</h1>
             </div>
-            <a class="leaderboard-back" href="{{ url_for('landing') }}">BACK</a>
+            <a class="leaderboard-back" href="{{ url_for('landing') if session.get('user_id') else url_for('start_page') }}">Back to practice</a>
         </header>
 
         {% if leaderboard_entries %}
@@ -124,7 +127,6 @@
     </div>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
     <script src="{{ url_for('static', filename='js/back-logout.js') }}"></script>
 </body>
 </html>

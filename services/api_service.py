@@ -507,6 +507,9 @@ def fetch_unique_interview_questions(count, role, difficulty):
                 seen_keys.add(key)
                 questions.append(q)
                 added = True
+        elif not q or q == "Loading...":
+            # Stop retrying an unavailable AI provider and continue with the local bank.
+            break
         if not added:
             retries += 1
             if retries % 3 == 0:
@@ -516,6 +519,8 @@ def fetch_unique_interview_questions(count, role, difficulty):
         dataset = _load_question_dataset()
         if isinstance(dataset, list):
             matches = [item for item in dataset if item.get('role') == normalized_role and item.get('difficulty') == normalized_difficulty]
+            if not matches and normalized_role == "General Interview":
+                matches = [item for item in dataset if item.get('difficulty') == normalized_difficulty]
             random.shuffle(matches)
 
             for item in matches:

@@ -307,7 +307,7 @@ body.theme-dark .quiz-option:hover {
   min-height: 56px; /* reserve space for nav controls including the submit button */
 }
 
-.quiz-nav .goo-button {
+.quiz-nav .app-button {
   min-width: 150px;
   padding-inline: 18px;
 }
@@ -340,7 +340,7 @@ body.theme-dark .quiz-nav-text {
 }
 
 /* Ensure submit button size is fixed so toggling visibility won't shift layout */
-.quiz-nav-right .goo-button {
+.quiz-nav-right .app-button {
   min-width: 140px;
   height: 40px;
   padding: 8px 14px;
@@ -349,8 +349,8 @@ body.theme-dark .quiz-nav-text {
   justify-content: center;
 }
 
-/* Ensure the quiz submit button rule overrides the more general .quiz-nav .goo-button rule */
-.quiz-nav .quiz-submit-center {
+/* Ensure the quiz submit button rule overrides the more general .quiz-nav .app-button rule */
+.quiz-nav .quiz-submit-center.app-button {
   min-width: 105px;
   padding-inline: 8px;
   height: 39px;
@@ -407,7 +407,7 @@ body.theme-dark .confirm-text {
   gap: 12px;
   justify-content: center;
 }
-.confirm-actions .goo-button {
+.confirm-actions .app-button {
   padding: 10px 12px;
   font-size: 14px;
   min-width: 80px;
@@ -618,7 +618,7 @@ body.theme-dark .not-attempted { color: #94a3b8 }
   .quiz-nav {
     flex-direction: column;
   }
-  .quiz-nav .goo-button {
+  .quiz-nav .app-button {
     width: 100%;
   }
 }
@@ -642,14 +642,14 @@ body.theme-dark .not-attempted { color: #94a3b8 }
   .quiz-shell .quiz-nav #prev-question-btn { order: 1; text-align: left; }
   .quiz-shell .quiz-nav .quiz-submit-center { order: 2; flex: 0 0 auto; }
   /* Mobile-only narrower submit button */
-  .quiz-shell .quiz-nav .quiz-submit-center {
+  .quiz-shell .quiz-nav .quiz-submit-center.app-button {
     width: auto;
     min-width: 78px; /* reduced from prior 105px */
     padding: 6px 10px;
   }
   .quiz-shell .quiz-nav #next-question-btn { order: 3; text-align: right; }
 }
-/* intentionally no overrides for .goo-button here to ensure exact match with landing buttons */
+/* intentionally no overrides for .app-button here to ensure exact match with landing buttons */
 
 .quiz-result {
   text-align: center;

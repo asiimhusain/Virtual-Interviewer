@@ -1,0 +1,144 @@
+/* Interview-only audio and question navigation controls. */
+body.interview-mode .question-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: #26352f;
+  font-size: 15px;
+}
+
+body.theme-dark.interview-mode .question-heading {
+  color: #edf1e9;
+}
+
+body.interview-mode .answer-input-wrapper {
+  position: relative;
+}
+
+body.interview-mode #mic-icon-btn.mic-icon-btn {
+  top: auto;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  padding: 0;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: transform 160ms ease;
+}
+
+body.interview-mode #mic-icon-btn.mic-icon-btn:hover {
+  transform: translateY(-1px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.interview-mode #mic-icon-btn.mic-icon-btn:focus-visible {
+  outline: 3px solid rgba(140, 157, 109, 0.3);
+  outline-offset: 3px;
+}
+
+body.interview-mode #mic-icon-btn svg {
+  width: 22px;
+  height: 22px;
+  color: #315f47;
+}
+
+body.theme-dark.interview-mode #mic-icon-btn.mic-icon-btn {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.theme-dark.interview-mode #mic-icon-btn.mic-icon-btn:hover {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.theme-dark.interview-mode #mic-icon-btn svg {
+  color: #dcebdc;
+}
+
+body.interview-mode #submit-btn.app-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 20px;
+  border: 1px solid #677a52;
+  border-radius: 12px;
+  background: #74865d;
+  color: #fffefa;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 3px 0 #566644, 0 7px 14px rgba(50, 65, 44, 0.14);
+  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+body.interview-mode #submit-btn.app-button::after {
+  content: '→';
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 160ms ease;
+}
+
+body.interview-mode #submit-btn.app-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: #5e7049;
+  background: #65784f;
+  box-shadow: 0 4px 0 #566644, 0 10px 18px rgba(50, 65, 44, 0.17);
+}
+
+body.interview-mode #submit-btn.app-button:not(:disabled):hover::after {
+  transform: translateX(2px);
+}
+
+body.interview-mode #submit-btn.app-button:focus-visible {
+  outline: 3px solid rgba(140, 157, 109, 0.32);
+  outline-offset: 3px;
+}
+
+body.interview-mode #submit-btn.app-button:disabled::after {
+  content: none;
+}
+
+body.theme-dark.interview-mode #submit-btn.app-button {
+  border-color: #8ba174;
+  background: #74865d;
+  box-shadow: 0 3px 0 #526144, 0 7px 14px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 600px) {
+  body.interview-mode .question-heading {
+    font-size: 14px;
+  }
+
+  body.interview-mode #mic-icon-btn.mic-icon-btn {
+    right: 10px;
+    bottom: 10px;
+    width: 38px;
+    height: 38px;
+  }
+
+  body.interview-mode #submit-btn.app-button {
+    min-height: 43px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.interview-mode #mic-icon-btn.mic-icon-btn,
+  body.interview-mode #submit-btn.app-button,
+  body.interview-mode #submit-btn.app-button::after {
+    transition: none;
+  }
+}

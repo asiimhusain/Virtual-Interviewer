@@ -871,12 +871,12 @@ def _send_otp_email(recipient_email, otp_code):
     if not SMTP_EMAIL or not SMTP_APP_PASSWORD:
         raise RuntimeError('SMTP credentials are not configured. Set SMTP_EMAIL_ADDRESS and SMTP_APP_PASSWORD.')
 
-    subject = 'Your IntervBot verification code'
+    subject = 'Your InterviewBot verification code'
     body = (
         f"Hello,\n\n"
         f"Your One Time Password is: {otp_code}\n"
         f"This code expires in 5 minutes. If you did not request it, you can ignore this message.\n\n"
-        f"Thanks,\nIntervBot"
+        f"Thanks,\nInterviewBot"
     )
 
     message = MIMEText(body)
@@ -903,14 +903,14 @@ def _send_reset_password_email(recipient_email, temp_password):
     if not SMTP_EMAIL or not SMTP_APP_PASSWORD:
         raise RuntimeError('SMTP credentials are not configured. Set SMTP_EMAIL_ADDRESS and SMTP_APP_PASSWORD.')
 
-    subject = 'Your IntervBot temporary password'
+    subject = 'Your InterviewBot temporary password'
     body = (
         "Hello,\n\n"
-        "We received a request to reset your IntervBot account password.\n\n"
+        "We received a request to reset your InterviewBot account password.\n\n"
         f"Your new temporary password is: {temp_password}\n"
         "Please sign in using this password and change it after logging in.\n\n"
         "If you did not request a password reset, you can safely ignore this email.\n\n"
-        "Thanks,\nIntervBot"
+        "Thanks,\nInterviewBot"
     )
 
     message = MIMEText(body)
@@ -987,13 +987,16 @@ _signup_form = """
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Signup • IntervBot</title>
+        <title>Signup • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='landing-5') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-size-6') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
-    <body class="auth-page">
+    <body class="auth-page auth-signup-page">
         <script>
             (function () {
                 try {
@@ -1090,9 +1093,11 @@ _signup_form = """
         </div>
         {% endif %}
         {% endwith %}
-        <main class="auth-card">
+        <main class="auth-card auth-card--single">
+            <div class="auth-brand-line"><span class="auth-brand-symbol" aria-hidden="true">IB</span><span>InterviewBot</span></div>
             <div class="auth-header">
                 <h1 class="auth-title">Create Your Account</h1>
+                <p class="auth-desc">Set up your profile and start practicing.</p>
             </div>
             
 
@@ -1148,7 +1153,7 @@ _signup_form = """
                         </div>
 
                                         <div class="auth-actions">
-                                            <button class="goo-button" type="submit" data-goo-magnet="off" data-submit-progress>
+                                            <button class="start-auth-link auth-text-submit" type="submit" data-submit-progress>
                                                 <span class="auth-spinner" aria-hidden="true"></span>
                                                 <span class="auth-submit-text">SIGN UP</span>
                                             </button>
@@ -1157,18 +1162,7 @@ _signup_form = """
                                             <a href="{{ url_for('login') }}" class="auth-footer-link">Already have an account. Login</a>
                                         </div>
                     </form>
-                            <!-- inline goo SVG filter (required by .goo-button before pseudo) -->
-                            <svg width="0" height="0" style="position: absolute;">
-                                <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feComponentTransfer>
-                                        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-                                    </feComponentTransfer>
-                                    <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-                                    <feComponentTransfer>
-                                        <feFuncA type="table" tableValues="-5 11"></feFuncA>
-                                    </feComponentTransfer>
-                                </filter>
-                            </svg>
+                            
 
         </main>
         <script>
@@ -1208,7 +1202,6 @@ _signup_form = """
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1220,13 +1213,16 @@ _login_form = """
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Login • IntervBot</title>
+        <title>Login • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='landing-5') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-size-6') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
-    <body class="auth-page">
+    <body class="auth-page auth-login-page">
         <script>
             (function () {
                 try {
@@ -1323,30 +1319,11 @@ _login_form = """
         </div>
         {% endif %}
         {% endwith %}
-        <div id="demo-credentials-popup" class="demo-credentials-popup" role="dialog" aria-modal="false" aria-hidden="false" aria-labelledby="demo-credentials-title" data-visible="true" tabindex="-1">
-            <div class="demo-credentials-header">
-                <h2 id="demo-credentials-title">Demo Account</h2>
-                <button type="button" class="demo-credentials-close" aria-label="Close demo credentials" data-demo-close>X</button>
-            </div>
-            <div class="demo-credentials-body">
-                <dl class="demo-credentials-list">
-                    <div class="demo-credentials-row">
-                        <dt>Email</dt>
-                        <dd data-demo-email>fovok22867@iaciu.com</dd>
-                    </div>
-                    <div class="demo-credentials-row">
-                        <dt>Password</dt>
-                        <dd data-demo-password>testuser1</dd>
-                    </div>
-                </dl>
-            </div>
-            <div class="demo-credentials-actions">
-                <button type="button" class="demo-credentials-link" data-demo-fill>Fill Credentials</button>
-            </div>
-        </div>
-        <main class="auth-card">
+        <main class="auth-card auth-card--single">
+            <div class="auth-brand-line"><span class="auth-brand-symbol" aria-hidden="true">IB</span><span>InterviewBot</span></div>
             <div class="auth-header">
                 <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-desc">Sign in to continue your practice.</p>
             </div>
             
 
@@ -1360,7 +1337,7 @@ _login_form = """
                                         <circle cx="12" cy="7" r="4"></circle>
                                     </svg>
                                 </span>
-                                <input class="auth-input" type="text" name="email" id="loginEmail" placeholder="Enter email or username" autocomplete="username" required />
+                                <input class="auth-input" type="text" name="email" id="loginEmail" placeholder="Enter email or username" autocomplete="username" value="fovok22867@iaciu.com" required />
                             </div>
                         </div>
                         <div class="auth-field login-field auth-password-field">
@@ -1372,7 +1349,7 @@ _login_form = """
                                         <circle cx="16.5" cy="7.5" r=".5"></circle>
                                     </svg>
                                 </span>
-                                <input class="auth-input" type="password" name="password" id="loginPassword" placeholder="Enter password" required />
+                                <input class="auth-input" type="password" name="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" value="testuser1" required />
                                 <button class="password-toggle" type="button" data-password-toggle="loginPassword" data-visible="false" aria-label="Show password" aria-pressed="false">
                                     <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7" />
@@ -1392,7 +1369,7 @@ _login_form = """
                         </div>
 
                                         <div class="auth-actions">
-                                            <button class="goo-button" type="submit" data-goo-magnet="off" data-login-progress>
+                                            <button class="start-auth-link auth-text-submit" type="submit" data-login-progress>
                                                 <span class="auth-spinner" aria-hidden="true"></span>
                                                 <span class="auth-submit-text">LOGIN</span>
                                             </button>
@@ -1416,18 +1393,7 @@ _login_form = """
                                         <div style="text-align:center; margin-top:0; font-weight:600;">
                                             <a href="{{ url_for('signup') }}" class="auth-footer-link">Don't have account. Sign Up</a>
                                         </div>
-                            <!-- inline goo SVG filter (required by .goo-button before pseudo) -->
-                            <svg width="0" height="0" style="position: absolute;">
-                                <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-                                    <feComponentTransfer>
-                                        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-                                    </feComponentTransfer>
-                                    <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-                                    <feComponentTransfer>
-                                        <feFuncA type="table" tableValues="-5 11"></feFuncA>
-                                    </feComponentTransfer>
-                                </filter>
-                            </svg>
+                            
                     </form>
 
         </main>
@@ -1456,77 +1422,11 @@ _login_form = """
                         var t = btn.querySelector('.auth-submit-text');
                         if (t) t.textContent = 'Logging';
                     });
-                    var demoPopup = document.getElementById('demo-credentials-popup');
-                    if (demoPopup) {
-                        var closeBtn = demoPopup.querySelector('[data-demo-close]');
-                        var fillBtn = demoPopup.querySelector('[data-demo-fill]');
-                        var emailDisplay = demoPopup.querySelector('[data-demo-email]');
-                        var passwordDisplay = demoPopup.querySelector('[data-demo-password]');
-                        var emailInput = document.getElementById('loginEmail');
-                        var passwordInput = document.getElementById('loginPassword');
-
-                        var focusPopup = function () {
-                            var target = closeBtn || fillBtn || demoPopup;
-                            if (target && typeof target.focus === 'function') {
-                                target.focus({ preventScroll: true });
-                            }
-                        };
-
-                        var hidePopup = function () {
-                            demoPopup.dataset.visible = 'false';
-                            demoPopup.setAttribute('aria-hidden', 'true');
-                            document.removeEventListener('keydown', onPopupEsc);
-                        };
-
-                        var showPopup = function () {
-                            demoPopup.dataset.visible = 'true';
-                            demoPopup.setAttribute('aria-hidden', 'false');
-                            document.addEventListener('keydown', onPopupEsc);
-                            focusPopup();
-                        };
-
-                        var onPopupEsc = function (event) {
-                            if (event.key === 'Escape') {
-                                event.preventDefault();
-                                hidePopup();
-                            }
-                        };
-
-                        if (closeBtn) {
-                            closeBtn.addEventListener('click', function (event) {
-                                event.preventDefault();
-                                hidePopup();
-                            });
-                        }
-
-                        if (fillBtn) {
-                            fillBtn.addEventListener('click', function (event) {
-                                event.preventDefault();
-                                var emailValue = (emailDisplay && emailDisplay.textContent || '').trim();
-                                var passwordValue = (passwordDisplay && passwordDisplay.textContent || '').trim();
-                                if (emailInput) {
-                                    emailInput.value = emailValue;
-                                }
-                                if (passwordInput) {
-                                    passwordInput.value = passwordValue;
-                            showPopup();
-                                }
-                                hidePopup();
-                                if (emailInput && typeof emailInput.focus === 'function') {
-                                    emailInput.focus({ preventScroll: true });
-                                }
-                            });
-                        }
-
-                        // Show popup immediately on page load
-                        showPopup();
-                    }
                 }
             })();
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1539,10 +1439,12 @@ _verify_otp_form = """
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Verify Email • IntervBot</title>
+        <title>Verify Email • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
     </head>
     <body class="auth-page">
         <script>
@@ -1669,7 +1571,7 @@ _verify_otp_form = """
                     </div>
                 </div>
                 <div class="auth-actions">
-                    <button class="goo-button" type="submit" data-goo-magnet="off" data-verify-progress>
+                    <button class="app-button" type="submit"  data-verify-progress>
                         <span class="auth-spinner" aria-hidden="true"></span>
                         <span class="auth-submit-text">VERIFY</span>
                     </button>
@@ -1679,17 +1581,7 @@ _verify_otp_form = """
                 Didn't get the code?
                 <a href="{{ url_for('signup') }}" class="auth-footer-link">Try Signing Up Again</a>
             </div>
-            <svg width="0" height="0" style="position: absolute;">
-                <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-                    <feComponentTransfer>
-                        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-                    </feComponentTransfer>
-                    <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-                    <feComponentTransfer>
-                        <feFuncA type="table" tableValues="-5 11"></feFuncA>
-                    </feComponentTransfer>
-                </filter>
-            </svg>
+            
         </main>
         <script>
             (function(){
@@ -1709,7 +1601,6 @@ _verify_otp_form = """
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1722,10 +1613,12 @@ _forgot_password_form = """
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Forgot Password • IntervBot</title>
+        <title>Forgot Password • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
     </head>
     <body class="auth-page">
         <script>
@@ -1844,7 +1737,7 @@ _forgot_password_form = """
                     </div>
                 </div>
                 <div class="auth-actions">
-                    <button class="goo-button" type="submit" data-goo-magnet="off" aria-live="polite" data-reset-progress>
+                    <button class="app-button" type="submit"  aria-live="polite" data-reset-progress>
                         <span class="auth-spinner" aria-hidden="true"></span>
                         <span class="auth-submit-text">SEND</span>
                     </button>
@@ -1854,21 +1747,10 @@ _forgot_password_form = """
                 Try Your Password?
                 <a href="{{ url_for('login') }}" class="auth-footer-link">Back to login</a>
             </div>
-            <svg width="0" height="0" style="position: absolute;">
-                <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-                    <feComponentTransfer>
-                        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-                    </feComponentTransfer>
-                    <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-                    <feComponentTransfer>
-                        <feFuncA type="table" tableValues="-5 11"></feFuncA>
-                    </feComponentTransfer>
-                </filter>
-            </svg>
+            
         </main>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
         <script>
             // Disable the submit button and show a spinner while sending
@@ -3273,4 +3155,6 @@ def handle_server_error(error):
     return render_template('404.html'), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    from waitress import serve
+
+    serve(app, host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '5000')))

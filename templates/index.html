@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page == 'start' %}IntervBot • Practice Smarter{% elif page == 'quiz' %}Quiz | Virtual Interviewer{% elif page == 'admin' %}{{ title or 'Admin Panel' }} • IntervBot{% else %}Virtual Interviewer{% endif %}</title>
+    <title>{% if page == 'start' %}InterviewBot • Practice Smarter{% elif page == 'quiz' %}Quiz | Virtual Interviewer{% elif page == 'admin' %}{{ title or 'Admin Panel' }} • InterviewBot{% else %}Virtual Interviewer{% endif %}</title>
     {% if page == 'admin' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
@@ -11,11 +11,15 @@
     {% else %}
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='heading-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='calm-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='controls-7') }}">
     {% if page == 'quiz' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='underline-1') }}">
     {% endif %}
     {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='2') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -24,7 +28,7 @@
       })();
     </script>
 </head>
-  <body data-is-authenticated="{{ 'true' if session.get('user_id') else 'false' }}"{% if page == 'start' %} class="start-page"{% elif page == 'quiz' %} class="quiz-page"{% elif page == 'admin' %} class="admin-body"{% endif %}>
+  <body data-is-authenticated="{{ 'true' if session.get('user_id') else 'false' }}"{% if page == 'start' %} class="start-page"{% elif page == 'quiz' %} class="quiz-page"{% elif page == 'admin' %} class="admin-body"{% else %} class="landing-page"{% endif %}>
   <script>
     (function () {
       try {
@@ -103,57 +107,24 @@
   </script>
   {% endif %}
   <div class="start-shell">
-    <h1 class="start-heading" aria-label="INTERVBOT"><span class="start-heading-left">INTERV</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
+    <canvas class="falling-particles" aria-hidden="true"></canvas>
+    <h1 class="start-heading" aria-label="INTERVIEWBOT"><span class="start-heading-left">INTERVIEW</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
     <p class="start-subheading" aria-live="polite">Smart Virtual Interviewer</p>
     <a class="start-cta" href="{{ url_for('login') }}" aria-label="Proceed">Proceed</a>
 
-    <div class="ambient-cluster" aria-hidden="true">
-      <img src="{{ url_for('static', filename='assets/demo1.png') }}" alt="" class="ambient ambient-1" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo2.png') }}" alt="" class="ambient ambient-2" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo3.png') }}" alt="" class="ambient ambient-3" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo4.png') }}" alt="" class="ambient ambient-4" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo5.png') }}" alt="" class="ambient ambient-5" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo6.png') }}" alt="" class="ambient ambient-6" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo7.png') }}" alt="" class="ambient ambient-7" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo8.png') }}" alt="" class="ambient ambient-8" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo9.png') }}" alt="" class="ambient ambient-9" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo10.png') }}" alt="" class="ambient ambient-10" loading="lazy" />
-      <img src="{{ url_for('static', filename='assets/demo11.png') }}" alt="" class="ambient ambient-11" loading="lazy" />
-    </div>
-
-
-    <div class="start-auth">
-      <main class="dark start-auth-main">
-        <div>
-          <button class="goo-button" type="button" data-goo-magnet="off">LOGIN</button>
-        </div>
-      </main>
-      <main class="dark start-auth-main">
-        <div>
-          <button class="goo-button" type="button" data-goo-magnet="off">SIGNUP</button>
-        </div>
-      </main>
-    </div>
+    <nav class="start-auth" aria-label="Account">
+      <a class="start-auth-link" href="{{ url_for('login') }}">LOGIN</a>
+      <a class="start-auth-link" href="{{ url_for('signup') }}">SIGNUP</a>
+    </nav>
 
   </div>
 
-  <svg width="0" height="0" style="position: absolute;">
-    <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-      <feComponentTransfer>
-        <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-      </feComponentTransfer>
-      <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-      <feComponentTransfer>
-        <feFuncA type="table" tableValues="-5 11"></feFuncA>
-      </feComponentTransfer>
-    </filter>
-  </svg>
+  
 
   <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js', v='heading-2') }}"></script>
+  <script src="{{ url_for('static', filename='js/start.js', v='landing-3') }}"></script>
     {% elif page == 'quiz' %}
     <div class="quiz-shell">
         <header class="quiz-header">
@@ -166,7 +137,7 @@
 
         <div class="quiz-nav">
             <span id="prev-question-btn" class="quiz-nav-text" role="button" tabindex="0">Previous</span>
-            <button id="submit-quiz-btn" class="goo-button quiz-submit-center" type="button" data-goo-magnet="off" style="display:none;">Submit Quiz</button>
+            <button id="submit-quiz-btn" class="text-underline-action quiz-submit-center" type="button" style="display:none;">Submit Quiz</button>
             <span id="next-question-btn" class="quiz-nav-text" role="button" tabindex="0">Next</span>
         </div>
 
@@ -174,25 +145,14 @@
 
         <!-- quiz-actions container: keep visible so individual buttons can be toggled by JS -->
         <div class="quiz-actions">
-            <button id="retake-quiz-btn" class="goo-button" type="button" style="display: none;" data-goo-magnet="off">Retake Quiz</button>
+            <button id="retake-quiz-btn" class="app-button" type="button" style="display: none;" >Retake Quiz</button>
         </div>
     </div>
 
-    <svg width="0" height="0" style="position: absolute;">
-        <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-            <feComponentTransfer>
-                <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-            </feComponentTransfer>
-            <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-            <feComponentTransfer>
-                <feFuncA type="table" tableValues="-5 11"></feComponentTransfer>
-            </feComponentTransfer>
-        </filter>
-    </svg>
+    
 
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
@@ -417,32 +377,33 @@
     {% else %}
     {% if session.get('user_id') %}
     <div class="page-corner-dashboard">
-      <a class="goo-button" href="{{ url_for('dashboard') }}" data-goo-magnet="off">DASHBOARD</a>
+      <a class="text-underline-action" href="{{ url_for('dashboard') }}">DASHBOARD</a>
     </div>
     {% endif %}
     <div class="page-corner-leaderboard">
-      <a class="goo-button" href="{{ url_for('leaderboard') }}" data-goo-magnet="off">LEADERBOARD</a>
+      <a class="text-underline-action" href="{{ url_for('leaderboard') }}">LEADERBOARD</a>
     </div>
-        <!-- Ambient animated background from Start page -->
-        <div class="ambient-cluster" aria-hidden="true">
-            <img src="{{ url_for('static', filename='assets/demo1.png') }}" alt="" class="ambient ambient-1" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo2.png') }}" alt="" class="ambient ambient-2" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo3.png') }}" alt="" class="ambient ambient-3" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo4.png') }}" alt="" class="ambient ambient-4" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo5.png') }}" alt="" class="ambient ambient-5" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo6.png') }}" alt="" class="ambient ambient-6" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo7.png') }}" alt="" class="ambient ambient-7" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo8.png') }}" alt="" class="ambient ambient-8" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo9.png') }}" alt="" class="ambient ambient-9" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo10.png') }}" alt="" class="ambient ambient-10" loading="lazy" />
-            <img src="{{ url_for('static', filename='assets/demo11.png') }}" alt="" class="ambient ambient-11" loading="lazy" />
-        </div>
+        <canvas class="falling-particles" aria-hidden="true"></canvas>
 
         <!-- Main App Container -->
     <div id="app-container" class="app-container" style="position:relative; z-index:2;">
         {# Dashboard removed — no corner button displayed #}
         <!-- LandingCard Component with Header -->
         <div id="landing-card" class="landing-card">
+            <header class="landing-intro">
+              <span class="landing-eyebrow">INTERVIEW PRACTICE</span>
+              <h1>Feel more ready, one session at a time.</h1>
+              <p>Set up a practice session that fits your day. You can start with just one question.</p>
+            </header>
+
+            <section class="landing-setup" aria-label="Interview setup">
+              <div class="landing-section-heading">
+                <span class="landing-step" aria-hidden="true">01</span>
+                <div>
+                  <h2>Choose your session</h2>
+                  <p>Three quick choices, then you're ready to go.</p>
+                </div>
+              </div>
             <div class="landing-controls">
                 <label>
                     <strong>Role</strong>
@@ -487,8 +448,25 @@
                     </select>
                 </label>
             </div>
+            <div class="landing-action-row">
+              <div class="landing-actions">
+                <main id="app" class="dark">
+                    <div class="landing-action-buttons">
+                        <button id="start-btn" class="text-underline-action" type="button">AI Interview</button>
+                        <button id="take-quiz-btn" class="text-underline-action" type="button">Take Quiz</button>
+                    </div>
+                </main>
+              </div>
+              <p>Start whenever you're ready.</p>
+            </div>
+            </section>
 
-            <div class="landing-widgets">
+            <section class="landing-progress" aria-label="Your progress">
+              <div class="landing-progress-heading">
+                <h2>Your progress</h2>
+                <p>Keep track of what you've practiced so far.</p>
+              </div>
+              <div class="landing-widgets">
               <article class="chart-card chart-card--doughnut" aria-label="Session totals">
                 <h3 class="chart-title">Sessions</h3>
                 <div class="chart-body">
@@ -515,16 +493,8 @@
                   </div>
                 </div>
               </section>
-            </div>
-
-            <div style="display: flex; justify-content: center;">
-                <main id="app" class="dark">
-                    <div style="display: flex; gap: 16px; justify-content: center;">
-                        <button id="start-btn" class="goo-button" type="button" data-goo-magnet="off">AI Interview</button>
-                        <button id="take-quiz-btn" class="goo-button" type="button" data-goo-magnet="off">Take Quiz</button>
-                    </div>
-                </main>
-            </div>
+              </div>
+            </section>
         </div>
 
         <!-- Interview Screen -->
@@ -539,8 +509,11 @@
                 <textarea id="answer-box" class="answer-box" placeholder="Type Answer or Use Mic.."></textarea>
                 
                 <!-- Mic Button -->
-                <button id="mic-icon-btn" class="mic-icon-btn">
-                    <img src="{{ url_for('static', filename='assets/icons/mic.png') }}" alt="Mic">
+                <button id="mic-icon-btn" class="mic-icon-btn" type="button" aria-label="Start voice input" title="Start voice input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <rect x="9" y="2" width="6" height="12" rx="3" />
+                        <path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5V22M8.5 22h7" />
+                    </svg>
                 </button>
             </div>
 
@@ -551,7 +524,7 @@
 
             <!-- Submit Button -->
             <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: center;">
-                <button id="submit-btn" class="goo-button" type="button" data-goo-magnet="off">Submit</button>
+                <button id="submit-btn" class="app-button" type="button" >Submit</button>
             </div>
 
             <!-- Loading Indicator -->
@@ -573,29 +546,18 @@
             </div>
 
             <div style="display: flex; justify-content: center; margin-top: 20px;">
-                <button id="restart-btn" class="goo-button" type="button" data-goo-magnet="off">Start Again</button>
+                <button id="restart-btn" class="app-button" type="button" >Start Again</button>
             </div>
         </div>
     </div>
 
-        <svg width="0" height="0" style="position: absolute;">
-            <filter id="goo" x="-50%" y="-50%" width="200%" height="200%">
-                <feComponentTransfer>
-                    <feFuncA type="discrete" tableValues="0 1"></feFuncA>
-                </feComponentTransfer>
-                <feGaussianBlur stdDeviation="5"></feGaussianBlur>
-                <feComponentTransfer>
-                    <feFuncA type="table" tableValues="-5 11"></feComponentTransfer>
-                </feComponentTransfer>
-            </filter>
-        </svg>
+        
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/goo-buttons.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/start.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/start.js', v='landing-3') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='interview-ui-1') }}"></script>
     {% endif %}
 
     <script src="{{ url_for('static', filename='js/back-logout.js') }}"></script>

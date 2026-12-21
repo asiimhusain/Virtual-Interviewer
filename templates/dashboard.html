@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <title>Dashboard | GitHub-Style Sidebar + Charts + Table</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     window.IS_AUTHENTICATED = {{ 'true' if session.get('user_id') else 'false' }};
@@ -945,6 +946,7 @@
       body.profile-editing .results-table-wrap { display:none !important; }
     }
   </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
 </head>
 <body>
   <script>

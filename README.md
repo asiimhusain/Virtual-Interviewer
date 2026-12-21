@@ -29,7 +29,7 @@ AI-assisted interview practice meets timed quizzes, real-time analytics, and adm
 ## Overview
 Virtual Interviewer is a full-stack practice platform that delivers AI-generated interview sessions and dataset-driven quizzes. Users can speak or type their answers, receive structured feedback and tone analysis, review detailed histories, and climb a gamified leaderboard. Admins can manage accounts, reset credentials, and inspect activity, while the system enforces session limits, timed questions, and cached question pools for resilience.
 
-Live instance: <https://intervbot.vercel.app>
+Live instance: [InterviewBot](https://intervbot.vercel.app)
 
 ---
 
@@ -236,11 +236,14 @@ Values marked ⚙️ are optional but unlock functionality; ⛭ denotes operatio
 ## Local Development
 
 ```powershell
+# Install dependencies, including the local WSGI server
+pip install -r requirements.txt
+
 # Ensure environment variables are loaded (via .env) then run
 python app.py
 
 # The server listens on http://127.0.0.1:5000 by default.
-# Flask debug mode is enabled in the entrypoint for rapid iteration.
+# HOST and PORT can override the bind address and port.
 ```
 
 - Visiting / opens the start page where you can launch interviews or quizzes.

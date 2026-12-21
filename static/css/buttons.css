@@ -1,0 +1,204 @@
+/* Shared button finish across the app. */
+:is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn) {
+  position: relative;
+  border-radius: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+:is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn):not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+:is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn):not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+:is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn):focus-visible,
+:is(.theme-toggle, .password-toggle, .avatar-btn, .logout-toast-close):focus-visible {
+  outline: 3px solid rgba(91, 124, 231, 0.35);
+  outline-offset: 3px;
+}
+
+.app-button {
+  border: 1px solid #315bea;
+  background: linear-gradient(135deg, #3266f5 0%, #2045cf 100%);
+  color: #fff;
+  box-shadow: 0 5px 0 #1939ad, 0 11px 22px rgba(31, 67, 189, 0.2);
+}
+
+.app-button:not(:disabled):hover {
+  border-color: #274bd0;
+  background: linear-gradient(135deg, #4476ff 0%, #2852dd 100%);
+  box-shadow: 0 6px 0 #1939ad, 0 15px 26px rgba(31, 67, 189, 0.24);
+}
+
+.app-button:disabled,
+.admin-btn:disabled,
+.btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Landing page: warm, tactile controls. */
+body.landing-page .landing-card #start-btn.app-button,
+body.landing-page .page-corner-dashboard .app-button,
+body.landing-page .page-corner-leaderboard .app-button {
+  border: 1px solid #647247;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #84945e, #5e6d42);
+  color: #fffdf8;
+  box-shadow: 0 4px 0 #465436, 0 10px 19px rgba(63, 78, 43, 0.2);
+}
+
+body.landing-page .landing-card #start-btn.app-button:not(:disabled):hover,
+body.landing-page .page-corner-dashboard .app-button:hover,
+body.landing-page .page-corner-leaderboard .app-button:hover {
+  border-color: #59663f;
+  background: linear-gradient(135deg, #93a36c, #68794a);
+  box-shadow: 0 5px 0 #465436, 0 14px 25px rgba(63, 78, 43, 0.25);
+}
+
+body.landing-page .landing-card #take-quiz-btn.app-button {
+  border: 1px solid #c1b7a5;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fffefa, #f1ebdc);
+  color: #4d493e;
+  box-shadow: 0 4px 0 #d5cbbb, 0 10px 18px rgba(70, 60, 44, 0.1);
+}
+
+body.landing-page .landing-card #take-quiz-btn.app-button:not(:disabled):hover {
+  border-color: #9b9f7a;
+  background: linear-gradient(135deg, #fffefa, #e8edd8);
+  box-shadow: 0 5px 0 #d5cbbb, 0 13px 23px rgba(70, 60, 44, 0.15);
+}
+
+body.theme-dark.landing-page .landing-card #take-quiz-btn.app-button {
+  border-color: #777764;
+  background: linear-gradient(135deg, #454535, #34362b);
+  color: #f3efdf;
+  box-shadow: 0 4px 0 #25261e, 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Start page links stay light, with a more deliberate text treatment. */
+body.start-page .start-auth .app-button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #1d4ed8;
+  box-shadow: none;
+}
+
+body.start-page .start-auth .app-button:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+body.theme-dark.start-page .start-auth .app-button {
+  background: transparent;
+  color: #c8d8ff;
+}
+
+body.theme-dark.start-page .start-auth .app-button:hover {
+  background: transparent;
+}
+
+/* Auth form buttons. */
+.auth-login-page .auth-card--single .auth-actions .app-button,
+.auth-signup-page .auth-card--single .auth-actions .app-button,
+body.auth-page .auth-actions .app-button {
+  min-height: 42px;
+  padding-inline: 18px;
+  border: 1px solid #315bea;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #3266f5, #2045cf);
+  color: #fff;
+  box-shadow: 0 4px 0 #1939ad, 0 10px 19px rgba(31, 67, 189, 0.2);
+}
+
+.auth-login-page .auth-card--single .auth-actions .app-button:not(:disabled):hover,
+.auth-signup-page .auth-card--single .auth-actions .app-button:not(:disabled):hover,
+body.auth-page .auth-actions .app-button:not(:disabled):hover {
+  background: linear-gradient(135deg, #4476ff, #2852dd);
+  box-shadow: 0 5px 0 #1939ad, 0 14px 24px rgba(31, 67, 189, 0.25);
+}
+
+/* Quiz and admin actions. */
+.quiz-shell .app-button,
+.confirm-actions .app-button,
+.admin-btn {
+  box-shadow: 0 4px 0 #1939ad, 0 10px 18px rgba(31, 67, 189, 0.16);
+}
+
+.admin-btn {
+  border: 1px solid #315bea;
+  background: linear-gradient(135deg, #3266f5, #2045cf);
+}
+
+.admin-btn-secondary {
+  border-color: #334155;
+  background: linear-gradient(135deg, #46566d, #263449);
+  box-shadow: 0 4px 0 #1a2534, 0 10px 18px rgba(28, 40, 58, 0.18);
+}
+
+.admin-btn-danger,
+.delete-confirm-btn,
+.action-btn-remove {
+  border-color: #bb3444;
+  background: linear-gradient(135deg, #e35866, #b6273b);
+  color: #fff;
+  box-shadow: 0 4px 0 #8c1e2d, 0 10px 18px rgba(174, 37, 57, 0.18);
+}
+
+.btn.success {
+  border-color: #2d7e55;
+  background: linear-gradient(135deg, #46b97a, #29865b);
+  color: #fff;
+  box-shadow: 0 4px 0 #1e6746, 0 10px 18px rgba(30, 103, 70, 0.18);
+}
+
+.btn.cancel,
+.delete-cancel-btn {
+  border: 1px solid var(--border, #cbd5e1);
+  background: var(--btn-bg, #f8fafc);
+  color: var(--text, #334155);
+  box-shadow: 0 4px 0 rgba(100, 116, 139, 0.16), 0 10px 18px rgba(30, 41, 59, 0.08);
+}
+
+.theme-toggle {
+  border: 1px solid rgba(125, 138, 163, 0.25);
+  box-shadow: 0 5px 15px rgba(30, 41, 59, 0.12);
+}
+
+.theme-toggle:hover {
+  box-shadow: 0 8px 18px rgba(30, 41, 59, 0.17);
+}
+
+.mic-icon-btn {
+  border-radius: 12px;
+  box-shadow: 0 5px 14px rgba(30, 41, 59, 0.13);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.mic-icon-btn:hover {
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 8px 18px rgba(30, 41, 59, 0.2);
+}
+
+.password-toggle:hover,
+.logout-toast-close:hover,
+.avatar-btn:hover {
+  box-shadow: 0 4px 12px rgba(30, 41, 59, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn) {
+    transition: none;
+  }
+}
