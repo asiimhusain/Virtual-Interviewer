@@ -23,6 +23,27 @@ body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
   background: #151d18;
 }
 
+.page-corner-logout {
+  position: fixed;
+  top: 20px;
+  right: 130px;
+  z-index: 48;
+  margin: 0;
+}
+
+body.demo-mode .page-corner-logout,
+body.interview-mode .page-corner-logout,
+body.feedback-mode .page-corner-logout {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .page-corner-logout {
+    top: 12px;
+    right: 120px;
+  }
+}
+
 body.landing-page:not(.interview-mode):not(.feedback-mode) .falling-particles {
   display: none;
 }
@@ -240,6 +261,89 @@ body.theme-dark.landing-page .landing-controls input[type='number'] {
   gap: 24px;
 }
 
+.landing-page .landing-action-buttons #start-btn,
+.landing-page .landing-action-buttons #take-quiz-btn {
+  box-sizing: border-box;
+  width: 128px;
+  min-height: 32px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: #eceef0;
+  box-shadow: none;
+  animation: none;
+  transition: none;
+  transform: none;
+}
+
+body.theme-dark.landing-page .landing-action-buttons #start-btn,
+body.theme-dark.landing-page .landing-action-buttons #take-quiz-btn {
+  background: #383f43;
+}
+
+.landing-page .landing-action-buttons #start-btn:hover,
+.landing-page .landing-action-buttons #start-btn:active,
+.landing-page .landing-action-buttons #take-quiz-btn:hover,
+.landing-page .landing-action-buttons #take-quiz-btn:active {
+  background: #eceef0;
+  box-shadow: none;
+  transform: none;
+}
+
+body.theme-dark.landing-page .landing-action-buttons #start-btn:hover,
+body.theme-dark.landing-page .landing-action-buttons #start-btn:active,
+body.theme-dark.landing-page .landing-action-buttons #take-quiz-btn:hover,
+body.theme-dark.landing-page .landing-action-buttons #take-quiz-btn:active {
+  background: #383f43;
+}
+
+.landing-page .landing-action-buttons #start-btn::after,
+.landing-page .landing-action-buttons #take-quiz-btn::after {
+  content: none;
+}
+
+.landing-page .landing-action-buttons .text-underline-action.is-loading .landing-rest-label {
+  visibility: hidden;
+}
+
+.landing-page .landing-action-buttons .landing-loading-content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.landing-page .landing-action-buttons .landing-loading-dots {
+  display: inline-block;
+  width: 3ch;
+  flex: 0 0 3ch;
+  overflow: hidden;
+  font-family: monospace;
+  text-align: left;
+}
+
+.landing-page .landing-action-buttons .landing-loading-dots::after {
+  display: inline-block;
+  content: '...';
+  animation: landing-loading-dots 1.2s steps(1, end) infinite;
+}
+
+@keyframes landing-loading-dots {
+  0%, 32% { clip-path: inset(0 66% 0 0); }
+  33%, 65% { clip-path: inset(0 33% 0 0); }
+  66%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-action-buttons .landing-loading-dots::after {
+    animation: none;
+  }
+}
+
 .landing-page .landing-action-row > p {
   margin: 0;
   color: var(--landing-muted);
@@ -276,9 +380,9 @@ body.theme-dark.landing-page .landing-controls input[type='number'] {
 }
 
 .landing-page .landing-widgets .chart-card,
-.landing-page .landing-widgets .badge-card,
+.landing-page .landing-widgets .recent-card,
 body.theme-dark.landing-page .landing-widgets .chart-card,
-body.theme-dark.landing-page .landing-widgets .badge-card {
+body.theme-dark.landing-page .landing-widgets .recent-card {
   display: block;
   min-width: 0;
   margin: 0;
@@ -290,7 +394,7 @@ body.theme-dark.landing-page .landing-widgets .badge-card {
 }
 
 .landing-page .landing-widgets .chart-title,
-.landing-page .landing-widgets .badge-title {
+.landing-page .landing-widgets .recent-title {
   margin: 0 0 12px;
   color: var(--landing-muted);
   font-family: 'Poppins', sans-serif;
@@ -340,36 +444,56 @@ body.theme-dark.landing-page .landing-widgets .badge-card {
   text-align: right;
 }
 
-.landing-page .landing-widgets .badge-card {
+.landing-page .landing-widgets .recent-card {
   padding-left: 24px;
   border-left: 1px solid var(--landing-line);
 }
 
-.landing-page .landing-widgets .badge-list {
+.landing-page .landing-widgets .recent-empty,
+.landing-page .landing-widgets .recent-role,
+.landing-page .landing-widgets .recent-date {
+  margin: 0;
+  color: var(--landing-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.landing-page .landing-widgets .recent-empty {
+  max-width: 270px;
+}
+
+.landing-page .landing-widgets .recent-details {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 13px;
 }
 
-.landing-page .landing-widgets .badge-item {
+.landing-page .landing-widgets .recent-details[hidden] {
+  display: none;
+}
+
+.landing-page .landing-widgets .recent-summary {
   display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.landing-page .landing-widgets .badge-item img {
-  width: 27px;
-  height: 27px;
-  object-fit: contain;
-}
-
-.landing-page .landing-widgets .badge-item span {
+.landing-page .landing-widgets .recent-kind {
   color: var(--landing-ink);
-  font-size: 10px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.landing-page .landing-widgets .recent-role {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.landing-page .landing-widgets .recent-score {
+  color: var(--landing-ink);
+  font-size: 24px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 @keyframes landing-arrive {
@@ -425,7 +549,7 @@ body.theme-dark.landing-page .landing-widgets .badge-card {
     padding: 17px;
   }
 
-  .landing-page .landing-widgets .badge-card {
+  .landing-page .landing-widgets .recent-card {
     padding: 17px 0 0;
     border-top: 1px solid var(--landing-line);
     border-left: 0;
@@ -443,15 +567,6 @@ body.theme-dark.landing-page .landing-widgets .badge-card {
     height: 78px;
   }
 
-  .landing-page .landing-widgets .badge-list {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .landing-page .landing-widgets .badge-item {
-    flex-direction: row;
-    align-items: center;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

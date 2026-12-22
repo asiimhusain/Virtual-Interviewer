@@ -17,7 +17,7 @@
 }
 
 :is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn):focus-visible,
-:is(.theme-toggle, .password-toggle, .avatar-btn, .logout-toast-close):focus-visible {
+:is(.password-toggle, .avatar-btn, .logout-toast-close):focus-visible {
   outline: 3px solid rgba(91, 124, 231, 0.35);
   outline-offset: 3px;
 }
@@ -45,8 +45,7 @@
 
 /* Landing page: warm, tactile controls. */
 body.landing-page .landing-card #start-btn.app-button,
-body.landing-page .page-corner-dashboard .app-button,
-body.landing-page .page-corner-leaderboard .app-button {
+body.landing-page .page-corner-dashboard .app-button {
   border: 1px solid #647247;
   border-radius: 10px;
   background: linear-gradient(135deg, #84945e, #5e6d42);
@@ -55,8 +54,7 @@ body.landing-page .page-corner-leaderboard .app-button {
 }
 
 body.landing-page .landing-card #start-btn.app-button:not(:disabled):hover,
-body.landing-page .page-corner-dashboard .app-button:hover,
-body.landing-page .page-corner-leaderboard .app-button:hover {
+body.landing-page .page-corner-dashboard .app-button:hover {
   border-color: #59663f;
   background: linear-gradient(135deg, #93a36c, #68794a);
   box-shadow: 0 5px 0 #465436, 0 14px 25px rgba(63, 78, 43, 0.25);
@@ -171,15 +169,6 @@ body.auth-page .auth-actions .app-button:not(:disabled):hover {
   box-shadow: 0 4px 0 rgba(100, 116, 139, 0.16), 0 10px 18px rgba(30, 41, 59, 0.08);
 }
 
-.theme-toggle {
-  border: 1px solid rgba(125, 138, 163, 0.25);
-  box-shadow: 0 5px 15px rgba(30, 41, 59, 0.12);
-}
-
-.theme-toggle:hover {
-  box-shadow: 0 8px 18px rgba(30, 41, 59, 0.17);
-}
-
 .mic-icon-btn {
   border-radius: 12px;
   box-shadow: 0 5px 14px rgba(30, 41, 59, 0.13);
@@ -200,5 +189,57 @@ body.auth-page .auth-actions .app-button:not(:disabled):hover {
 @media (prefers-reduced-motion: reduce) {
   :is(.app-button, .admin-btn, .btn, .action-btn, .delete-confirm-btn, .delete-cancel-btn) {
     transition: none;
+  }
+}
+
+/* Match the interview Submit / Next Question text size and hover motion. */
+body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action),
+body.interview-mode #submit-btn.app-button,
+body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn) {
+  font-size: 14px !important;
+  transition: transform 160ms ease !important;
+}
+
+body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover,
+body.interview-mode #submit-btn.app-button:not(:disabled):hover,
+body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn):not(:disabled):hover {
+  transform: scale(1.04) !important;
+}
+
+body.landing-page .page-corner-dashboard .text-underline-action::after,
+body.landing-page .page-corner-logout .text-underline-action::after {
+  content: none;
+}
+
+body.quiz-page .quiz-nav #next-question-btn,
+body.quiz-page .quiz-nav #prev-question-btn {
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 34px;
+}
+
+@media (max-width: 640px) {
+  body.quiz-page #submit-quiz-btn:not(:disabled):hover {
+    transform: translateX(-50%) scale(1.04) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action),
+  body.interview-mode #submit-btn.app-button,
+  body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn) {
+    transition: none !important;
+  }
+
+  body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover,
+  body.interview-mode #submit-btn.app-button:not(:disabled):hover,
+  body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn):not(:disabled):hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 640px) {
+  body.quiz-page #submit-quiz-btn:not(:disabled):hover {
+    transform: translateX(-50%) !important;
   }
 }

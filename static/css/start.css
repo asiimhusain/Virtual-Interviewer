@@ -160,71 +160,6 @@ body.theme-dark .logout-toast-close:focus-visible {
   border: 0;
 }
 
-.theme-toggle {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  width: 37px;
-  height: 37px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(148, 163, 184, 0.18);
-  color: #0f172a;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
-  z-index: 60;
-}
-
-.theme-toggle:hover,
-.theme-toggle:focus-visible {
-  background: rgba(148, 163, 184, 0.3);
-  transform: translateY(-1px);
-}
-
-.theme-toggle-icon {
-  grid-area: 1 / 1;
-  display: grid;
-  place-items: center;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.theme-toggle-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
-body.theme-dark .theme-toggle {
-  background: rgba(15, 23, 42, 0.4);
-  color: #f8fafc;
-}
-
-body.theme-dark .theme-toggle:hover,
-body.theme-dark .theme-toggle:focus-visible {
-  background: rgba(15, 23, 42, 0.6);
-}
-
-.theme-toggle-icon-sun {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.theme-toggle-icon-moon {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-body.theme-dark .theme-toggle-icon-sun {
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-body.theme-dark .theme-toggle-icon-moon {
-  opacity: 1;
-  transform: scale(1);
-}
-
 .start-heading {
   position: absolute;
   top: 42%;
@@ -299,6 +234,11 @@ body.theme-dark .start-subheading {
 .start-cta.is-visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+.start-cta::before {
+  content: '>';
+  visibility: hidden;
 }
 
 .start-cta::after {
@@ -395,9 +335,9 @@ body.theme-dark .start-heading-bar {
 .start-auth {
   position: fixed;
   top: 24px;
-  right: 32px;
+  right: 62px;
   display: flex;
-  gap: 14px;
+  gap: 24px;
   z-index: 12;
 }
 
@@ -445,6 +385,62 @@ body.theme-dark .start-heading-bar {
   transform: scaleX(1);
 }
 
+.start-auth-link {
+  padding: 0 6px;
+  border-radius: 7px;
+  transition: background-color 160ms ease;
+}
+
+.start-auth-link::after {
+  content: none;
+}
+
+.start-auth-link:hover,
+.start-auth-link:focus-visible {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+/* Fixed-size hover fills: wider and shorter than the unchanged hit areas. */
+.start-auth-link,
+.logout-toast:not(.logout-toast--danger) .logout-toast-close {
+  isolation: isolate;
+  --compact-hover-fill: rgba(148, 163, 184, 0.18);
+  --compact-hover-time: 160ms;
+}
+
+.logout-toast:not(.logout-toast--danger) .logout-toast-close {
+  position: relative;
+  --compact-hover-fill: rgba(15, 23, 42, 0.1);
+  --compact-hover-time: 200ms;
+}
+
+body.theme-dark .logout-toast:not(.logout-toast--danger) .logout-toast-close {
+  --compact-hover-fill: rgba(148, 163, 184, 0.22);
+}
+
+.start-auth-link::before,
+.logout-toast:not(.logout-toast--danger) .logout-toast-close::before {
+  content: "";
+  position: absolute;
+  inset: 3px -3px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--compact-hover-fill);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--compact-hover-time) ease;
+}
+
+.start-auth-link:is(:hover, :focus-visible),
+.logout-toast:not(.logout-toast--danger) .logout-toast-close:is(:hover, :focus-visible) {
+  background: transparent;
+}
+
+.start-auth-link:is(:hover, :focus-visible)::before,
+.logout-toast:not(.logout-toast--danger) .logout-toast-close:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+
 .start-auth-link:focus-visible,
 .text-underline-action:focus-visible {
   outline: 2px solid currentColor;
@@ -463,6 +459,10 @@ body.theme-dark .text-underline-action {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .start-auth-link {
+    transition: none;
+  }
+
   .start-auth-link::after,
   .text-underline-action::after {
     transition: none;
@@ -497,8 +497,8 @@ body.theme-dark .text-underline-action {
 
   .start-auth {
     top: 18px;
-    right: 18px;
-    gap: 10px;
+    right: 48px;
+    gap: 20px;
   }
 
   .logout-toast {

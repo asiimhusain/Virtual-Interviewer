@@ -39,9 +39,8 @@ import smtplib
 import string
 from email.mime.text import MIMEText
 import secrets
-import math
 from datetime import datetime, date, timedelta
-from sqlalchemy import text, or_, func, case, LargeBinary
+from sqlalchemy import text, or_, LargeBinary
 from werkzeug.security import generate_password_hash as wz_generate_password_hash, check_password_hash as wz_check_password_hash
 from werkzeug.http import http_date
 
@@ -98,6 +97,7 @@ def _apply_secure_cache_headers(response):
         or request.path.startswith('/dashboard')
         or request.path.startswith('/api')
         or request.path == '/logout'
+        or request.endpoint in {'start_page', 'login', 'signup', 'verify_otp', 'forgot_password'}
     )
 
     if session.get('user_id') or is_protected_path:
@@ -106,6 +106,15 @@ def _apply_secure_cache_headers(response):
         response.headers['Expires'] = '0'
 
     return response
+
+
+@app.before_request
+def _keep_authenticated_users_on_landing():
+    if session.get('user_id') and request.endpoint in {
+        'start_page', 'login', 'signup', 'verify_otp', 'forgot_password'
+    }:
+        return redirect(url_for('landing'))
+
 
 DEFAULT_ADMIN_EMAIL = (os.getenv('DEFAULT_ADMIN_EMAIL') or '').strip().lower()
 DEFAULT_ADMIN_PASSWORD = (os.getenv('DEFAULT_ADMIN_PASSWORD') or '').strip() or None
@@ -139,127 +148,6 @@ ALLOWED_IMAGE_MIMETYPES = {
 OTP_MAX_ATTEMPTS = max(1, _safe_env_int('OTP_MAX_ATTEMPTS', 5))
 
 app.config['MAX_CONTENT_LENGTH'] = PROFILE_UPLOAD_MAX_BYTES
-
-LEADERBOARD_BADGES = [
-    {'label': 'Interview Hero', 'asset': 'assets/interviewhero.png'},
-    {'label': 'Skilled Performer', 'asset': 'assets/skilledperformer.png'},
-    {'label': 'Rising Lerner', 'asset': 'assets/risinglerner.png'},
-]
-
-DIFFICULTY_POINT_MULTIPLIERS = {
-    'beginner': 1,
-    'intermediate': 2,
-    'professional': 3,
-}
-
-DIFFICULTY_ALIASES = {
-    'beginner': 'beginner',
-    'easy': 'beginner',
-    'intermediate': 'intermediate',
-    'medium': 'intermediate',
-    'professional': 'professional',
-    'advanced': 'professional',
-    'pro': 'professional',
-    'hard': 'professional',
-}
-
-_DEFAULT_DIFFICULTY_KEY = 'beginner'
-
-
-def _normalize_difficulty_label(label):
-    """Map human-readable difficulty labels to internal scoring keys."""
-    if not label:
-        return _DEFAULT_DIFFICULTY_KEY
-    normalized = str(label).strip().lower()
-    return DIFFICULTY_ALIASES.get(normalized, _DEFAULT_DIFFICULTY_KEY)
-
-
-def _coerce_percentage(value):
-    """Convert stored percentage values (ints, floats, strings) into a safe float."""
-    if value is None:
-        return 0.0
-    if isinstance(value, (int, float)):
-        pct = float(value)
-    else:
-        try:
-            pct = float(str(value).strip().rstrip('%'))
-        except (TypeError, ValueError):
-            return 0.0
-    if math.isnan(pct) or math.isinf(pct):
-        return 0.0
-    return max(0.0, min(100.0, pct))
-
-
-def calculate_points(mode, percentage_score, difficulty):
-    """Compute leaderboard points for a given mode, percentage score, and difficulty."""
-    _ = (mode or '').strip().lower()
-    pct = _coerce_percentage(percentage_score)
-    blocks = int(math.floor(pct / 10.0))
-    if blocks <= 0:
-        return 0
-    multiplier = DIFFICULTY_POINT_MULTIPLIERS.get(
-        _normalize_difficulty_label(difficulty),
-        DIFFICULTY_POINT_MULTIPLIERS[_DEFAULT_DIFFICULTY_KEY],
-    )
-    return int(blocks * multiplier)
-
-
-def _extract_difficulty_from_details(details):
-    """Best-effort extraction of difficulty label from stored result details."""
-    if not details:
-        return None
-    if isinstance(details, dict):
-        raw = details.get('difficulty')
-        return raw if raw else None
-    if isinstance(details, str):
-        try:
-            payload = json.loads(details)
-        except (TypeError, ValueError):
-            return None
-        if isinstance(payload, dict):
-            raw = payload.get('difficulty')
-            return raw if raw else None
-    return None
-
-
-def _aggregate_points_for_users(user_ids):
-    """Return per-user point totals split by mode for leaderboard aggregation."""
-    if not user_ids:
-        return {}
-
-    initial = {uid: {'total': 0, 'ai': 0, 'quiz': 0} for uid in user_ids}
-
-    try:
-        rows = (
-            db.session.query(
-                Result.user_id,
-                Result.score,
-                Result.kind,
-                Result.details,
-            )
-            .filter(Result.user_id.in_(list(user_ids)))
-            .filter(Result.score.isnot(None))
-            .all()
-        )
-    except Exception as exc:
-        app.logger.exception('Failed to aggregate leaderboard points: %s', exc)
-        return initial
-
-    for user_id, score, kind, details in rows:
-        mode = 'quiz' if (kind or '').lower() == 'quiz' else 'ai'
-        difficulty = _extract_difficulty_from_details(details) or 'Beginner'
-        points_value = calculate_points(mode, score, difficulty)
-        if points_value <= 0:
-            continue
-        bucket = initial.setdefault(user_id, {'total': 0, 'ai': 0, 'quiz': 0})
-        bucket['total'] += points_value
-        if mode == 'quiz':
-            bucket['quiz'] += points_value
-        else:
-            bucket['ai'] += points_value
-
-    return initial
-
 
 def _avatar_url_for(profile_pic_value, user_id, *, cache_bust=False):
     """Resolve stored profile picture value to a usable URL."""
@@ -536,141 +424,6 @@ def _get_excluded_user_ids():
             pass
 
     return ids
-
-
-def _build_leaderboard(limit=20):
-    """Return aggregated leaderboard entries ordered by point totals."""
-    excluded_ids = _get_excluded_user_ids()
-
-    try:
-        score_query = (
-            db.session.query(
-                Result.user_id.label('user_id'),
-                func.avg(Result.score).label('avg_score'),
-                func.avg(case((Result.kind == 'quiz', Result.score), else_=None)).label('quiz_avg_score'),
-                func.avg(case((Result.kind == 'interview', Result.score), else_=None)).label('interview_avg_score'),
-                func.sum(case((Result.kind == 'quiz', 1), else_=0)).label('quiz_count'),
-                func.sum(case((Result.kind == 'interview', 1), else_=0)).label('interview_count'),
-                func.count(Result.id).label('attempt_count'),
-                func.max(Result.timestamp).label('last_activity'),
-            )
-            .filter(Result.score.isnot(None))
-        )
-
-        if excluded_ids:
-            score_query = score_query.filter(~Result.user_id.in_(list(excluded_ids)))
-
-        score_subquery = score_query.group_by(Result.user_id).subquery()
-
-        rows = (
-            db.session.query(
-                User,
-                Profile,
-                UserMeta,
-                score_subquery.c.avg_score,
-                score_subquery.c.quiz_avg_score,
-                score_subquery.c.interview_avg_score,
-                score_subquery.c.quiz_count,
-                score_subquery.c.interview_count,
-                score_subquery.c.attempt_count,
-                score_subquery.c.last_activity,
-            )
-            .join(score_subquery, score_subquery.c.user_id == User.id)
-            .outerjoin(Profile, Profile.user_id == User.id)
-            .outerjoin(UserMeta, UserMeta.user_id == User.id)
-            .all()
-        )
-    except Exception as exc:
-        app.logger.exception('Failed to build leaderboard: %s', exc)
-        return []
-
-    if not rows:
-        return []
-
-    user_ids = [user.id for (user, *_rest) in rows]
-    points_by_user = _aggregate_points_for_users(user_ids)
-
-    entries = []
-    for (
-        user,
-        profile,
-        meta,
-        avg_score,
-        quiz_avg_score,
-        interview_avg_score,
-        quiz_count,
-        interview_count,
-        attempt_count,
-        last_activity,
-    ) in rows:
-        profile_username = (profile.username if profile and profile.username else None)
-        fallback_name = user.name or ''
-        fallback_email = (user.email.split('@')[0] if user and user.email else f'User {user.id}')
-        display_name_raw = profile_username or fallback_name or fallback_email
-        display_name = display_name_raw.strip() or fallback_email
-
-        initials_source = display_name or fallback_name or fallback_email
-        initials = ''.join(part[0] for part in initials_source.split()[:2] if part).upper()
-        if not initials:
-            initials = 'U'
-
-        avatar_url = None
-        if meta and meta.profile_pic:
-            needs_bust = (meta.profile_pic or '').strip().startswith('media/profile/')
-            avatar_url = _avatar_url_for(meta.profile_pic, user.id, cache_bust=needs_bust)
-
-        quiz_pct = int(round(quiz_avg_score)) if quiz_avg_score is not None else 0
-        interview_pct = int(round(interview_avg_score)) if interview_avg_score is not None else 0
-
-        quiz_attempts = int(quiz_count or 0)
-        interview_attempts = int(interview_count or 0)
-
-        points_data = points_by_user.get(user.id, {'total': 0, 'ai': 0, 'quiz': 0})
-
-        entries.append({
-            'user_id': user.id,
-            'display_name': display_name,
-            'name': user.name,
-            'username': profile_username,
-            'average_score': float(avg_score) if avg_score is not None else 0.0,
-            'score': int(round(avg_score)) if avg_score is not None else 0,
-            'attempts': int(attempt_count or 0),
-            'last_activity': last_activity,
-            'avatar_url': avatar_url,
-            'initials': initials,
-            'badge_label': None,
-            'badge_asset': None,
-            'quiz_percentage': quiz_pct,
-            'interview_percentage': interview_pct,
-            'quiz_count': quiz_attempts,
-            'interview_count': interview_attempts,
-            'points_total': int(points_data.get('total', 0)),
-            'points_ai': int(points_data.get('ai', 0)),
-            'points_quiz': int(points_data.get('quiz', 0)),
-        })
-
-    if not entries:
-        return []
-
-    entries.sort(
-        key=lambda e: (
-            e.get('points_total', 0),
-            e.get('average_score', 0.0),
-            e.get('last_activity') or datetime.min,
-        ),
-        reverse=True,
-    )
-
-    top_limit = max(1, int(limit or 0))
-    trimmed = entries[:top_limit]
-
-    for idx, entry in enumerate(trimmed, start=1):
-        entry['rank'] = idx
-        badge = LEADERBOARD_BADGES[idx - 1] if idx <= len(LEADERBOARD_BADGES) else None
-        entry['badge_label'] = badge['label'] if badge else None
-        entry['badge_asset'] = badge['asset'] if badge else None
-
-    return trimmed
 
 
 def _ensure_seed_admin():
@@ -989,9 +742,9 @@ _signup_form = """
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Signup • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='landing-5') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-size-6') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
@@ -1093,6 +846,11 @@ _signup_form = """
         </div>
         {% endif %}
         {% endwith %}
+        <a class="auth-intro-back" href="{{ url_for('start_page') }}" aria-label="Back to intro page" title="Back to intro page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" /><path d="M9 12h11" />
+            </svg>
+        </a>
         <main class="auth-card auth-card--single">
             <div class="auth-brand-line"><span class="auth-brand-symbol" aria-hidden="true">IB</span><span>InterviewBot</span></div>
             <div class="auth-header">
@@ -1201,7 +959,7 @@ _signup_form = """
             })();
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1215,9 +973,9 @@ _login_form = """
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Login • InterviewBot</title>
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='landing-5') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-size-6') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
@@ -1319,6 +1077,11 @@ _login_form = """
         </div>
         {% endif %}
         {% endwith %}
+        <a class="auth-intro-back" href="{{ url_for('start_page') }}" aria-label="Back to intro page" title="Back to intro page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" /><path d="M9 12h11" />
+            </svg>
+        </a>
         <main class="auth-card auth-card--single">
             <div class="auth-brand-line"><span class="auth-brand-symbol" aria-hidden="true">IB</span><span>InterviewBot</span></div>
             <div class="auth-header">
@@ -1391,7 +1154,7 @@ _login_form = """
                                             </a>
                                         </div>
                                         <div style="text-align:center; margin-top:0; font-weight:600;">
-                                            <a href="{{ url_for('signup') }}" class="auth-footer-link">Don't have account. Sign Up</a>
+                                            <a href="{{ url_for('signup') }}" class="auth-footer-link auth-signup-link">Don't have account. Sign Up</a>
                                         </div>
                             
                     </form>
@@ -1426,7 +1189,7 @@ _login_form = """
             })();
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1600,7 +1363,7 @@ _verify_otp_form = """
             })();
         </script>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     </body>
 </html>
@@ -1750,7 +1513,7 @@ _forgot_password_form = """
             
         </main>
         <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-        <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
         <script src="{{ url_for('static', filename='js/start.js') }}"></script>
         <script>
             // Disable the submit button and show a spinner while sending
@@ -2144,33 +1907,20 @@ def dashboard():
                 avatar_url = _avatar_url_for(meta.profile_pic, session['user_id'], cache_bust=False)
         except Exception:
             avatar_url = None
-    leaderboard_entries = _build_leaderboard(limit=50)
-    leaderboard_entry = None
-    current_user_id = session.get('user_id')
-    if current_user_id:
-        for entry in leaderboard_entries:
-            if entry.get('user_id') == current_user_id:
-                leaderboard_entry = entry
-                break
-
     return render_template(
         'dashboard.html',
         user_email=user_email,
         avatar_url=avatar_url,
-        leaderboard_entry=leaderboard_entry,
     )
 
 
-@app.route('/leaderboard')
-def leaderboard():
-    entries = _build_leaderboard(limit=50)
-    return render_template('leaderboard.html', leaderboard_entries=entries)
-
-
-@app.route('/logout')
+@app.route('/logout', methods=['GET', 'POST'])
 def logout():
+    if request.method == 'GET':
+        return redirect(url_for('landing' if session.get('user_id') else 'login'))
+
     session.clear()
-    response = redirect(url_for('start_page', logged_out=1))
+    response = redirect(url_for('login'))
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
@@ -3157,4 +2907,4 @@ def handle_server_error(error):
 if __name__ == '__main__':
     from waitress import serve
 
-    serve(app, host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '5000')))
+    serve(app, host=os.getenv('HOST', '127.0.0.1'), port=int(os.getenv('PORT', '5000')), threads=8)

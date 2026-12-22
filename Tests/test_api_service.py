@@ -1,7 +1,6 @@
 # Unit tests for services/api_service.py
 import unittest
-import json
-from unittest.mock import patch, MagicMock, mock_open
+from unittest.mock import patch, MagicMock
 import sys
 import os
 
@@ -20,7 +19,8 @@ from services.api_service import (
     _build_behavioral_prompt,
     _build_hr_prompt,
     _build_general_prompt,
-    ROLE_DOMAIN_CONTEXT
+    ROLE_DOMAIN_CONTEXT,
+    ALLOWED_ROLES,
 )
 
 
@@ -238,6 +238,27 @@ class TestEvaluateAnswer(unittest.TestCase):
 
 class TestFetchInterviewQuestion(unittest.TestCase):
     """Test cases for fetch_interview_question function"""
+
+    @patch('services.api_service.requests.post')
+    def test_question_starting_with_q_is_not_truncated(self, mock_post):
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.return_value = {
+            'choices': [{'message': {'content': 'How would you quickly resolve a team conflict?'}}]
+        }
+
+        result = fetch_interview_question('General Interview', 'Easy')
+
+        self.assertEqual(result, 'How would you quickly resolve a team conflict?')
+        self.assertEqual(mock_post.call_args.kwargs['timeout'], (3, 8))
+
+    @patch('services.api_service.requests.post')
+    def test_empty_model_content_uses_local_fallback(self, mock_post):
+        mock_post.return_value.status_code = 200
+        mock_post.return_value.json.return_value = {
+            'choices': [{'message': {'content': None}}]
+        }
+
+        self.assertIsNone(fetch_interview_question('General Interview', 'Easy'))
     
     @patch('services.api_service.requests.post')
     def test_fetch_interview_question_technical(self, mock_post):
@@ -353,79 +374,40 @@ class TestFetchInterviewQuestion(unittest.TestCase):
 
 class TestFetchUniqueInterviewQuestions(unittest.TestCase):
     """Test cases for fetch_unique_interview_questions function"""
-    
-    @patch('services.api_service.fetch_interview_question')
-    def test_fetch_unique_questions_success(self, mock_fetch):
-        """Test successful fetching of multiple unique questions"""
-        mock_fetch.side_effect = [
-            "What is Python?",
-            "Explain OOP?",
-            "What are data types?"
-        ]
-        
-        result = fetch_unique_interview_questions(3, "Technical", "Easy")
-        self.assertEqual(len(result), 3)
-        self.assertIsInstance(result, list)
-    
-    @patch('services.api_service.fetch_interview_question')
-    def test_fetch_unique_questions_with_duplicates(self, mock_fetch):
-        """Test handling of duplicate questions"""
-        mock_fetch.side_effect = [
-            "What is Python?",
-            "What is Python?",  # Duplicate
-            "Explain OOP?",
-            "What are data types?"
-        ]
-        
-        result = fetch_unique_interview_questions(3, "Technical", "Easy")
-        self.assertEqual(len(result), 3)
-        # Check that all questions are unique
-        self.assertEqual(len(result), len(set([q.lower() for q in result])))
-    
-    @patch('services.api_service.fetch_interview_question')
-    def test_fetch_unique_questions_with_failures(self, mock_fetch):
-        """Test handling when some fetch attempts fail"""
-        mock_fetch.side_effect = [
-            "What is Python?",
-            None,  # Failed fetch
-            "Loading...",  # Invalid response
-            "Explain OOP?",
-        ]
-        
-        result = fetch_unique_interview_questions(2, "Technical", "Easy")
-        self.assertEqual(len(result), 2)
-    
-    @patch('services.api_service.fetch_interview_question')
-    def test_fetch_unique_questions_fallback(self, mock_fetch):
-        """Test fallback questions when not enough unique questions are generated"""
-        # Always return None to trigger fallback
-        mock_fetch.return_value = None
-        
-        result = fetch_unique_interview_questions(2, "Technical", "Easy")
-        # Fallback may return fewer than requested if dataset lacks matches; ensure list of strings
-        self.assertIsInstance(result, list)
-        self.assertLessEqual(len(result), 2)
-        self.assertTrue(all(isinstance(q, str) for q in result))
 
-    @patch('services.api_service.fetch_interview_question', return_value=None)
-    def test_fetch_unique_questions_dataset_fallback_includes_options(self, mock_fetch):
-        """Fallback should pull questions (with options) from local dataset"""
-        sample_dataset = [
-            {
-                "role": "General Interview",
-                "difficulty": "Easy",
-                "question": "Sample question?",
-                "options": ["Option 1", "Option 2"]
-            }
-        ]
+    @patch('services.api_service.fetch_interview_question')
+    @patch('services.api_service._load_question_dataset')
+    def test_start_uses_matching_local_questions_without_waiting_for_api(self, mock_dataset, mock_fetch):
+        mock_dataset.side_effect = AssertionError('Quiz dataset must not be read')
 
-        with patch('services.api_service.time.sleep', return_value=None):
-            with patch('builtins.open', mock_open(read_data=json.dumps(sample_dataset))):
-                with patch('services.api_service.json.load', return_value=sample_dataset):
-                    result = fetch_unique_interview_questions(1, "General Interview", "Easy")
+        result = fetch_unique_interview_questions(25, 'Software Engineer', 'Hard')
+
+        self.assertEqual(len(result), 25)
+        self.assertTrue(all(any(topic in question for topic in ('data structures', 'software architecture', 'code quality')) for question in result))
+        self.assertTrue(all('Options:' not in question for question in result))
+        mock_dataset.assert_not_called()
+        mock_fetch.assert_not_called()
+
+    @patch('services.api_service.fetch_interview_question')
+    @patch('services.api_service._load_question_dataset')
+    def test_general_interview_uses_screening_questions(self, mock_dataset, mock_fetch):
+        mock_dataset.side_effect = AssertionError('Quiz dataset must not be read')
+
+        result = fetch_unique_interview_questions(1, 'General Interview', 'Easy')
 
         self.assertEqual(len(result), 1)
-        self.assertIn('Options:', result[0])
+        self.assertTrue(any(topic in result[0] for topic in ('an unfamiliar task', 'a tight deadline', 'constructive feedback')))
+        mock_dataset.assert_not_called()
+        mock_fetch.assert_not_called()
+
+    def test_interview_questions_never_include_quiz_options(self):
+        for role in ALLOWED_ROLES:
+            for difficulty in ('Easy', 'Medium', 'Hard'):
+                with self.subTest(role=role, difficulty=difficulty):
+                    result = fetch_unique_interview_questions(25, role, difficulty)
+                    self.assertEqual(len(result), 25)
+                    self.assertEqual(len(set(result)), 25)
+                    self.assertTrue(all(question.endswith('?') and 'Options:' not in question for question in result))
 
 
 if __name__ == '__main__':

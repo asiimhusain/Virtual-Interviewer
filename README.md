@@ -27,7 +27,7 @@ AI-assisted interview practice meets timed quizzes, real-time analytics, and adm
 ---
 
 ## Overview
-Virtual Interviewer is a full-stack practice platform that delivers AI-generated interview sessions and dataset-driven quizzes. Users can speak or type their answers, receive structured feedback and tone analysis, review detailed histories, and climb a gamified leaderboard. Admins can manage accounts, reset credentials, and inspect activity, while the system enforces session limits, timed questions, and cached question pools for resilience.
+Virtual Interviewer is a full-stack practice platform that delivers AI-generated interview sessions and dataset-driven quizzes. Users can speak or type their answers, receive structured feedback and tone analysis, and review detailed histories. Admins can manage accounts, reset credentials, and inspect activity, while the system enforces session limits, timed questions, and cached question pools for resilience.
 
 Live instance: [InterviewBot](https://intervbot.vercel.app)
 
@@ -46,12 +46,11 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 - Curated multiple-choice questions from questions.json with deduplication and role/difficulty filters.
 - API-first retrieval with automatic fallback to the local dataset if the API is unavailable.
 - Auto-advance timers, score breakdowns, and optional PDF exports (jsPDF + html2canvas).
-- Saves quiz outcomes for logged-in users, contributing to analytics and leaderboard scoring.
+- Saves quiz outcomes for logged-in users, contributing to analytics.
 
-### Analytics, Dashboard & Leaderboard
+### Analytics & Dashboard
 - Dashboard charts (Chart.js), detailed result tables, and transcript downloads.
 - Continuous time-on-platform logging every 15 seconds for daily activity insights.
-- Leaderboard points weighted by difficulty tiers and decorated with custom badges.
 
 ### Account & Identity
 - Email/password authentication with bcrypt hashing and OTP verification.
@@ -83,11 +82,11 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 
 | Layer | Responsibilities | Key Files |
 | --- | --- | --- |
-| Backend (Flask) | HTTP routing, session/auth, SQLAlchemy models, admin blueprint, REST APIs, leaderboard math, OTP, OAuth integration | app.py |
+| Backend (Flask) | HTTP routing, session/auth, SQLAlchemy models, admin blueprint, REST APIs, OTP, OAuth integration | app.py |
 | Services | OpenRouter prompts, answer evaluation, tone analytics, dataset caching/deduplication | services/api_service.py |
 | Frontend JS | Interview & quiz controllers, timers, voice I/O, result rendering, dashboard interactivity | static/js/app.js, static/js/quiz.js, static/js/start.js |
 | Styling | Core theme, quiz/interview layouts, admin UI, responsive adjustments | static/css/style.css, static/css/quiz.css, static/css/start.css, etc. |
-| Templates | Landing/start flow, quiz shell, dashboard, leaderboard, admin panel, auth pages | templates/index.html, templates/dashboard.html, templates/leaderboard.html, others |
+| Templates | Landing/start flow, quiz shell, dashboard, admin panel, auth pages | templates/index.html, templates/dashboard.html, others |
 | Data | PostgreSQL/SQLite database, cached question JSON, profile media blobs | questions.json, ProfileMedia table |
 | Testing | Unittest suites for API helpers and Flask routes, with external services mocked | Tests/test_api_service.py, Tests/test_app.py |
 
@@ -132,7 +131,6 @@ Virtual-Interviewaer/
 ├── templates/
 │   ├── index.html             # Landing page, interview screen, quiz shell, admin layout
 │   ├── dashboard.html         # Authenticated user dashboard
-│   ├── leaderboard.html       # Public leaderboard view
 │   └── ...                    # Auth, error, admin-specific templates
 ├── Tests/
 │   ├── test_api_service.py    # Unit tests for prompt builders and evaluation helpers
@@ -248,7 +246,7 @@ python app.py
 
 - Visiting / opens the start page where you can launch interviews or quizzes.
 - Auth routes (/login, /signup, /verify-otp) deliver OTP-guarded forms and OAuth entry points.
-- Authenticated users can access /dashboard for analytics and /leaderboard for global rankings.
+- Authenticated users can access /dashboard for analytics.
 - Admin users gain /admin navigation once logged in.
 
 ---

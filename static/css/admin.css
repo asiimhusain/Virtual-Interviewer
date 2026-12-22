@@ -56,6 +56,27 @@ body.admin-scroll-lock {
   color: #0f172a;
 }
 
+.admin-logout-form {
+  position: relative;
+  margin: 0;
+}
+
+.admin-logout-form::before {
+  content: '|';
+  position: absolute;
+  left: -18px;
+  top: 6px;
+  color: #cbd5e1;
+}
+
+.admin-logout-form .admin-top-nav-link {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .admin-main {
   flex: 1;
   min-width: 0;
@@ -337,6 +358,10 @@ body.admin-scroll-lock {
     left: -12px;
   }
 
+  .admin-logout-form::before {
+    left: -12px;
+  }
+
   .admin-main {
     padding: 30px clamp(16px, 5vw, 32px) 40px;
   }
@@ -388,6 +413,10 @@ body.admin-scroll-lock {
   }
 
   .admin-top-nav-link:not(:first-child)::before {
+    display: none;
+  }
+
+  .admin-logout-form::before {
     display: none;
   }
 

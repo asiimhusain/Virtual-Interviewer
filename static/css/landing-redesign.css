@@ -646,8 +646,7 @@ body.theme-dark.landing-page .landing-card #take-quiz-btn.app-button {
   box-shadow: 0 4px 10px rgba(59, 53, 41, 0.1);
 }
 
-.landing-page .page-corner-dashboard .app-button,
-.landing-page .page-corner-leaderboard .app-button {
+.landing-page .page-corner-dashboard .app-button {
   --button: #69764e;
   border-radius: 5px;
   color: #fffdf8;
@@ -655,8 +654,7 @@ body.theme-dark.landing-page .landing-card #take-quiz-btn.app-button {
   letter-spacing: 0.08em;
 }
 
-.landing-page .page-corner-dashboard .app-button::before,
-.landing-page .page-corner-leaderboard .app-button::before {
+.landing-page .page-corner-dashboard .app-button::before {
   border-radius: inherit;
 }
 

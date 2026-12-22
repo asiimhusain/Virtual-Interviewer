@@ -1,11 +1,11 @@
 # This code is written by - Asim Husain
 import os
 import requests
-import time
 import random
 import re
 import json
 from textblob import TextBlob
+from services.interview_question_bank import get_interview_questions
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
 QUESTIONS_DATASET_PATH = os.path.join(BASE_DIR, 'questions.json')
@@ -374,9 +374,7 @@ def fetch_interview_question(role="Software Engineer", difficulty="Easy"):
         if normalized_difficulty not in {"Easy", "Medium", "Hard"}:
             normalized_difficulty = "Easy"
 
-        model = "anthropic/claude-3-haiku"
-        if category == "technical" and normalized_difficulty == "Hard":
-            model = "openai/gpt-3.5-turbo"
+        model = os.getenv("OPENROUTER_MODEL", "openrouter/free")
 
         question_types = ["code_output", "write_program", "theoretical"]
 
@@ -438,15 +436,19 @@ Make sure the question ends with a '?' and nothing else."""
             'https://openrouter.ai/api/v1/chat/completions',
             headers=headers,
             json=data,
-            timeout=30
+            timeout=(3, 8)
         )
 
         if response.status_code == 200:
             result = response.json()
-            raw = result['choices'][0]['message']['content'].strip()
+            content = result['choices'][0]['message'].get('content')
+            if not isinstance(content, str) or not content.strip():
+                print("OpenRouter returned an empty interview question; using local questions.")
+                return None
+            raw = content.strip()
 
             # Clean the question
-            raw = re.sub(r'^.*?(?:\*{1,2}question\*{1,2}|question|q)\s*[:–—-]?\s*', '', raw, flags=re.IGNORECASE)
+            raw = re.sub(r'^\s*\*{0,2}(?:question|q)\*{0,2}\s*[:.)–—-]\s*', '', raw, flags=re.IGNORECASE)
             raw = re.sub(r'^sure[.,:!?]*\s*', '', raw, flags=re.IGNORECASE)
             raw = re.sub(r'^here(\'|`)s.*?:\s*', '', raw, flags=re.IGNORECASE)
             raw = re.sub(r'^[-*\d.]+\s*', '', raw)
@@ -474,7 +476,12 @@ Make sure the question ends with a '?' and nothing else."""
 
             return raw
         else:
-            print(f"OpenRouter API error: {response.status_code}")
+            try:
+                error = response.json().get('error', {})
+                error_message = error.get('message', response.text) if isinstance(error, dict) else str(error)
+            except ValueError:
+                error_message = response.text
+            print(f"OpenRouter API error: {response.status_code} - {error_message}")
             return "Loading..."
 
     except Exception as e:
@@ -483,13 +490,7 @@ Make sure the question ends with a '?' and nothing else."""
 
 # Batch fetch
 def fetch_unique_interview_questions(count, role, difficulty):
-    """Generate interview questions that respect the selected role and difficulty."""
-    seen_keys = set()
-    questions = []
-
-    retries = 0
-    max_retries = max(1, count * 6)
-
+    """Return fast, open-ended questions without reading the quiz dataset."""
     normalized_role = role or "General Interview"
     if normalized_role not in ALLOWED_ROLES:
         normalized_role = "General Interview"
@@ -498,54 +499,7 @@ def fetch_unique_interview_questions(count, role, difficulty):
     if normalized_difficulty not in {"Easy", "Medium", "Hard"}:
         normalized_difficulty = "Easy"
 
-    while len(questions) < count and retries < max_retries:
-        q = fetch_interview_question(normalized_role, normalized_difficulty)
-        added = False
-        if q and q != "Loading...":
-            key = _normalize_question_key(q, role=normalized_role, difficulty=normalized_difficulty)
-            if key and key not in seen_keys:
-                seen_keys.add(key)
-                questions.append(q)
-                added = True
-        elif not q or q == "Loading...":
-            # Stop retrying an unavailable AI provider and continue with the local bank.
-            break
-        if not added:
-            retries += 1
-            if retries % 3 == 0:
-                time.sleep(0.15)
-
-    if len(questions) < count:
-        dataset = _load_question_dataset()
-        if isinstance(dataset, list):
-            matches = [item for item in dataset if item.get('role') == normalized_role and item.get('difficulty') == normalized_difficulty]
-            if not matches and normalized_role == "General Interview":
-                matches = [item for item in dataset if item.get('difficulty') == normalized_difficulty]
-            random.shuffle(matches)
-
-            for item in matches:
-                if len(questions) >= count:
-                    break
-
-                question_text = (item.get('question') or '').strip()
-                if not question_text:
-                    continue
-
-                options = item.get('options') if isinstance(item.get('options'), list) else None
-                key = _normalize_question_key(question_text, options=options, role=normalized_role, difficulty=normalized_difficulty)
-                if not key or key in seen_keys:
-                    continue
-
-                formatted_question = question_text
-
-                if options:
-                    option_lines = '\n'.join(f"{chr(65 + idx)}. {opt}" for idx, opt in enumerate(options))
-                    formatted_question = f"{question_text}\nOptions:\n{option_lines}"
-
-                seen_keys.add(key)
-                questions.append(formatted_question)
-
-    return questions
+    return get_interview_questions(normalized_role, normalized_difficulty, count)
 
 # Analyze Tone Function 
 def analyze_tone(text):
@@ -691,7 +645,7 @@ Answer: """{answer}"""'''
         }
 
         data = {
-            'model': 'openai/gpt-3.5-turbo',
+            'model': os.getenv("OPENROUTER_MODEL", "openrouter/free"),
             'messages': [{'role': 'user', 'content': prompt}]
         }
 

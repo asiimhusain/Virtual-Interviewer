@@ -11,15 +11,16 @@
     {% else %}
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='heading-2') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='calm-2') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='controls-7') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-nav-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='latest-session-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='controls-12') }}">
     {% if page == 'quiz' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='underline-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='result-clear-2') }}">
     {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='consistent-actions-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='1') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -32,14 +33,8 @@
   <script>
     (function () {
       try {
-        var stored = null;
-        try {
-          stored = localStorage.getItem('iv_theme');
-        } catch (e) {
-          stored = null;
-        }
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = stored || (prefersDark ? 'theme-dark' : 'theme-light');
+        var theme = prefersDark ? 'theme-dark' : 'theme-light';
         var body = document.body;
         if (body) {
           body.classList.remove('theme-light', 'theme-dark');
@@ -49,32 +44,10 @@
         document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme === 'theme-dark' ? 'dark' : 'light';
       } catch (e) {
-        // ignore theme storage errors
+        // ignore theme errors
       }
     })();
   </script>
-  {% if page != 'admin' %}
-  <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
-    <span class="theme-toggle-icon theme-toggle-icon-sun" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2"></path>
-        <path d="M12 20v2"></path>
-        <path d="M4.93 4.93l1.41 1.41"></path>
-        <path d="M17.66 17.66l1.41 1.41"></path>
-        <path d="M2 12h2"></path>
-        <path d="M20 12h2"></path>
-        <path d="M4.93 19.07l1.41-1.41"></path>
-        <path d="M17.66 6.34l1.41-1.41"></path>
-      </svg>
-    </span>
-    <span class="theme-toggle-icon theme-toggle-icon-moon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
-      </svg>
-    </span>
-  </button>
-  {% endif %}
     {% if page == 'start' %}
   <script>document.body.classList.add('heading-anim-init');</script>
   <div id="logout-toast" class="logout-toast" role="alert" aria-live="polite" aria-hidden="{{ 'false' if logout_message|default('') else 'true' }}" data-logout-active="{{ '1' if logout_message|default('') else '0' }}" tabindex="-1" aria-labelledby="logout-toast-message">
@@ -89,23 +62,6 @@
       </button>
     </div>
   </div>
-  {% if logout_message|default('') %}
-  <script>
-    (function () {
-      try {
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, document.title, window.location.pathname);
-          window.history.pushState(null, document.title, window.location.pathname);
-          window.addEventListener('popstate', function () {
-            window.history.pushState(null, document.title, window.location.pathname);
-          });
-        }
-      } catch (e) {
-        // ignore history API errors
-      }
-    })();
-  </script>
-  {% endif %}
   <div class="start-shell">
     <canvas class="falling-particles" aria-hidden="true"></canvas>
     <h1 class="start-heading" aria-label="INTERVIEWBOT"><span class="start-heading-left">INTERVIEW</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
@@ -122,7 +78,7 @@
   
 
   <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js', v='heading-2') }}"></script>
   <script src="{{ url_for('static', filename='js/start.js', v='landing-3') }}"></script>
     {% elif page == 'quiz' %}
@@ -136,26 +92,25 @@
         <section id="quiz-questions" class="quiz-questions" aria-live="polite"></section>
 
         <div class="quiz-nav">
-            <span id="prev-question-btn" class="quiz-nav-text" role="button" tabindex="0">Previous</span>
+            <button id="prev-question-btn" class="quiz-nav-text" type="button">Previous</button>
             <button id="submit-quiz-btn" class="text-underline-action quiz-submit-center" type="button" style="display:none;">Submit Quiz</button>
-            <span id="next-question-btn" class="quiz-nav-text" role="button" tabindex="0">Next</span>
+            <button id="next-question-btn" class="quiz-nav-text" type="button">Next</button>
         </div>
 
         <div id="quiz-result" class="quiz-result" role="status" aria-live="polite"></div>
 
         <!-- quiz-actions container: keep visible so individual buttons can be toggled by JS -->
         <div class="quiz-actions">
-            <button id="retake-quiz-btn" class="app-button" type="button" style="display: none;" >Retake Quiz</button>
+            <button id="retake-quiz-btn" class="text-underline-action" type="button" style="display: none;">Retake Quiz</button>
         </div>
     </div>
 
     
 
-    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='confirm-grey-1') }}"></script>
     {% elif page == 'admin' %}
     {% set view = current_view or 'dashboard' %}
   <div class="admin-layout">
@@ -164,7 +119,9 @@
         <a class="admin-top-nav-link{% if view == 'dashboard' %} active{% endif %}" href="{{ url_for('admin.admin_dashboard') }}">Overview</a>
         <a class="admin-top-nav-link{% if view == 'users' %} active{% endif %}" href="{{ url_for('admin.admin_users') }}">Users</a>
         <a class="admin-top-nav-link" href="{{ url_for('landing') }}">Home</a>
-        <a class="admin-top-nav-link" href="{{ url_for('logout') }}">Logout</a>
+        <form class="admin-logout-form" action="{{ url_for('logout') }}" method="post">
+          <button class="admin-top-nav-link" type="submit">Logout</button>
+        </form>
       </nav>
 
       {% with messages = get_flashed_messages() %}
@@ -372,17 +329,17 @@
     </main>
   </div>
   <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script src="{{ url_for('static', filename='js/start.js') }}"></script>
     {% else %}
     {% if session.get('user_id') %}
     <div class="page-corner-dashboard">
       <a class="text-underline-action" href="{{ url_for('dashboard') }}">DASHBOARD</a>
     </div>
+    <form class="page-corner-logout" action="{{ url_for('logout') }}" method="post">
+      <button class="text-underline-action" type="submit">LOGOUT</button>
+    </form>
     {% endif %}
-    <div class="page-corner-leaderboard">
-      <a class="text-underline-action" href="{{ url_for('leaderboard') }}">LEADERBOARD</a>
-    </div>
         <canvas class="falling-particles" aria-hidden="true"></canvas>
 
         <!-- Main App Container -->
@@ -476,21 +433,18 @@
                   <div id="landingDonutLegend" class="chart-legend"></div>
                 </div>
               </article>
-              <section class="badge-card" aria-label="Achievement badges">
-                <h3 class="badge-title">Achievements</h3>
-                <div class="badge-list">
-                  <div class="badge-item" data-tooltip="First interview completed">
-                    <img src="{{ url_for('static', filename='assets/interviewhero.png') }}" alt="Interview Hero" />
-                    <span>Interview Hero</span>
+              <section class="recent-card" aria-label="Latest practice session">
+                <h3 class="recent-title">Latest session</h3>
+                <p class="recent-empty" id="landingRecentEmpty">Complete an interview or quiz to see your latest result here.</p>
+                <div class="recent-details" id="landingRecentDetails" hidden>
+                  <div class="recent-summary">
+                    <div>
+                      <span class="recent-kind" id="landingRecentKind"></span>
+                      <p class="recent-role" id="landingRecentRole"></p>
+                    </div>
+                    <strong class="recent-score" id="landingRecentScore"></strong>
                   </div>
-                  <div class="badge-item" data-tooltip="5 quizzes completed">
-                    <img src="{{ url_for('static', filename='assets/skilledperformer.png') }}" alt="Skilled Performer" />
-                    <span>Skilled Performer</span>
-                  </div>
-                  <div class="badge-item" data-tooltip="7 day streak">
-                    <img src="{{ url_for('static', filename='assets/risinglerner.png') }}" alt="Rising Learner" />
-                    <span>Rising Learner</span>
-                  </div>
+                  <p class="recent-date" id="landingRecentDate"></p>
                 </div>
               </section>
               </div>
@@ -535,14 +489,33 @@
 
         <!-- Results Section -->
         <div id="results-section" style="display: none;">
-            <h2 class="feedback-heading">Result Analysis</h2>
-            <div id="results-content">
-                <!-- Results will be dynamically loaded -->
+            <header class="feedback-intro">
+                <span class="feedback-eyebrow">Session complete</span>
+                <h2 class="feedback-heading">Result Analysis</h2>
+                <p>Take a moment to see what went well and what to practice next.</p>
+            </header>
+
+            <div id="overall-result" class="feedback-box feedback-overview" style="display: none;">
+                <div class="feedback-score-ring" id="feedback-score-ring" aria-hidden="true">
+                    <span><strong id="overall-score">0</strong><small>%</small></span>
+                </div>
+                <div class="feedback-overview-copy">
+                    <span class="feedback-overline">Your session at a glance</span>
+                    <h3 id="feedback-summary-title">A starting point for your next session</h3>
+                    <p id="feedback-summary-text"></p>
+                    <span class="feedback-question-count" id="feedback-question-count"></span>
+                </div>
             </div>
 
-            <div id="overall-result" class="feedback-box" style="background: transparent; display: none;">
-                <h3 style="margin-bottom: 8px;">Overall Result</h3>
-                <p><strong>Overall Accuracy Score:</strong> <span id="overall-score">0</span>%</p>
+            <div class="feedback-list-heading">
+                <div>
+                    <span class="feedback-overline">Your responses</span>
+                    <h3>Question by question</h3>
+                </div>
+                <p>Select a question to review your answer and feedback.</p>
+            </div>
+            <div id="results-content" class="feedback-review-list">
+                <!-- Results will be dynamically loaded -->
             </div>
 
             <div style="display: flex; justify-content: center; margin-top: 20px;">
@@ -555,11 +528,11 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script src="{{ url_for('static', filename='js/start.js', v='landing-3') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='interview-ui-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='feedback-review-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/back-logout.js') }}"></script>
 </body>
 </html>

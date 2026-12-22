@@ -135,7 +135,7 @@
       display: flex;
       min-height: 100vh;
       width: 100%;
-      background: var(--bg);
+      background: var(--sidebar);
     }
 
     /* Sidebar */
@@ -167,14 +167,31 @@
       font-weight: 600;
       margin-bottom: 12px;
     }
-    .sidebar-nav a {
+    .sidebar-nav a,
+    .sidebar-nav button {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.16);
       color: var(--text);
       text-decoration: none;
       opacity: 0.9;
-      transition: color 0.2s ease;
+      transition: color 0.2s ease, background-color 0.2s ease;
       white-space: nowrap;
     }
-    .sidebar-nav a:hover {
+    .sidebar-nav form {
+      margin: 0;
+    }
+    .sidebar-nav button {
+      font: inherit;
+      cursor: pointer;
+    }
+    .sidebar-nav a:hover,
+    .sidebar-nav button:hover {
+      background: rgba(148, 163, 184, 0.26);
       color: var(--accent);
     }
     .sidebar-content {
@@ -261,17 +278,6 @@
       text-align: center;
       display: inline-block;
       margin: 0;
-    }
-    .name-badge-icon {
-      width: 34px;
-      height: 34px;
-      object-fit: cover;
-      border: none;
-      box-shadow: none;
-      background: transparent;
-    }
-    .name-badge-icon[hidden] {
-      display: none !important;
     }
     .meta-line {
       color: var(--muted);
@@ -473,9 +479,6 @@
       width: 170px;
       height: 170px;
     }
-    body.profile-editing .name-badge-line {
-      margin: 10px 0 4px;
-    }
     body.profile-editing .name {
       font-size: 22px;
     }
@@ -541,13 +544,13 @@
     /* Charts */
     .charts {
       display: grid;
-      grid-template-columns: minmax(320px, 610px) minmax(420px, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: clamp(20px, 4vw, 36px);
       align-items: stretch;
     }
     .chart-card {
       width: 100%;
-      max-width: 720px;
+      max-width: none;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -559,11 +562,9 @@
       min-height: 0;
     }
     .chart-card--doughnut {
-      max-width: 610px;
       justify-self: stretch;
     }
     .chart-card--metrics {
-      max-width: 860px;
       justify-self: stretch;
     }
     .chart-title {
@@ -702,13 +703,23 @@
       outline: none;
     }
     .results .action-btn.action-btn-remove {
+      border: 0;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.16);
       color: #f87171;
       font-weight: 700;
+      box-shadow: none;
     }
     .results .action-btn.action-btn-remove:hover,
     .results .action-btn.action-btn-remove:focus-visible {
-      background: rgba(248, 113, 113, 0.18);
+      background: rgba(148, 163, 184, 0.26);
       color: #f87171;
+      box-shadow: none;
+      transform: none;
+    }
+    .results .action-btn.action-btn-remove:active {
+      box-shadow: none;
+      transform: none;
     }
     th {
       background: var(--table-head-bg);
@@ -913,10 +924,6 @@
       .name-badge-line .name {
         font-size: 24px;
       }
-      .name-badge-icon {
-        width: 28px;
-        height: 28px;
-      }
     }
   </style>
   <!-- Centered deletion confirmation modal styles -->
@@ -928,12 +935,12 @@
     .center-confirm-title { margin:0; font-size:20px; font-weight:700; }
     .center-confirm-text { margin:0; font-size:14px; line-height:1.4; }
     .center-confirm-actions { display:flex; gap:12px; justify-content:flex-end; }
-    /* Plain text buttons for confirmation modal */
-    .center-confirm-actions button { background:none; border:none; padding:0; margin:0; font:inherit; font-size:15px; font-weight:600; cursor:pointer; color:var(--accent,#1d4ed8); display:inline-block; }
-    .center-confirm-actions button:hover { text-decoration:underline; }
-    .center-confirm-actions button:focus-visible { outline:2px solid var(--accent,#1d4ed8); outline-offset:4px; border-radius:4px; }
+    .center-confirm-actions button { background:rgba(148,163,184,0.16); border:0; border-radius:7px; box-shadow:none; padding:5px 10px; margin:0; font:inherit; font-size:15px; font-weight:600; cursor:pointer; color:var(--accent,#1d4ed8); display:inline-block; transition:background-color 160ms ease; }
+    .center-confirm-actions button:not(:disabled):hover,
+    .center-confirm-actions button:focus-visible { background:rgba(148,163,184,0.26); text-decoration:none; box-shadow:none; transform:none; }
+    .center-confirm-actions button:active { box-shadow:none; transform:none; }
+    .center-confirm-actions button:focus-visible { outline:2px solid var(--accent,#1d4ed8); outline-offset:2px; }
     #deleteConfirmBtn { color:#dc2626; }
-    #deleteConfirmBtn:hover { text-decoration:underline; }
     @media (max-width:640px){
       .center-confirm-modal { width:min(320px, 100%); padding:20px 18px 16px; }
       .center-confirm-title { font-size:18px; }
@@ -952,14 +959,8 @@
   <script>
     (function () {
       try {
-        var stored = null;
-        try {
-          stored = localStorage.getItem('iv_theme');
-        } catch (e) {
-          stored = null;
-        }
         var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = stored || (prefersDark ? 'theme-dark' : 'theme-light');
+        var theme = prefersDark ? 'theme-dark' : 'theme-light';
         var body = document.body;
         if (body) {
           body.classList.remove('theme-light', 'theme-dark');
@@ -976,7 +977,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <nav class="sidebar-nav" aria-label="Primary">
-        <a href="{{ url_for('landing') }}">Home</a><span class="pipe">|</span><a href="{{ url_for('logout') }}">Logout</a>
+        <a href="{{ url_for('landing') }}">Home</a><span class="pipe">|</span><form action="{{ url_for('logout') }}" method="post"><button type="submit">Logout</button></form>
       </nav>
       <div class="sidebar-content">
         <div class="avatar-wrap">
@@ -992,7 +993,6 @@
           <input type="file" id="avatarFileInput" accept="image/*" />
         </div>
         <div class="name-badge-line">
-          <img id="viewBadgeIcon" class="name-badge-icon" alt="" loading="lazy" hidden />
           <span class="name" id="viewName"></span>
         </div>
         <div class="meta-line" id="metaLine">
@@ -1123,8 +1123,7 @@
     </main>
   </div>
 
-  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/back-logout.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script>
     // Sidebar edit toggle
     const editBtn = document.getElementById("editBtn");
@@ -1140,9 +1139,6 @@
     const confirmPasswordInput = document.getElementById("confirmPasswordInput");
     const usernameInput = document.getElementById("usernameInput");
     const usernameError = document.getElementById("usernameError");
-    const staticBaseUrl = "{{ url_for('static', filename='') }}";
-    const dashboardLeaderboardEntry = {{ leaderboard_entry | tojson | safe }};
-    const badgeIconEl = document.getElementById("viewBadgeIcon");
 
     function resetPasswordInputs() {
       if (currentPasswordInput) currentPasswordInput.value = '';
@@ -1727,39 +1723,9 @@
             usernameError.style.display = 'none';
           }
           applyProfileToView(p);
-          applyLeaderboardBadge();
         }
       } catch (err) {
         console.error('Profile load failed', err);
-      }
-    }
-
-    function applyLeaderboardBadge() {
-      if (!badgeIconEl) return;
-      const entry = dashboardLeaderboardEntry || null;
-      const rawAsset = entry && typeof entry.badge_asset === 'string' ? entry.badge_asset : '';
-      const assetText = rawAsset.trim();
-      const rawLabel = entry && typeof entry.badge_label === 'string' ? entry.badge_label : '';
-      const labelText = rawLabel.trim();
-      const hasAsset = assetText.length > 0;
-
-      if (badgeIconEl) {
-        if (hasAsset) {
-          const sanitizedAsset = assetText.replace(/^\/+/, '');
-          if (sanitizedAsset) {
-            badgeIconEl.src = `${staticBaseUrl}${sanitizedAsset}`;
-            badgeIconEl.alt = `${labelText || 'Leaderboard'} badge`;
-            badgeIconEl.hidden = false;
-          } else {
-            badgeIconEl.hidden = true;
-            badgeIconEl.removeAttribute('src');
-            badgeIconEl.alt = '';
-          }
-        } else {
-          badgeIconEl.hidden = true;
-          badgeIconEl.removeAttribute('src');
-          badgeIconEl.alt = '';
-        }
       }
     }
 
@@ -1870,7 +1836,6 @@
     }
 
     applyThemeToCharts();
-    applyLeaderboardBadge();
     const mobileChartMedia = window.matchMedia('(max-width: 768px)');
     if (typeof mobileChartMedia.addEventListener === 'function') {
       mobileChartMedia.addEventListener('change', () => applyBarChartResponsiveness());

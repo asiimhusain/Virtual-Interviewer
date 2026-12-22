@@ -22,13 +22,7 @@ from app import (
     Profile,
     ProfileMedia,
     Result,
-    calculate_points,
-    _build_leaderboard,
     _safe_env_int,
-    _normalize_difficulty_label,
-    _coerce_percentage,
-    _extract_difficulty_from_details,
-    _aggregate_points_for_users,
     _is_session_expired,
     _cleanup_sessions,
     _start_user_session,
@@ -87,15 +81,44 @@ class TestFlaskApp(unittest.TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
 
-    def test_logout_sets_no_cache_and_clear_site_data(self):
-        """Logout should clear cache and prevent back navigation."""
+    def test_signed_in_back_targets_return_to_landing(self):
+        """Old auth pages should lead signed-in users back to landing."""
+        with self.client.session_transaction() as user_session:
+            user_session['user_id'] = 123
+            user_session['user_email'] = 'signed-in@example.com'
+
+        landing_response = self.client.get('/landing')
+        self.assertEqual(landing_response.status_code, 200)
+        self.assertIn(b'page-corner-logout', landing_response.data)
+        self.assertIn(b'landing-history.js', landing_response.data)
+
+        for path in ('/', '/login', '/signup', '/verify-otp', '/forgot-password'):
+            response = self.client.get(path, follow_redirects=False)
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(response.headers.get('Location'), '/landing')
+            with self.client.session_transaction() as user_session:
+                self.assertEqual(user_session.get('user_id'), 123)
+
         response = self.client.get('/logout', follow_redirects=False)
         self.assertEqual(response.status_code, 302)
-        self.assertIn('logged_out=1', response.headers.get('Location', ''))
+        self.assertEqual(response.headers.get('Location'), '/landing')
+        with self.client.session_transaction() as user_session:
+            self.assertEqual(user_session.get('user_id'), 123)
+
+    def test_logout_sets_no_cache_and_clear_site_data(self):
+        """Only a Logout POST clears the session and opens Login."""
+        with self.client.session_transaction() as user_session:
+            user_session['user_id'] = 123
+
+        response = self.client.post('/logout', follow_redirects=False)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers.get('Location'), '/login')
         self.assertIn('no-store', response.headers.get('Cache-Control', ''))
         self.assertEqual(response.headers.get('Pragma'), 'no-cache')
         self.assertEqual(response.headers.get('Expires'), '0')
         self.assertIn('Clear-Site-Data', response.headers)
+        with self.client.session_transaction() as user_session:
+            self.assertNotIn('user_id', user_session)
 
     def test_protected_route_has_no_cache_headers(self):
         """Protected routes should send no-store headers even when redirected."""
@@ -123,6 +146,18 @@ class TestFlaskApp(unittest.TestCase):
         self.assertIn('questions', data)
         self.assertEqual(len(data['questions']), 2)
         self.assertIn('current_question', data)
+
+    def test_start_interview_returns_open_ended_question(self):
+        response = self.client.post('/api/start_interview', json={
+            'role': 'Software Engineer',
+            'limit': 1,
+            'difficulty': 'Easy',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        question = response.get_json()['current_question']
+        self.assertTrue(question.endswith('?'))
+        self.assertNotIn('Options:', question)
     
     @patch('app.fetch_unique_interview_questions')
     def test_start_interview_default_values(self, mock_fetch):
@@ -432,45 +467,6 @@ class TestFlaskApp(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn('/login', response.headers.get('Location', ''))
 
-    def test_calculate_points_multipliers(self):
-        self.assertEqual(calculate_points('quiz', 70, 'Beginner'), 7)
-        self.assertEqual(calculate_points('quiz', 70, 'Intermediate'), 14)
-        self.assertEqual(calculate_points('quiz', 70, 'Professional'), 21)
-        self.assertEqual(calculate_points('ai', 99, 'Professional'), 27)
-        self.assertEqual(calculate_points('ai', '85%', 'Hard'), 24)
-        self.assertEqual(calculate_points('quiz', '09%', 'Medium'), 0)
-
-    def test_leaderboard_orders_by_points(self):
-        with self.app.app_context():
-            email_one = f"points_user_{uuid.uuid4().hex[:6]}@example.com"
-            email_two = f"points_user_{uuid.uuid4().hex[6:12]}@example.com"
-            user_one = User(name='Beginner Points', email=email_one, password_hash='x')
-            user_two = User(name='Pro Points', email=email_two, password_hash='y')
-            db.session.add_all([user_one, user_two])
-            db.session.flush()
-
-            beginner_details = json.dumps({'difficulty': 'Beginner'})
-            pro_details = json.dumps({'difficulty': 'Professional'})
-            res_one = Result(user_id=user_one.id, title='Quiz Beginner', score=95, kind='quiz', details=beginner_details)
-            res_two = Result(user_id=user_two.id, title='Interview Pro', score=70, kind='interview', details=pro_details)
-            db.session.add_all([res_one, res_two])
-            db.session.commit()
-
-            with patch('app._get_excluded_user_ids', return_value=set()):
-                with self.app.test_request_context('/'):
-                    entries = _build_leaderboard(limit=1000)
-            filtered = {e['user_id']: e for e in entries if e['user_id'] in {user_one.id, user_two.id}}
-            self.assertEqual(len(filtered), 2)
-            self.assertGreater(filtered[user_two.id]['points_total'], filtered[user_one.id]['points_total'])
-            self.assertEqual(filtered[user_two.id]['points_total'], 21)
-            self.assertEqual(filtered[user_one.id]['points_total'], 9)
-            self.assertLess(filtered[user_two.id]['rank'], filtered[user_one.id]['rank'])
-
-            Result.query.filter(Result.user_id.in_([user_one.id, user_two.id])).delete(synchronize_session=False)
-            db.session.delete(user_one)
-            db.session.delete(user_two)
-            db.session.commit()
-
     def _create_user_and_login(self):
         with app.app_context():
             # ensure unique email
@@ -660,54 +656,6 @@ class TestAppHelpers(unittest.TestCase):
             self.assertEqual(_safe_env_int('TEST_SAFE_INT', 9), 9)
         with patch.dict(os.environ, {'TEST_SAFE_INT': 'not-int'}, clear=True):
             self.assertEqual(_safe_env_int('TEST_SAFE_INT', 9), 9)
-
-    def test_normalize_difficulty_label_aliases(self):
-        self.assertEqual(_normalize_difficulty_label('Easy'), 'beginner')
-        self.assertEqual(_normalize_difficulty_label('Intermediate'), 'intermediate')
-        self.assertEqual(_normalize_difficulty_label('Professional'), 'professional')
-        self.assertEqual(_normalize_difficulty_label('Unknown'), 'beginner')
-        self.assertEqual(_normalize_difficulty_label(None), 'beginner')
-
-    def test_coerce_percentage_various_inputs(self):
-        self.assertEqual(_coerce_percentage(85), 85.0)
-        self.assertEqual(_coerce_percentage('95%'), 95.0)
-        self.assertEqual(_coerce_percentage(' 70 '), 70.0)
-        self.assertEqual(_coerce_percentage('abc'), 0.0)
-        self.assertEqual(_coerce_percentage(120), 100.0)
-        self.assertEqual(_coerce_percentage(-5), 0.0)
-        self.assertEqual(_coerce_percentage(None), 0.0)
-
-    def test_extract_difficulty_from_details_sources(self):
-        self.assertEqual(_extract_difficulty_from_details({'difficulty': 'Pro'}), 'Pro')
-        payload = json.dumps({'difficulty': 'Beginner'})
-        self.assertEqual(_extract_difficulty_from_details(payload), 'Beginner')
-        self.assertIsNone(_extract_difficulty_from_details('not-json'))
-        self.assertIsNone(_extract_difficulty_from_details(None))
-
-    def test_aggregate_points_for_users_computes_buckets(self):
-        with self.app.app_context():
-            email = f"agg_{uuid.uuid4().hex[:8]}@example.com"
-            user = User(name='Agg Tester', email=email, password_hash='x')
-            db.session.add(user)
-            db.session.commit()
-            user_id = user.id
-
-            quiz_details = json.dumps({'difficulty': 'Professional'})
-            ai_details = json.dumps({'difficulty': 'Beginner'})
-            res_quiz = Result(user_id=user.id, title='Quiz', score=80, kind='quiz', details=quiz_details)
-            res_ai = Result(user_id=user.id, title='Interview', score=90, kind='interview', details=ai_details)
-            db.session.add_all([res_quiz, res_ai])
-            db.session.commit()
-
-            totals = _aggregate_points_for_users([user_id])
-            self.assertIn(user_id, totals)
-            expected_quiz = calculate_points('quiz', 80, 'Professional')
-            expected_ai = calculate_points('ai', 90, 'Beginner')
-            self.assertEqual(totals[user_id]['quiz'], expected_quiz)
-            self.assertEqual(totals[user_id]['ai'], expected_ai)
-            self.assertEqual(totals[user_id]['total'], expected_quiz + expected_ai)
-
-        self._cleanup_user(user_id)
 
     def test_is_session_expired_checks_datetime_and_timestamp(self):
         old_dt = datetime.utcnow() - timedelta(seconds=SESSION_TTL_SECONDS + 5)

@@ -98,10 +98,10 @@
     const optionsMarkup = (Array.isArray(question.options) ? question.options : []).map((option, optionIndex) => {
       const optionId = `question-${index}-option-${optionIndex}`
       return `
-        <div class="quiz-option">
-          <input type="checkbox" id="${optionId}" name="question-${index}" value="${escapeHtml(option)}" data-question-index="${index}">
+        <label class="quiz-option" for="${optionId}">
+          <input type="radio" id="${optionId}" name="question-${index}" value="${escapeHtml(option)}" data-question-index="${index}">
           <span>${escapeHtml(option)}</span>
-        </div>
+        </label>
       `
     }).join('')
 
@@ -116,34 +116,15 @@
   }
 
   const attachExclusiveSelection = (root) => {
-    const checkboxes = root.querySelectorAll('.quiz-option input[type="checkbox"]')
-    checkboxes.forEach((checkbox) => {
-      checkbox.addEventListener('change', (event) => {
-        if (!event.target.checked) return
-        const targetName = event.target.getAttribute('name')
-        root.querySelectorAll(`input[name="${targetName}"]`).forEach((peer) => {
-          if (peer !== event.target) peer.checked = false
-        })
-
-        // Persist selection for current question
-        try {
-          const name = event.target.getAttribute('name') || ''
-          const idx = parseInt(name.split('-')[1], 10)
-          if (!Number.isNaN(idx)) {
-            answersSelected[idx] = event.target.value
-          }
-        } catch (_) {}
-      })
-    })
-
-    // Allow clicking the whole row to toggle the checkbox
-    root.querySelectorAll('.quiz-option').forEach((row) => {
-      row.addEventListener('click', (e) => {
-        if (e.target && e.target.tagName === 'INPUT') return
-        const input = row.querySelector('input[type="checkbox"]')
-        if (!input) return
-        input.checked = !input.checked
-        input.dispatchEvent(new Event('change', { bubbles: true }))
+    if (root.dataset.quizSelectionBound === 'true') return
+    root.dataset.quizSelectionBound = 'true'
+    root.addEventListener('change', (event) => {
+      const option = event.target
+      if (!option.matches('.quiz-option input[type="radio"]') || !option.checked) return
+      const index = Number(option.dataset.questionIndex)
+      if (Number.isInteger(index)) answersSelected[index] = option.value
+      root.querySelectorAll('.quiz-option').forEach((row) => {
+        row.classList.toggle('is-selected', Boolean(row.querySelector('input:checked')))
       })
     })
   }
@@ -235,10 +216,10 @@
         const optionId = `question-${currentQuestionIndex}-option-${optionIndex}`
         const checked = answersSelected[currentQuestionIndex] === option ? 'checked' : ''
         return `
-          <div class="quiz-option">
-            <input type="checkbox" id="${optionId}" name="question-${currentQuestionIndex}" value="${escapeHtml(option)}" ${checked}>
+          <label class="quiz-option" for="${optionId}">
+            <input type="radio" id="${optionId}" name="question-${currentQuestionIndex}" value="${escapeHtml(option)}" data-question-index="${currentQuestionIndex}" ${checked}>
             <span>${escapeHtml(option)}</span>
-          </div>
+          </label>
         `
       }).join('')
 
@@ -249,9 +230,12 @@
 
       questionsContainer.innerHTML = markup
       attachExclusiveSelection(questionsContainer)
+      questionsContainer.querySelectorAll('.quiz-option').forEach((row) => {
+        row.classList.toggle('is-selected', Boolean(row.querySelector('input:checked')))
+      })
 
       if (isLocked) {
-        questionsContainer.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        questionsContainer.querySelectorAll('input[type="radio"]').forEach((el) => {
           el.disabled = true
         })
       }
@@ -284,8 +268,6 @@
 
     prevBtn.addEventListener('click', goPrev)
     nextBtn.addEventListener('click', goNext)
-    prevBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goPrev() } })
-    nextBtn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goNext() } })
 
     renderCurrent()
     quizStartedAt = Date.now()
@@ -315,15 +297,12 @@
         <h3 id="confirm-title" class="confirm-title">Submit Quiz</h3>
         <p class="confirm-text">Not Allowed to Modify the Answers. Are You Sure</p>
         <div class="confirm-actions">
-          <button type="button" class="app-button"  id="confirm-cancel">Cancel</button>
-          <button type="button" class="app-button"  id="confirm-continue">Continue</button>
+          <button type="button" class="text-underline-action" id="confirm-cancel">Cancel</button>
+          <button type="button" class="text-underline-action" id="confirm-continue">Continue</button>
         </div>
       </div>
     `
     document.body.appendChild(overlay)
-    if (window.ivRefreshGooButtons) {
-      window.ivRefreshGooButtons(overlay)
-    }
     const cancelBtn = overlay.querySelector('#confirm-cancel')
     const contBtn = overlay.querySelector('#confirm-continue')
     cancelBtn.addEventListener('click', () => overlay.remove())
@@ -344,7 +323,7 @@
     }
     const shell = document.querySelector('.quiz-shell')
     if (shell) shell.classList.add('quiz-locked')
-    document.querySelectorAll('#quiz-questions input[type="checkbox"]').forEach((el) => {
+    document.querySelectorAll('#quiz-questions input[type="radio"]').forEach((el) => {
       el.disabled = true
     })
   }
@@ -414,7 +393,6 @@
 
     if (retakeButtonEl) {
       retakeButtonEl.style.display = 'inline-flex'
-      if (typeof retakeButtonEl.__gooRefresh === 'function') retakeButtonEl.__gooRefresh()
     }
   }
 
@@ -469,7 +447,7 @@
       btn.className = 'result-download-btn'
       btn.title = 'Download Result'
       btn.setAttribute('aria-label', 'Download Result')
-  btn.innerHTML = `<svg width="36" height="36" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" aria-hidden="true"><g fill="none" fill-rule="evenodd" clip-rule="evenodd"><path fill="#8fbffa" d="M.999 9.448a1 1 0 0 1 1 1v.834c0 .142.062.302.211.437c.153.138.38.23.635.23h8.31a.95.95 0 0 0 .635-.23a.6.6 0 0 0 .21-.437v-.834a1 1 0 1 1 2 0v.834a2.6 2.6 0 0 1-.87 1.921a2.95 2.95 0 0 1-1.976.746H2.846a2.95 2.95 0 0 1-1.975-.746A2.6 2.6 0 0 1 0 11.282v-.834a1 1 0 0 1 1-1Z"/><path fill="#2859c5" d="M3.37 6.589a1.28 1.28 0 0 1 .419-1.485c.383-.292.89-.35 1.328-.181c.245.094.552.197.883.274V1a1 1 0 1 1 2 0v4.197c.331-.078.638-.18.883-.274a1.38 1.38 0 0 1 1.329.181c.425.324.639.907.418 1.485c-.257.674-.763 1.294-1.33 1.774c-.571.485-1.287.897-2.048 1.087a1.04 1.04 0 0 1-.504 0c-.76-.19-1.477-.602-2.049-1.087c-.566-.48-1.072-1.1-1.33-1.774Z"/></g></svg>`
+      btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`
       const isMobile = window.matchMedia('(max-width: 640px)').matches
       const pieTarget = document.getElementById('result-pie')
       const targetForDownload = (isMobile && pieTarget) ? pieTarget : resultContainer
@@ -481,11 +459,11 @@
       const summaryBtn = document.createElement('button')
       summaryBtn.id = 'showSummaryBtn'
       summaryBtn.className = 'result-summary-btn'
-  summaryBtn.type = 'button'
-  // use provided summary SVG as the button content (keeps accessible label)
-  // make SVG theme-aware by using currentColor for fills
-  summaryBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M32 6H4a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm0 22H4V8h28Z" class="clr-i-outline clr-i-outline-path-1"/><path fill="currentColor" d="M9 14h18a1 1 0 0 0 0-2H9a1 1 0 0 0 0 2Z" class="clr-i-outline clr-i-outline-path-2"/><path fill="currentColor" d="M9 18h18a1 1 0 0 0 0-2H9a1 1 0 0 0 0 2Z" class="clr-i-outline clr-i-outline-path-3"/><path fill="currentColor" d="M9 22h10a1 1 0 0 0 0-2H9a1 1 0 0 0 0 2Z" class="clr-i-outline clr-i-outline-path-4"/><path fill="none" d="M0 0h36v36H0z"/></svg>`
-  summaryBtn.title = 'Show full summary of questions'
+      summaryBtn.type = 'button'
+      // The outline SVG follows the active theme through currentColor.
+      summaryBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`
+      summaryBtn.title = 'Show full summary of questions'
+      summaryBtn.setAttribute('aria-label', 'Show full summary of questions')
       const targetForSummary = (isMobile && pieTarget) ? pieTarget : resultContainer
       targetForSummary.appendChild(summaryBtn)
 
@@ -760,9 +738,6 @@
     resultContainerEl = document.getElementById('quiz-result')
     timerContainerEl = document.getElementById('quiz-timer')
 
-    updateQuizTimerDisplay()
-    renderQuiz()
-
     if (!submitButtonEl || !retakeButtonEl || !resultContainerEl) {
       return
     }
@@ -776,11 +751,11 @@
     retakeButtonEl.addEventListener('click', () => {
       clearQuizTimer()
       localStorage.removeItem('quizData')
-      if (typeof retakeButtonEl.__gooStopIntro === 'function') {
-        retakeButtonEl.__gooStopIntro()
-      }
       window.location.href = '/landing'
     })
+
+    updateQuizTimerDisplay()
+    renderQuiz()
   })
 
   window.addEventListener('beforeunload', clearQuizTimer)

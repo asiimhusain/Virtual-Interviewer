@@ -143,10 +143,13 @@ class VirtualInterviewer {
 
         // Show loading state within the button
         this.showStartButtonLoading(true);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
 
         try {
             const response = await fetch('/api/start_interview', {
                 method: 'POST',
+                signal: controller.signal,
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -173,8 +176,11 @@ class VirtualInterviewer {
             }
         } catch (error) {
             console.error('Error starting interview:', error);
-            alert('Failed to start interview. Please try again.');
+            alert(error.name === 'AbortError'
+                ? 'Starting the interview took too long. Please try again.'
+                : 'Failed to start interview. Please try again.');
         } finally {
+            clearTimeout(timeoutId);
             // Hide loading state
             this.showStartButtonLoading(false);
         }
@@ -358,30 +364,23 @@ class VirtualInterviewer {
         const startButton = document.getElementById('start-btn');
         
         if (show) {
-            if (startButton && typeof startButton.__gooStopIntro === 'function') {
-                startButton.__gooStopIntro();
-            }
             // Disable button and show loading text
             startButton.disabled = true;
+            startButton.classList.add('is-loading');
             startButton.innerHTML = `
-                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <div class="loading-spinner"></div>
-                    Starting
-                </div>
+                <span class="landing-rest-label" aria-hidden="true">AI Interview</span>
+                <span class="landing-loading-content">
+                    <span class="landing-loading-word">Starting</span>
+                    <span class="landing-loading-dots" aria-hidden="true"></span>
+                </span>
             `;
             startButton.style.cursor = 'progress';
         } else {
             // Re-enable button and show normal text
             startButton.disabled = false;
+            startButton.classList.remove('is-loading');
             startButton.innerHTML = 'AI Interview';
             startButton.style.cursor = '';
-            if (startButton && typeof startButton.__gooRefresh === 'function') {
-                requestAnimationFrame(() => {
-                    if (!startButton.disabled) {
-                        startButton.__gooRefresh();
-                    }
-                });
-            }
         }
     }
 
@@ -393,28 +392,21 @@ class VirtualInterviewer {
         }
 
         if (show) {
-            if (typeof quizButton.__gooStopIntro === 'function') {
-                quizButton.__gooStopIntro();
-            }
             quizButton.disabled = true;
+            quizButton.classList.add('is-loading');
             quizButton.innerHTML = `
-                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <div class="loading-spinner"></div>
-                    Preparing
-                </div>
+                <span class="landing-rest-label" aria-hidden="true">Take Quiz</span>
+                <span class="landing-loading-content">
+                    <span class="landing-loading-word">Preparing</span>
+                    <span class="landing-loading-dots" aria-hidden="true"></span>
+                </span>
             `;
             quizButton.style.cursor = 'progress';
         } else {
             quizButton.disabled = false;
+            quizButton.classList.remove('is-loading');
             quizButton.innerHTML = 'Take Quiz';
             quizButton.style.cursor = '';
-            if (typeof quizButton.__gooRefresh === 'function') {
-                requestAnimationFrame(() => {
-                    if (!quizButton.disabled) {
-                        quizButton.__gooRefresh();
-                    }
-                });
-            }
         }
     }
 
@@ -516,7 +508,6 @@ class VirtualInterviewer {
                 submitButton.disabled = false;
                 const isLastQuestion = this.currentQuestionIndex + 1 >= this.questions.length;
                 submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
-                submitButton.classList.toggle('is-final-action', isLastQuestion);
             }
 
             if (!submissionCompleted) {
@@ -556,7 +547,6 @@ class VirtualInterviewer {
         if (submitButton) {
             const isLastQuestion = index + 1 >= this.questions.length;
             submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
-            submitButton.classList.toggle('is-final-action', isLastQuestion);
             submitButton.disabled = false;
         }
 
@@ -612,23 +602,38 @@ class VirtualInterviewer {
         let resultsHTML = '';
         
         this.questions.forEach((question, index) => {
+            const rawScore = Number.parseFloat(this.scores[index]);
+            const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : 0;
+            const scoreLevel = score >= 75 ? 'strong' : score >= 40 ? 'building' : 'practice';
+            const answer = this.answers[index] ? this.escapeHtml(this.answers[index]) : 'No answer recorded';
+            const feedback = this.feedbacks[index] ? this.escapeHtml(this.feedbacks[index]) : 'No feedback available for this question.';
+            const tone = this.tones[index] ? this.escapeHtml(this.tones[index]) : 'Not available';
             resultsHTML += `
-                <div class="feedback-box">
-                    <div class="feedback-question-row">
-                        <strong>Q${index + 1}:</strong>
-                        <div class="feedback-question-text">${this.formatQuestionWithCode(question)}</div>
+                <details class="feedback-box feedback-review-card" ${index === 0 ? 'open' : ''}>
+                    <summary class="feedback-review-toggle">
+                        <span class="feedback-question-number">${String(index + 1).padStart(2, '0')}</span>
+                        <span class="feedback-question-text">${this.formatQuestionWithCode(question)}</span>
+                        <span class="feedback-score-pill feedback-score-pill--${scoreLevel}">${score}%</span>
+                        <span class="feedback-chevron" aria-hidden="true"></span>
+                    </summary>
+                    <div class="feedback-review-body">
+                        <div class="feedback-answer-grid">
+                            <section class="feedback-answer-panel">
+                                <h4>Your answer</h4>
+                                <div class="feedback-answer-content">${answer}</div>
+                            </section>
+                            <section class="feedback-answer-panel feedback-answer-panel--example">
+                                <h4>Suggested answer</h4>
+                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.expectedAnswers[index] || 'N/A')}</div>
+                            </section>
+                        </div>
+                        <div class="feedback-coaching-note">
+                            <span class="feedback-note-icon" aria-hidden="true">✦</span>
+                            <div><h4>Feedback</h4><p>${feedback}</p></div>
+                        </div>
+                        <p class="feedback-tone"><span>Tone</span> ${tone}</p>
                     </div>
-
-                    <p style="margin-bottom: 5px;">
-                        <strong>Expected Answer:</strong> ${this.formatAnswerWithCode(this.expectedAnswers[index] || 'N/A')}
-                    </p>
-
-                    <p><strong>Your Answer:</strong> ${this.escapeHtml(this.answers[index])}</p>
-                    <p><strong>Feedback:</strong> ${this.escapeHtml(this.feedbacks[index])}</p>
-                    <p><strong>Accuracy:</strong> ${this.scores[index]}%</p>
-                    <p><strong>Tone:</strong> ${this.tones[index]}</p>
-                    <hr>
-                </div>
+                </details>
             `;
         });
 
@@ -636,7 +641,19 @@ class VirtualInterviewer {
         
         const overallScore = this.calculateAverageScore();
         document.getElementById('overall-score').textContent = overallScore;
-        document.getElementById('overall-result').style.display = 'block';
+        document.getElementById('feedback-score-ring').style.setProperty('--feedback-score', `${overallScore}%`);
+        document.getElementById('feedback-summary-title').textContent = overallScore >= 75
+            ? 'You are finding your stride.'
+            : overallScore >= 40
+                ? 'You have a foundation to build on.'
+                : 'Every session is a useful starting point.';
+        document.getElementById('feedback-summary-text').textContent = overallScore >= 75
+            ? 'Review the details below to keep the strong parts of your answers and sharpen the rest.'
+            : overallScore >= 40
+                ? 'Look at the feedback below for one or two ideas to use in your next practice session.'
+                : 'Read the suggested answers below, then try explaining them in your own words next time.';
+        document.getElementById('feedback-question-count').textContent = `${this.questions.length} ${this.questions.length === 1 ? 'question' : 'questions'} reviewed`;
+        document.getElementById('overall-result').style.display = 'grid';
         
         document.getElementById('interview-screen').style.display = 'none';
         document.getElementById('results-section').style.display = 'block';
@@ -676,15 +693,6 @@ class VirtualInterviewer {
         document.getElementById('landing-card').style.display = 'flex';
         document.body.classList.remove('interview-mode', 'feedback-mode');
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-
-        const startButton = document.getElementById('start-btn');
-        if (startButton && typeof startButton.__gooRefresh === 'function') {
-            requestAnimationFrame(() => {
-                if (!startButton.disabled) {
-                    startButton.__gooRefresh();
-                }
-            });
-        }
     }
 
     handleRestart() {
@@ -695,15 +703,6 @@ class VirtualInterviewer {
         document.getElementById('landing-card').style.display = 'flex';
         document.body.classList.remove('interview-mode', 'feedback-mode');
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-
-        const startButton = document.getElementById('start-btn');
-        if (startButton && typeof startButton.__gooRefresh === 'function') {
-            requestAnimationFrame(() => {
-                if (!startButton.disabled) {
-                    startButton.__gooRefresh();
-                }
-            });
-        }
     }
 
     resetInterview() {
@@ -808,15 +807,14 @@ class VirtualInterviewer {
     }
 }
 
-const applyStoredTheme = () => {
+const applySystemTheme = () => {
     if (window.ivTheme && typeof window.ivTheme.refresh === 'function') {
         window.ivTheme.refresh();
         return;
     }
 
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const storedTheme = localStorage.getItem('iv_theme');
-    const theme = storedTheme || (prefersDark ? 'theme-dark' : 'theme-light');
+    const theme = prefersDark ? 'theme-dark' : 'theme-light';
     document.body.classList.remove('theme-light', 'theme-dark');
     document.body.classList.add(theme);
 };
@@ -824,7 +822,7 @@ const applyStoredTheme = () => {
 // Initialize the application when the page loads
 let virtualInterviewer;
 document.addEventListener('DOMContentLoaded', () => {
-        applyStoredTheme();
+        applySystemTheme();
         const isStartPage = document.body.classList.contains('start-page');
         if (!isStartPage) {
                 virtualInterviewer = new VirtualInterviewer();
@@ -866,6 +864,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const donutCtx = document.getElementById('landingDonut');
         const donutLegend = document.getElementById('landingDonutLegend');
+        const recentEmpty = document.getElementById('landingRecentEmpty');
+        const recentDetails = document.getElementById('landingRecentDetails');
+        const renderLatestSession = (latest) => {
+            if (!latest || !recentEmpty || !recentDetails) return;
+            document.getElementById('landingRecentKind').textContent = latest.type || 'Interview';
+            document.getElementById('landingRecentRole').textContent = latest.role || latest.title || 'Practice session';
+            const score = latest.score == null || latest.score === '' ? NaN : Number(latest.score);
+            document.getElementById('landingRecentScore').textContent = Number.isFinite(score) ? `${Math.round(score)}%` : '—';
+            document.getElementById('landingRecentDate').textContent = [latest.date, latest.time].filter(Boolean).join(' · ');
+            recentEmpty.hidden = true;
+            recentDetails.hidden = false;
+        };
         if (donutCtx && window.Chart) {
             const styles = getComputedStyle(document.body);
             const chart1 = styles.getPropertyValue('--chart-1').trim() || '#58a6ff';
@@ -919,10 +929,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     donutChart.data.datasets[0].data = [counts.quiz, counts.interview];
                     donutChart.update();
                     renderLegend([counts.quiz, counts.interview]);
+                    renderLatestSession(data.results[0]);
                 })
                 .catch(() => {
                     renderLegend([0, 0]);
                 });
+        } else if (recentDetails) {
+            fetch('/api/results')
+                .then((resp) => resp.ok ? resp.json() : Promise.reject(resp))
+                .then((data) => {
+                    if (data && data.success && Array.isArray(data.results)) {
+                        renderLatestSession(data.results[0]);
+                    }
+                })
+                .catch(() => {});
         }
 
         if (typeof window.ivRefreshGooButtons === 'function') {
@@ -988,5 +1008,5 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { VirtualInterviewer, applyStoredTheme };
+    module.exports = { VirtualInterviewer, applyStoredTheme: applySystemTheme };
 }
