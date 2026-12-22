@@ -134,6 +134,13 @@ class TestAnalyzeTone(unittest.TestCase):
 
 class TestEvaluateAnswer(unittest.TestCase):
     """Test cases for evaluate_answer function"""
+
+    def setUp(self):
+        self.api_key = patch.dict(os.environ, {'OPENROUTER_API_KEY': 'test-key'})
+        self.api_key.start()
+
+    def tearDown(self):
+        self.api_key.stop()
     
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_programming_question(self, mock_post):
@@ -179,6 +186,10 @@ class TestEvaluateAnswer(unittest.TestCase):
         self.assertIsInstance(result, dict)
         self.assertIn('score', result)
 
+        payload = mock_post.call_args.kwargs['json']
+        self.assertIn('ANALYZE CODE', payload['messages'][0]['content'])
+        self.assertEqual(mock_post.call_args.kwargs['timeout'], (2, 8))
+
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_prompt_changes_for_programming(self, mock_post):
         """Prompt should mention code solution section for programming questions"""
@@ -194,11 +205,13 @@ class TestEvaluateAnswer(unittest.TestCase):
         mock_post.return_value = mock_response
 
         question = "Write a function to add two numbers"
-        evaluate_answer(question, "def add(a, b): return a + b")
+        evaluate_answer(question, "def add(a, b): return a + b", 'Hard', 'Software Engineer')
 
         payload = mock_post.call_args.kwargs['json']
         prompt = payload['messages'][0]['content']
         self.assertIn("CANDIDATE'S CODE SOLUTION", prompt)
+        self.assertIn('Role: Software Engineer. Difficulty: Hard', prompt)
+        self.assertIn('specific, respectful feedback', prompt)
     
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_api_failure(self, mock_post):
@@ -232,7 +245,7 @@ class TestEvaluateAnswer(unittest.TestCase):
         answer = "Polymorphism allows objects to take multiple forms"
         result = evaluate_answer(question, answer)
         
-        self.assertEqual(result['score'], 75)
+        self.assertEqual(result['score'], 50)
         self.assertIn('tone', result)
 
 
@@ -305,7 +318,7 @@ class TestFetchInterviewQuestion(unittest.TestCase):
         mock_post.return_value = mock_response
         
         result = fetch_interview_question("Technical", "Easy")
-        self.assertEqual(result, "Loading...")
+        self.assertIsNone(result)
     
     @patch('services.api_service.requests.post')
     def test_fetch_interview_question_with_code_block(self, mock_post):
@@ -383,7 +396,8 @@ class TestFetchUniqueInterviewQuestions(unittest.TestCase):
         result = fetch_unique_interview_questions(25, 'Software Engineer', 'Hard')
 
         self.assertEqual(len(result), 25)
-        self.assertTrue(all(any(topic in question for topic in ('data structures', 'software architecture', 'code quality')) for question in result))
+        self.assertTrue(any('```' in question or 'Write a function' in question for question in result))
+        self.assertTrue(any(any(topic in question for topic in ('data structures', 'software architecture', 'code quality')) for question in result))
         self.assertTrue(all('Options:' not in question for question in result))
         mock_dataset.assert_not_called()
         mock_fetch.assert_not_called()
@@ -408,6 +422,24 @@ class TestFetchUniqueInterviewQuestions(unittest.TestCase):
                     self.assertEqual(len(result), 25)
                     self.assertEqual(len(set(result)), 25)
                     self.assertTrue(all(question.endswith('?') and 'Options:' not in question for question in result))
+
+    def test_technical_difficulty_changes_coding_challenge(self):
+        easy = fetch_unique_interview_questions(25, 'Software Engineer', 'Easy')
+        hard = fetch_unique_interview_questions(25, 'Software Engineer', 'Hard')
+        self.assertTrue(any('```' in question or 'Write a function' in question for question in easy))
+        self.assertTrue(any('```' in question or 'Write a function' in question for question in hard))
+        self.assertTrue(any('longest substring' in question or 'directed graph' in question or 'concurrency' in question for question in hard))
+
+    def test_next_session_avoids_immediate_repeat(self):
+        first = fetch_unique_interview_questions(1, 'Full Stack Dev', 'Medium')
+        second = fetch_unique_interview_questions(1, 'Full Stack Dev', 'Medium')
+        self.assertNotEqual(first, second)
+
+    @patch('services.api_service.requests.post')
+    def test_empty_answer_skips_slow_analysis_request(self, mock_post):
+        result = evaluate_answer('What is your approach?', '')
+        self.assertEqual(result['score'], 0)
+        mock_post.assert_not_called()
 
 
 if __name__ == '__main__':

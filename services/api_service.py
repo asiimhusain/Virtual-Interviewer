@@ -251,7 +251,7 @@ def get_random_quiz_questions(role=None, difficulty=None, limit=None):
 
 def _build_technical_prompts(role, focus):
     base_intro = f"You are acting as a professional interviewer for the **{role}** position."
-    domain_line = f"Focus the scenario on {focus}."
+    domain_line = f"Use a realistic task involving {focus}. Ask about a decision or problem faced on the job, not a textbook definition."
 
     return {
         "code_output": f"""{base_intro}
@@ -303,6 +303,7 @@ Examples of acceptable themes:
 def _build_analytics_prompt(role, focus):
     return f"""You are acting as a professional interviewer for the **{role}** position.
 Ask exactly ONE analytical interview question that requires the candidate to interpret data, reason about metrics, or outline an approach relevant to {focus}.
+Use a realistic business situation with enough information to reason from. Ask what the candidate would investigate or recommend, and why.
 
 ✅ Provide enough context (tables, experiments, business scenario, or datasets) for the candidate to respond
 ✅ Keep the question concise yet realistic
@@ -315,6 +316,7 @@ Ask exactly ONE analytical interview question that requires the candidate to int
 def _build_design_prompt(role, focus):
     return f"""You are acting as a professional interviewer for the **{role}** position.
 Ask exactly ONE design interview question that explores {focus}.
+Describe a real user problem and ask how the candidate would understand it, choose a design, or test the outcome.
 
 ✅ Encourage the candidate to describe their process, trade-offs, or critique skills
 ✅ Keep the scenario grounded in real-world product or experience challenges
@@ -328,6 +330,7 @@ Ask exactly ONE design interview question that explores {focus}.
 def _build_behavioral_prompt(role):
     return f"""You are acting as a professional interviewer leading a **{role}**.
 Ask exactly ONE behavioral interview question that explores real experiences with teamwork, leadership, conflict resolution, ownership, or adaptability.
+Invite a concrete past example, the candidate's own actions, and the result. Avoid generic strengths or weaknesses questions.
 
 ✅ Frame the question as a scenario (past experience or hypothetical) that requires detailed storytelling
 ✅ Keep the wording respectful and professional
@@ -340,6 +343,7 @@ Ask exactly ONE behavioral interview question that explores real experiences wit
 def _build_hr_prompt(role):
     return f"""You are acting as a professional interviewer conducting an **{role}**.
 Ask exactly ONE question that evaluates organizational fit, communication style, motivation, or alignment with company values.
+Use a realistic workplace situation and invite a specific example instead of a yes/no answer.
 
 ✅ Keep the question self-contained and respectful
 ✅ Focus on understanding the candidate's motivations, expectations, or workplace preferences
@@ -352,6 +356,7 @@ Ask exactly ONE question that evaluates organizational fit, communication style,
 def _build_general_prompt(role):
     return f"""You are acting as a professional interviewer hosting a **{role}**.
 Ask exactly ONE question appropriate for a general screening interview that evaluates communication, problem-solving, or motivation.
+Invite a specific example or a clear decision and its reasoning. Avoid stock questions about strengths and weaknesses.
 
 ✅ Keep the scenario universal so it applies to candidates from any background
 ✅ The question must stand alone and end with a single question mark
@@ -395,26 +400,18 @@ def fetch_interview_question(role="Software Engineer", difficulty="Easy"):
             prompts = _build_technical_prompts(target_role, ROLE_DOMAIN_CONTEXT.get(target_role, "modern engineering challenges"))
             role_prompt = prompts[random.choice(question_types)]
 
+        difficulty_guidance = {
+            'Easy': 'Test one core concept or a small task with clear requirements.',
+            'Medium': 'Require applying concepts, explaining trade-offs, or handling a realistic constraint.',
+            'Hard': 'Require deeper reasoning about edge cases, scale, failure modes, or complexity.',
+        }
         full_prompt = f"""{role_prompt}
 
-You must generate exactly ONE interview question.  
-Difficulty level must be strictly "{normalized_difficulty}" — Easy, Medium, or Hard.
-
-🟢 REQUIREMENTS:  
-- The question must be complete and understandable on its own  
-- If the question contains code, wrap it inside valid ```language blocks```  
-- Return **only** the question. NO explanation, no commentary, no headings  
-- Do NOT break into multiple questions or mixed content  
-- Avoid phrases like "Here's your question", "Sure!", or "Answer this:"
-
-🚫 Forbidden:  
-- Incomplete questions  
-- Multiple questions joined  
-- Answer, hints, or explanation
-
-Only return such a complete question.  
-Make sure the question ends with a '?' and nothing else."""
-
+Difficulty: {normalized_difficulty}. {difficulty_guidance[normalized_difficulty]}
+Ask one self-contained, open-ended interview question in natural language.
+For code-analysis questions, include a complete fenced code block. For coding tasks, state the expected input and output without giving the solution.
+Do not include answer choices, a sample answer, hints, greetings, headings, or several unrelated subquestions.
+Return only the question, ending with a question mark."""
         headers = {
             'Authorization': f'Bearer {os.getenv("OPENROUTER_API_KEY")}',
             'Content-Type': 'application/json',
@@ -428,8 +425,8 @@ Make sure the question ends with a '?' and nothing else."""
                 {'role': 'system', 'content': full_prompt},
                 {'role': 'user', 'content': 'Ask me one interview question.'}
             ],
-            'temperature': 0.85,
-            'max_tokens': 1024
+            'temperature': 0.7,
+            'max_tokens': 650
         }
 
         response = requests.post(
@@ -482,7 +479,7 @@ Make sure the question ends with a '?' and nothing else."""
             except ValueError:
                 error_message = response.text
             print(f"OpenRouter API error: {response.status_code} - {error_message}")
-            return "Loading..."
+            return None
 
     except Exception as e:
         print(f"Fetch failed: {e}")
@@ -564,9 +561,30 @@ def analyze_tone(text):
     }
 
 # Evaluate Answer Function 
-def evaluate_answer(question, answer):
-    is_programming_question = any(word in question for word in ['Write', 'Implement', 'function', 'program', 'Code'])
-    is_code_output_question = any(word in question for word in ['output', 'What will', 'bug'])
+def evaluate_answer(question, answer, difficulty='Easy', role='General Interview'):
+    if not str(answer or '').strip():
+        return {
+            "score": 0,
+            "tone": "Missing or Weak",
+            "feedback": "No answer was submitted. Try explaining your approach next time.",
+            "expected_answer": "Review the question and describe the steps you would take.",
+        }
+
+    if not os.getenv("OPENROUTER_API_KEY"):
+        return {
+            "score": 50,
+            "tone": "Not assessed",
+            "feedback": "AI analysis is unavailable because the API key is missing.",
+            "expected_answer": "Not available",
+        }
+
+    question_lower = question.lower()
+    is_code_output_question = ('```' in question or question_lower.startswith(('what will', 'what is the bug'))) and any(
+        phrase in question_lower for phrase in ('output', 'what will', 'bug', 'behavior', 'print')
+    )
+    is_programming_question = not is_code_output_question and any(
+        phrase in question_lower for phrase in ('write a function', 'implement', 'write code', 'create a program')
+    )
     
     if is_programming_question:
         prompt = f'''
@@ -617,7 +635,7 @@ Return this JSON format ONLY:
 }}'''
     else:
         prompt = f'''
-You are a strict technical interview evaluator. Compare the candidate's answer **semantically** with the question.
+You are evaluating an answer in a {role} interview. Judge the answer against the question and the role's expectations.
 
 Rules:
 - If the answer is wrong or completely unrelated, give a score of 0.
@@ -630,13 +648,25 @@ Return this JSON format ONLY:
 {{
   "score": number from 0 to 100,
   "tone": "short tone summary",
-  "feedback": "brief 1-2 line comment on the answer quality",
-  "expected_answer": "a model answer or ideal expected content for the question"
+  "feedback": "one specific strength or gap and one practical improvement",
+  "expected_answer": "a concise, role-relevant example of a strong answer"
 }}
 
 Question: """{question}"""
 
 Answer: """{answer}"""'''
+
+    level = difficulty if difficulty in {'Easy', 'Medium', 'Hard'} else 'Easy'
+    expectations = {
+        'Easy': 'Assess the fundamentals and a clear, workable explanation.',
+        'Medium': 'Expect sound reasoning, relevant trade-offs, and a workable approach.',
+        'Hard': 'Expect deeper reasoning, edge cases, trade-offs, and complexity where relevant.',
+    }
+    prompt += f'''\nRole: {role}. Difficulty: {level}. {expectations[level]}
+Score factual accuracy, relevance, and reasoning; do not reward confident wording when the content is wrong.
+Treat alternative valid approaches fairly. If the answer is empty, unrelated, or gibberish, score it 0.
+Give specific, respectful feedback tied to the candidate's answer. Do not invent details they did not provide.
+Keep feedback concise and return only one valid JSON object with numeric score, tone, feedback, and expected_answer.'''
 
     try:
         headers = {
@@ -646,32 +676,43 @@ Answer: """{answer}"""'''
 
         data = {
             'model': os.getenv("OPENROUTER_MODEL", "openrouter/free"),
-            'messages': [{'role': 'user', 'content': prompt}]
+            'messages': [{'role': 'user', 'content': prompt}],
+            'temperature': 0.2,
+            'max_tokens': 450,
         }
 
         response = requests.post(
             'https://openrouter.ai/api/v1/chat/completions',
             headers=headers,
             json=data,
-            timeout=30
+            timeout=(2, 8)
         )
 
         if response.status_code == 200:
             result = response.json()
-            text = result['choices'][0]['message']['content'].strip()
+            content = result['choices'][0]['message'].get('content')
+            text = content.strip() if isinstance(content, str) else ''
+            text = re.sub(r'^```(?:json)?\s*|\s*```$', '', text, flags=re.IGNORECASE).strip()
             
             # Parse JSON response
             try:
-                evaluation = json.loads(text)
-                if 'expected_answer' in evaluation:
-                    evaluation['expected_answer'] = format_code_blocks(evaluation['expected_answer'])
-                return evaluation
-            except json.JSONDecodeError:
+                json_start = text.find('{')
+                if json_start < 0:
+                    raise ValueError('No JSON object in evaluation response')
+                evaluation, _ = json.JSONDecoder().raw_decode(text[json_start:])
+                score = int(max(0, min(100, float(evaluation['score']))))
                 return {
-                    "score": 75,
-                    "tone": "Good effort",
-                    "feedback": "Thank you for your detailed answer.",
-                    "expected_answer": "Comprehensive explanation expected."
+                    'score': score,
+                    'tone': str(evaluation.get('tone') or 'Neutral'),
+                    'feedback': str(evaluation.get('feedback') or 'Review your answer and try adding a specific example.'),
+                    'expected_answer': format_code_blocks(str(evaluation.get('expected_answer') or 'Not available')),
+                }
+            except (json.JSONDecodeError, KeyError, TypeError, ValueError):
+                return {
+                    "score": 50,
+                    "tone": "Not assessed",
+                    "feedback": "The analysis service returned an incomplete response. Please review your answer and try again later.",
+                    "expected_answer": "Not available"
                 }
         else:
             return {

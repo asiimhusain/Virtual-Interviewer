@@ -2568,7 +2568,7 @@ def submit_answer():
         session_data['is_submitting'] = True
         
         # Evaluate answer
-        evaluation = evaluate_answer(question, answer)
+        evaluation = evaluate_answer(question, answer, session_data['difficulty'], session_data['role'])
         tone_analysis = analyze_tone(answer)
         
         # Update session data 
@@ -2662,6 +2662,8 @@ def submit_answer():
         return jsonify(response_data)
     
     except Exception as e:
+        if 'session_data' in locals():
+            session_data['is_submitting'] = False
         return jsonify({
             'success': False,
             'error': str(e)

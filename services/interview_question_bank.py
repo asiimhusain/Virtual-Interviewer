@@ -1,6 +1,39 @@
 """Fast, open-ended interview prompts kept separate from the quiz dataset."""
 
 import random
+from collections import defaultdict, deque
+from threading import Lock
+
+
+_recent_questions = defaultdict(lambda: deque(maxlen=24))
+_recent_lock = Lock()
+
+CODING_ROLES = {
+    "Mobile App Dev", "ML Engineer", "AI Engineer", "Full Stack Dev",
+    "Software Engineer", "Data Engineer", "QA Engineer", "IoT Engineer",
+    "Game Developer", "Blockchain Developer",
+}
+
+CODING_QUESTIONS = {
+    "Easy": (
+        "Write a function that removes duplicate values from a list while keeping their original order. What code would you write?",
+        "Write a function that counts how often each word appears in a sentence, ignoring case. How would you implement it?",
+        "What will this Python code print, and why?\n```python\nitems = [1, 2, 3]\nprint(items[-1] + len(items))\n```\nExplain the output?",
+        "What will this JavaScript code print, and why?\n```javascript\nconst values = [2, 4, 6];\nconsole.log(values.map(value => value / 2));\n```\nExplain the output?",
+    ),
+    "Medium": (
+        "Write a function that returns the first non-repeating character in a string. How would you handle an input with no such character?",
+        "Write a function that merges two sorted lists into one sorted list without sorting the combined result. How would you implement it?",
+        "What will this Python code print, and why?\n```python\nvalues = [1, 2, 3, 4]\nprint([value * 2 for value in values if value % 2 == 0])\n```\nExplain the output?",
+        "What is the bug in this Python function, and how would you fix it?\n```python\ndef add_item(item, items=[]):\n    items.append(item)\n    return items\n```\nExplain the behavior across repeated calls?",
+    ),
+    "Hard": (
+        "Write a function that finds the length of the longest substring without repeated characters. How would you keep it efficient for a large input?",
+        "Write a function that detects a cycle in a directed graph. How would you explain its time and space complexity?",
+        "What will this Python code print, and why?\n```python\nfunctions = [lambda: index for index in range(3)]\nprint([function() for function in functions])\n```\nExplain the output and how to change it?",
+        "What concurrency issue can occur in this Python code, and how would you prevent it?\n```python\nif key not in cache:\n    cache[key] = build_value(key)\nreturn cache[key]\n```\nExplain your approach?",
+    ),
+}
 
 
 ROLE_TOPICS = {
@@ -103,7 +136,7 @@ SOFT_TEMPLATES = {
 
 
 def get_interview_questions(role, difficulty, count):
-    """Return unique open-ended questions without any quiz options."""
+    """Mix interview and coding prompts, avoiding recently shown questions."""
     if role in SOFT_TOPICS:
         topics = SOFT_TOPICS[role]
         templates = SOFT_TEMPLATES[difficulty]
@@ -112,4 +145,27 @@ def get_interview_questions(role, difficulty, count):
         templates = ROLE_TEMPLATES[difficulty]
 
     questions = [template.format(topic=topic, role=role) for topic in topics for template in templates]
-    return random.sample(questions, min(count, len(questions)))
+    coding = list(CODING_QUESTIONS[difficulty]) if role in CODING_ROLES else []
+    key = (role, difficulty)
+
+    with _recent_lock:
+        recent = set(_recent_questions[key])
+        fresh_coding = [question for question in coding if question not in recent]
+        fresh_other = [question for question in questions if question not in recent]
+        random.shuffle(fresh_coding)
+        random.shuffle(fresh_other)
+        random.shuffle(coding)
+        random.shuffle(questions)
+
+        if coding and count < 3:
+            coding_count = 0 if _recent_questions[key] and _recent_questions[key][-1] in coding else 1
+        else:
+            coding_count = min(len(coding), max(1, count // 3)) if coding else 0
+        selected = fresh_coding[:coding_count]
+        selected += fresh_other[:max(0, count - len(selected))]
+        if len(selected) < count:
+            remaining = [question for question in coding + questions if question not in selected]
+            selected += remaining[:count - len(selected)]
+        random.shuffle(selected)
+        _recent_questions[key].extend(selected)
+        return selected[:count]
