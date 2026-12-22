@@ -599,7 +599,8 @@ class VirtualInterviewer {
     showResults() {
         this.clearQuestionTimer();
 
-        let resultsHTML = '';
+        let tabsHTML = '';
+        let panelsHTML = '';
         
         this.questions.forEach((question, index) => {
             const rawScore = Number.parseFloat(this.scores[index]);
@@ -608,14 +609,13 @@ class VirtualInterviewer {
             const answer = this.answers[index] ? this.escapeHtml(this.answers[index]) : 'No answer recorded';
             const feedback = this.feedbacks[index] ? this.escapeHtml(this.feedbacks[index]) : 'No feedback available for this question.';
             const tone = this.tones[index] ? this.escapeHtml(this.tones[index]) : 'Not available';
-            resultsHTML += `
-                <details class="feedback-box feedback-review-card" ${index === 0 ? 'open' : ''}>
-                    <summary class="feedback-review-toggle">
-                        <span class="feedback-question-number">${String(index + 1).padStart(2, '0')}</span>
+            tabsHTML += `<button class="feedback-question-tab" type="button" role="tab" id="feedback-tab-${index}" aria-controls="feedback-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}" data-question-index="${index}">${String(index + 1).padStart(2, '0')}</button>`;
+            panelsHTML += `
+                <section class="feedback-question-panel" role="tabpanel" id="feedback-panel-${index}" aria-labelledby="feedback-tab-${index}" ${index === 0 ? '' : 'hidden'}>
+                    <div class="feedback-question-header">
                         <span class="feedback-question-text">${this.formatQuestionWithCode(question)}</span>
                         <span class="feedback-score-pill feedback-score-pill--${scoreLevel}">${score}%</span>
-                        <span class="feedback-chevron" aria-hidden="true"></span>
-                    </summary>
+                    </div>
                     <div class="feedback-review-body">
                         <div class="feedback-answer-grid">
                             <section class="feedback-answer-panel">
@@ -633,11 +633,35 @@ class VirtualInterviewer {
                         </div>
                         <p class="feedback-tone"><span>Tone</span> ${tone}</p>
                     </div>
-                </details>
+                </section>
             `;
         });
 
-        document.getElementById('results-content').innerHTML = resultsHTML;
+        const resultsContent = document.getElementById('results-content');
+        resultsContent.innerHTML = `<div class="feedback-box feedback-review-card feedback-single-card"><div class="feedback-question-tabs" role="tablist" aria-label="Interview questions">${tabsHTML}</div>${panelsHTML}</div>`;
+        const tabs = [...resultsContent.querySelectorAll('.feedback-question-tab')];
+        const selectQuestion = (index, focus = false) => {
+            tabs.forEach((tab, tabIndex) => {
+                const selected = tabIndex === index;
+                tab.setAttribute('aria-selected', String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+                resultsContent.querySelector(`#feedback-panel-${tabIndex}`).hidden = !selected;
+            });
+            if (focus) tabs[index].focus();
+        };
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => selectQuestion(index));
+            tab.addEventListener('keydown', (event) => {
+                const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
+                    : event.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length
+                    : event.key === 'Home' ? 0
+                    : event.key === 'End' ? tabs.length - 1 : null;
+                if (next !== null) {
+                    event.preventDefault();
+                    selectQuestion(next, true);
+                }
+            });
+        });
         
         const overallScore = this.calculateAverageScore();
         document.getElementById('overall-score').textContent = overallScore;

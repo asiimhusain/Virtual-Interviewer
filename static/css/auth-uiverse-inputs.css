@@ -1,0 +1,81 @@
+/* From Uiverse.io by kamehame-ha - https://uiverse.io/kamehame-ha/lovely-fly-87
+MIT License, Copyright (c) kamehame-ha (kameHame HA) */
+
+/* Scoped to the existing Login and Signup cards. */
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field {
+  position: relative;
+  gap: 0;
+  width: 100%;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field > label {
+  position: relative;
+  z-index: 1;
+  top: .5rem;
+  width: fit-content;
+  margin: 0 0 0 7px;
+  padding: 0 3px;
+  background: #fff;
+  color: #5f6872;
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input-icon {
+  display: inline-flex;
+  left: 12px;
+  width: 18px;
+  height: 18px;
+  color: #8b939c;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 11px 10px 11px 40px;
+  border: 2px solid #d8dde2;
+  border-radius: 5px;
+  background: transparent;
+  color: #5f6872;
+  font-size: calc(.75rem + 1px);
+  box-shadow: none;
+  transition: none;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field.auth-password-field .auth-input {
+  padding-right: 48px;
+}
+
+:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input:focus {
+  outline: none;
+  border-color: #c5cbd2;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.theme-dark:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field > label {
+  background: #171b21;
+  color: #e5e7eb;
+}
+
+body.theme-dark:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input,
+body.theme-dark:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input:focus {
+  border-color: #d5d9df;
+  background: transparent;
+  color: #e5e7eb;
+  box-shadow: none;
+}
+
+@media (max-width: 600px) {
+  :is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-uiverse-field .auth-input {
+    height: 45px;
+    min-height: 45px;
+  }
+}

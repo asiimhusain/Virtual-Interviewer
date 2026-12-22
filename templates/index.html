@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='closer-icon-labels-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='4') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -102,7 +103,7 @@
 
         <!-- quiz-actions container: keep visible so individual buttons can be toggled by JS -->
         <div class="quiz-actions">
-            <button id="retake-quiz-btn" class="text-underline-action" type="button" style="display: none;">Retake Quiz</button>
+            <button id="retake-quiz-btn" class="text-underline-action" type="button" style="display: none;">Go Back</button>
         </div>
     </div>
 
@@ -537,7 +538,7 @@
             </div>
 
             <div class="feedback-restart" style="display: flex; justify-content: center; margin-top: 20px;">
-                <button id="restart-btn" class="app-button" type="button" >Start Again</button>
+                <button id="restart-btn" class="app-button" type="button" >Go Back</button>
             </div>
         </div>
     </div>

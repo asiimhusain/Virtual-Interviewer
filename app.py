@@ -744,7 +744,8 @@ _signup_form = """
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='compact-hover-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='narrow-tall-card-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
@@ -860,7 +861,7 @@ _signup_form = """
             
 
                     <form class="auth-form auth-form-modern" method="post">
-                        <div class="auth-field">
+                        <div class="auth-field auth-uiverse-field">
                             <label for="signupName">Name</label>
                             <div class="auth-input-shell">
                                 <span class="auth-input-icon" aria-hidden="true">
@@ -872,7 +873,7 @@ _signup_form = """
                                 <input class="auth-input" type="text" name="name" id="signupName" placeholder="Enter name" required />
                             </div>
                         </div>
-                        <div class="auth-field">
+                        <div class="auth-field auth-uiverse-field">
                             <label for="signupEmail">Email</label>
                             <div class="auth-input-shell">
                                 <span class="auth-input-icon" aria-hidden="true">
@@ -884,7 +885,7 @@ _signup_form = """
                                 <input class="auth-input" type="email" name="email" id="signupEmail" placeholder="Enter email" required />
                             </div>
                         </div>
-                        <div class="auth-field auth-password-field">
+                        <div class="auth-field auth-password-field auth-uiverse-field">
                             <label for="signupPassword">Password</label>
                             <div class="auth-input-shell">
                                 <span class="auth-input-icon" aria-hidden="true">
@@ -917,7 +918,7 @@ _signup_form = """
                                             </button>
                                         </div>
                                         <div style="text-align:center; margin-top:0; font-weight:600;">
-                                            <a href="{{ url_for('login') }}" class="auth-footer-link">Already have an account. Login</a>
+                                            <a href="{{ url_for('login') }}" class="auth-footer-link auth-login-link">Already have an account. Login</a>
                                         </div>
                     </form>
                             
@@ -975,7 +976,8 @@ _login_form = """
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='compact-hover-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='narrow-tall-card-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
@@ -1091,7 +1093,7 @@ _login_form = """
             
 
                     <form class="auth-form auth-form-modern" method="post">
-                        <div class="auth-field login-field">
+                        <div class="auth-field login-field auth-uiverse-field">
                             <label for="loginEmail">Email or Username</label>
                             <div class="auth-input-shell">
                                 <span class="auth-input-icon" aria-hidden="true">
@@ -1103,7 +1105,7 @@ _login_form = """
                                 <input class="auth-input" type="text" name="email" id="loginEmail" placeholder="Enter email or username" autocomplete="username" value="fovok22867@iaciu.com" required />
                             </div>
                         </div>
-                        <div class="auth-field login-field auth-password-field">
+                        <div class="auth-field login-field auth-password-field auth-uiverse-field">
                             <label for="loginPassword">Password</label>
                             <div class="auth-input-shell">
                                 <span class="auth-input-icon" aria-hidden="true">

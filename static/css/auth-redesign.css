@@ -13,10 +13,10 @@ body.theme-dark.auth-signup-page {
 
 .auth-login-page .auth-card--single,
 .auth-signup-page .auth-card--single {
-  width: min(623px, calc(125vw - 107px));
+  width: min(523px, calc(125vw - 207px));
   max-width: none;
   margin: 0;
-  padding: 16px 54px 15px;
+  padding: 23px 54px 22px;
   border: 1px solid #e5e7eb;
   border-radius: 30px;
   background: #ffffff;
@@ -107,7 +107,7 @@ body.theme-dark > .auth-intro-back:hover {
   display: flex;
   align-items: center;
   gap: 11px;
-  margin-bottom: 15px;
+  margin-bottom: 10px;
   color: #27303b;
   font-family: "Poppins", sans-serif;
   font-size: 15px;
@@ -145,7 +145,7 @@ body.theme-dark.auth-signup-page .auth-brand-symbol {
 .auth-login-page .auth-card--single > .auth-header,
 .auth-signup-page .auth-card--single > .auth-header {
   display: block;
-  margin: 0 0 10px;
+  margin: 0 0 5px;
 }
 
 .auth-login-page .auth-card--single .auth-title,
@@ -181,7 +181,7 @@ body.theme-dark.auth-signup-page .auth-card--single .auth-desc {
 .auth-signup-page .auth-card--single .auth-form-modern {
   display: grid;
   width: 100%;
-  gap: 12px;
+  gap: 5px;
   margin: 0;
 }
 
@@ -421,10 +421,19 @@ body.theme-dark.auth-login-page .auth-card--single .auth-social-icons {
   text-decoration: none;
 }
 
+.auth-signup-page .auth-card--single .auth-footer-link.auth-login-link:is(:hover, :focus-visible) {
+  color: #2563eb;
+  text-decoration: none;
+}
+
 body.theme-dark.auth-login-page .auth-card--single .auth-footer-link.auth-signup-link:hover,
 body.theme-dark.auth-login-page .auth-card--single .auth-footer-link.auth-signup-link:focus-visible,
 body.theme-dark.auth-login-page .auth-card--single .auth-footer-link.auth-forgot-link:hover,
 body.theme-dark.auth-login-page .auth-card--single .auth-footer-link.auth-forgot-link:focus-visible {
+  color: #60a5fa;
+}
+
+body.theme-dark.auth-signup-page .auth-card--single .auth-footer-link.auth-login-link:is(:hover, :focus-visible) {
   color: #60a5fa;
 }
 
@@ -459,8 +468,9 @@ body.theme-dark.auth-signup-page .auth-card--single .auth-footer-link {
 
   .auth-login-page .auth-card--single,
   .auth-signup-page .auth-card--single {
-    width: calc(125vw - 92px);
-    padding: 9px 28px 8px;
+    width: min(calc(125vw - 192px), calc(100vw - 28px));
+    box-sizing: border-box;
+    padding: 24px 28px 23px;
     border-radius: 24px;
   }
 
@@ -481,7 +491,7 @@ body.theme-dark.auth-signup-page .auth-card--single .auth-footer-link {
 
   .auth-login-page .auth-card--single .auth-form-modern,
   .auth-signup-page .auth-card--single .auth-form-modern {
-    gap: 10px;
+    gap: 5px;
   }
 }
 
@@ -499,8 +509,8 @@ body.theme-dark.auth-signup-page .auth-card--single .auth-footer-link {
 
   .auth-login-page .auth-card--single,
   .auth-signup-page .auth-card--single {
-    width: calc(125vw - 82px);
-    padding: 6px 20px 5px;
+    width: min(calc(125vw - 182px), calc(100vw - 28px));
+    padding: 21px 20px 20px;
   }
 
   .auth-login-page .auth-card--single .auth-input,
