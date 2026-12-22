@@ -445,7 +445,7 @@
       const btn = document.createElement('button')
       btn.id = 'downloadResultBtn'
       btn.className = 'result-download-btn'
-      btn.title = 'Download Result'
+      btn.dataset.tooltip = 'Download Result'
       btn.setAttribute('aria-label', 'Download Result')
       btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`
       const isMobile = window.matchMedia('(max-width: 640px)').matches
@@ -462,7 +462,7 @@
       summaryBtn.type = 'button'
       // The outline SVG follows the active theme through currentColor.
       summaryBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`
-      summaryBtn.title = 'Show full summary of questions'
+      summaryBtn.dataset.tooltip = 'Show Result'
       summaryBtn.setAttribute('aria-label', 'Show full summary of questions')
       const targetForSummary = (isMobile && pieTarget) ? pieTarget : resultContainer
       targetForSummary.appendChild(summaryBtn)

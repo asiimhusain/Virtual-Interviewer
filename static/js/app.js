@@ -379,7 +379,7 @@ class VirtualInterviewer {
             // Re-enable button and show normal text
             startButton.disabled = false;
             startButton.classList.remove('is-loading');
-            startButton.innerHTML = 'AI Interview';
+            startButton.innerHTML = '<span class="ui-choice-label">AI Interview</span>';
             startButton.style.cursor = '';
         }
     }
@@ -405,7 +405,7 @@ class VirtualInterviewer {
         } else {
             quizButton.disabled = false;
             quizButton.classList.remove('is-loading');
-            quizButton.innerHTML = 'Take Quiz';
+            quizButton.innerHTML = '<span class="ui-choice-label">Take Quiz</span>';
             quizButton.style.cursor = '';
         }
     }
@@ -534,11 +534,11 @@ class VirtualInterviewer {
         const timerDisplay = this.formatSecondsToClock(this.questionTimeRemaining);
 
         questionBox.innerHTML = `
-            <div class="question-timer" id="question-timer" aria-live="polite">
-                <span class="timer-value" id="question-timer-value">${timerDisplay}</span>
-            </div>
             <p class="question-heading">
                 <strong>Question ${index + 1}:</strong>
+                <span class="question-timer" id="question-timer" aria-live="polite">
+                    <span class="timer-value" id="question-timer-value">${timerDisplay}</span>
+                </span>
             </p>
             <div>${this.formatQuestionWithCode(question)}</div>
         `;
@@ -656,7 +656,7 @@ class VirtualInterviewer {
         document.getElementById('overall-result').style.display = 'grid';
         
         document.getElementById('interview-screen').style.display = 'none';
-        document.getElementById('results-section').style.display = 'block';
+        document.getElementById('results-section').style.display = 'grid';
         document.body.classList.remove('interview-mode');
         document.body.classList.add('feedback-mode');
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });

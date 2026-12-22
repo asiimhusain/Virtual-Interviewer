@@ -208,7 +208,57 @@ body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #re
 
 body.landing-page .page-corner-dashboard .text-underline-action::after,
 body.landing-page .page-corner-logout .text-underline-action::after {
-  content: none;
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 2px);
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: max-content;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1d4ed8;
+  box-shadow: none;
+  font: 500 11px/1.2 'Segoe UI', sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -4px);
+  transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+  z-index: 2;
+}
+
+body.landing-page .page-corner-dashboard .text-underline-action,
+body.landing-page .page-corner-logout .text-underline-action,
+body.landing-page .page-corner-dashboard .text-underline-action:is(:hover, :focus-visible),
+body.landing-page .page-corner-logout .text-underline-action:is(:hover, :focus-visible) {
+  color: #111827;
+}
+
+body.landing-page .page-corner-dashboard .text-underline-action:is(:hover, :focus-visible)::after,
+body.landing-page .page-corner-logout .text-underline-action:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+body.theme-dark.landing-page .page-corner-dashboard .text-underline-action::after,
+body.theme-dark.landing-page .page-corner-logout .text-underline-action::after {
+  background: transparent;
+  color: #93c5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.landing-page .page-corner-dashboard .text-underline-action::after,
+  body.landing-page .page-corner-logout .text-underline-action::after {
+    transition: none;
+  }
 }
 
 body.quiz-page .quiz-nav #next-question-btn,

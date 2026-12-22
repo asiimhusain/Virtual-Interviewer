@@ -1,0 +1,64 @@
+/*
+From Uiverse.io by Sujanthapast0 - https://uiverse.io/Sujanthapast0/shy-impala-90
+MIT License, Copyright (c) Sujanthapast0 (sujan thapa)
+*/
+
+body.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button {
+  position: relative;
+  width: 128px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: none;
+  border-radius: 5px;
+  background: #fff;
+  color: #3b82f6;
+  box-shadow: rgba(0, 0, 0, .1) 0 1px 2px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: all ease 100ms !important;
+}
+
+body.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button:not(:disabled):is(:hover, :focus) {
+  background: #cbdcf8;
+  box-shadow: rgba(0, 0, 0, .1) 0 1px 2px;
+  transform: none !important;
+}
+
+body.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button::before {
+  content: 'done✅';
+  position: absolute;
+  top: -14px;
+  right: 0;
+  left: 0;
+  color: #3b82f6;
+  opacity: 0;
+  transition: all ease 300ms;
+}
+
+body.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button:not(.is-loading):focus::before {
+  opacity: 1;
+  transform: translateY(26px);
+}
+
+body.landing-page .landing-action-buttons .ui-choice-label {
+  margin: 0;
+  transition: all ease 100ms;
+  opacity: 1;
+}
+
+body.landing-page .landing-action-buttons .ui-choice-button:not(.is-loading):focus > .ui-choice-label {
+  opacity: 0;
+}
+
+body.theme-dark.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button {
+  background: #f5f7fb;
+  color: #3b82f6;
+}
+
+body.theme-dark.landing-page .landing-action-buttons :is(#start-btn, #take-quiz-btn).ui-choice-button:not(:disabled):is(:hover, :focus) {
+  background: #cbdcf8;
+}

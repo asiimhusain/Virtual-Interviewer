@@ -1,4 +1,20 @@
 /* Interview-only audio and question navigation controls. */
+body.interview-mode {
+  padding-top: 0;
+}
+
+body.interview-mode .app-container {
+  display: flex !important;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+
+body.interview-mode #interview-screen {
+  width: 100%;
+  margin-top: 0;
+}
+
 body.interview-mode .question-heading {
   display: flex;
   align-items: center;
@@ -6,6 +22,11 @@ body.interview-mode .question-heading {
   margin: 0 0 16px;
   color: #26352f;
   font-size: 15px;
+}
+
+body.interview-mode .question-heading .question-timer {
+  margin: 0;
+  justify-content: flex-start;
 }
 
 body.theme-dark.interview-mode .question-heading {

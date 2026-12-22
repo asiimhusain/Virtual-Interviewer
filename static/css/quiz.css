@@ -618,6 +618,34 @@ body.theme-dark .result-summary-btn { color: #e2e8f0; }
 
 .result-summary-btn svg { width: 20px; height: 20px; display: block; }
 
+.result-download-btn::after,
+.result-summary-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #334155;
+  font: 500 11px/1.2 'Segoe UI', sans-serif;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.result-download-btn:is(:hover, :focus-visible)::after,
+.result-summary-btn:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+
+body.theme-dark :is(.result-download-btn, .result-summary-btn)::after {
+  color: #e2e8f0;
+}
+
 /* Mobile: place result action icons on the right side of the pie */
 @media (max-width: 640px) {
   .result-pie { position: relative; }

@@ -12,15 +12,16 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-nav-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='latest-session-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='controls-12') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='dropdown-layer-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='center-interview-1') }}">
     {% if page == 'quiz' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='result-clear-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='plain-icon-labels-1') }}">
     {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='consistent-actions-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='closer-icon-labels-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -110,7 +111,7 @@
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js', v='confirm-grey-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='plain-icon-labels-1') }}"></script>
     {% elif page == 'admin' %}
     {% set view = current_view or 'dashboard' %}
   <div class="admin-layout">
@@ -334,10 +335,23 @@
     {% else %}
     {% if session.get('user_id') %}
     <div class="page-corner-dashboard">
-      <a class="text-underline-action" href="{{ url_for('dashboard') }}">DASHBOARD</a>
+      <a class="text-underline-action" href="{{ url_for('dashboard') }}" aria-label="Dashboard" data-tooltip="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      </a>
     </div>
     <form class="page-corner-logout" action="{{ url_for('logout') }}" method="post">
-      <button class="text-underline-action" type="submit">LOGOUT</button>
+      <button class="text-underline-action" type="submit" aria-label="Log out" data-tooltip="Logout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />
+          <path d="M14 8l4 4-4 4" />
+          <path d="M9 12h9" />
+        </svg>
+      </button>
     </form>
     {% endif %}
         <canvas class="falling-particles" aria-hidden="true"></canvas>
@@ -348,14 +362,29 @@
         <!-- LandingCard Component with Header -->
         <div id="landing-card" class="landing-card">
             <header class="landing-intro">
-              <span class="landing-eyebrow">INTERVIEW PRACTICE</span>
-              <h1>Feel more ready, one session at a time.</h1>
-              <p>Set up a practice session that fits your day. You can start with just one question.</p>
+              <div class="landing-brand">
+                <span class="landing-brand-title">Virtual Interviewer</span>
+                <span class="landing-brand-credit">by <a href="https://www.asimhusain.me" target="_blank" rel="noopener noreferrer" aria-label="Asim Husain website, opens in a new tab">Asim Husain</a></span>
+              </div>
+              <div class="landing-intro-copy">
+                <span class="landing-eyebrow">INTERVIEW PRACTICE</span>
+                <h1>Feel more ready, one session at a time.</h1>
+                <p>Set up a practice session that fits your day. You can start with just one question.</p>
+              </div>
+              <div class="landing-action-row">
+                <div class="landing-actions">
+                  <main id="app" class="dark">
+                    <div class="landing-action-buttons">
+                      <button id="start-btn" class="text-underline-action ui-choice-button" type="button"><span class="ui-choice-label">AI Interview</span></button>
+                      <button id="take-quiz-btn" class="text-underline-action ui-choice-button" type="button"><span class="ui-choice-label">Take Quiz</span></button>
+                    </div>
+                  </main>
+                </div>
+              </div>
             </header>
 
             <section class="landing-setup" aria-label="Interview setup">
               <div class="landing-section-heading">
-                <span class="landing-step" aria-hidden="true">01</span>
                 <div>
                   <h2>Choose your session</h2>
                   <p>Three quick choices, then you're ready to go.</p>
@@ -404,17 +433,6 @@
                         <option value="Hard">Professional</option>
                     </select>
                 </label>
-            </div>
-            <div class="landing-action-row">
-              <div class="landing-actions">
-                <main id="app" class="dark">
-                    <div class="landing-action-buttons">
-                        <button id="start-btn" class="text-underline-action" type="button">AI Interview</button>
-                        <button id="take-quiz-btn" class="text-underline-action" type="button">Take Quiz</button>
-                    </div>
-                </main>
-              </div>
-              <p>Start whenever you're ready.</p>
             </div>
             </section>
 
@@ -518,7 +536,7 @@
                 <!-- Results will be dynamically loaded -->
             </div>
 
-            <div style="display: flex; justify-content: center; margin-top: 20px;">
+            <div class="feedback-restart" style="display: flex; justify-content: center; margin-top: 20px;">
                 <button id="restart-btn" class="app-button" type="button" >Start Again</button>
             </div>
         </div>
@@ -530,8 +548,9 @@
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script src="{{ url_for('static', filename='js/start.js', v='landing-3') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='feedback-review-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='inline-timer-1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
+    <script src="{{ url_for('static', filename='js/landing-dropdowns.js', v='1') }}"></script>
     {% endif %}
 
 </body>
