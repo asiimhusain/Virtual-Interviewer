@@ -195,14 +195,12 @@ body.auth-page .auth-actions .app-button:not(:disabled):hover {
 /* Match the interview Submit / Next Question text size and hover motion. */
 body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action),
 body.interview-mode #submit-btn.app-button,
-body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn) {
+body.quiz-page :is(#next-question-btn, #prev-question-btn) {
   font-size: 14px !important;
   transition: transform 160ms ease !important;
 }
 
-body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover,
-body.interview-mode #submit-btn.app-button:not(:disabled):hover,
-body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn):not(:disabled):hover {
+body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover {
   transform: scale(1.04) !important;
 }
 
@@ -268,11 +266,6 @@ body.quiz-page .quiz-nav #prev-question-btn {
   min-height: 34px;
 }
 
-@media (max-width: 640px) {
-  body.quiz-page #submit-quiz-btn:not(:disabled):hover {
-    transform: translateX(-50%) scale(1.04) !important;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action),
@@ -281,15 +274,55 @@ body.quiz-page .quiz-nav #prev-question-btn {
     transition: none !important;
   }
 
-  body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover,
-  body.interview-mode #submit-btn.app-button:not(:disabled):hover,
-  body.quiz-page :is(#submit-quiz-btn, #next-question-btn, #prev-question-btn, #retake-quiz-btn):not(:disabled):hover {
+  body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-underline-action, .page-corner-dashboard .text-underline-action):not(:disabled):hover {
     transform: none !important;
   }
 }
 
-@media (prefers-reduced-motion: reduce) and (max-width: 640px) {
-  body.quiz-page #submit-quiz-btn:not(:disabled):hover {
-    transform: translateX(-50%) !important;
-  }
+/* Use the dashboard sidebar interaction for quiz and interview actions. */
+body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboard-action {
+  --action-text: #24292f;
+  --action-hover: #0969da;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  width: max-content;
+  min-width: 0;
+  height: auto;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #e8ede6;
+  color: var(--action-text);
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: color 0.2s ease, background-color 0.2s ease !important;
+}
+
+body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboard-action:not(:disabled):is(:hover, :focus-visible) {
+  background: #e8ede6;
+  color: var(--action-hover);
+  box-shadow: none;
+}
+
+body .dashboard-action:disabled {
+  cursor: default;
+}
+
+/* Shared confirmation actions in the quiz, dashboard and admin dialogs. */
+body :is(.confirm-actions, .center-confirm-actions, .admin-confirm-actions) button:not(:disabled) {
+  border: 0;
+  border-radius: 7px;
+  background: #b8babd;
+  color: #242629;
+}
+body :is(.confirm-actions, .center-confirm-actions, .admin-confirm-actions) button:not(:disabled):is(:hover, :focus-visible) {
+  background: #a6a9ad;
+  color: #17191c;
 }

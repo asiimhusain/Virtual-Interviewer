@@ -520,3 +520,19 @@ body.theme-dark.auth-signup-page .auth-card--single .auth-footer-link {
     font-size: 13px;
   }
 }
+
+body:is(.auth-login-page, .auth-signup-page) .auth-card--single .auth-social-icon {
+  background: #e8ede6;
+  color: #24292f;
+  border-radius: 7px;
+}
+body:is(.auth-login-page, .auth-signup-page) .auth-card--single :is(.password-toggle, .auth-social-icon):is(:hover, :focus-visible) {
+  color: #1d4ed8;
+}
+
+body:is(.auth-login-page, .auth-signup-page) .auth-card--single .password-toggle {
+  background: transparent;
+}
+body:is(.auth-login-page, .auth-signup-page) .auth-card--single .password-toggle:is(:hover, :focus-visible) {
+  background: #e8ede6;
+}

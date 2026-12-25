@@ -447,3 +447,15 @@ body.admin-scroll-lock {
     width: 100%;
   }
 }
+
+.admin-delete-dialog {
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid #a9b7ac;
+  border-radius: 14px;
+  text-align: start;
+  white-space: normal;
+}
+.admin-delete-dialog::backdrop { background: rgb(30 41 59 / 42%); }
+.admin-delete-dialog h3 { margin: 0; }
+.admin-confirm-actions { display: flex; gap: 8px; justify-content: flex-end; }

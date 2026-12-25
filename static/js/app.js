@@ -446,10 +446,10 @@ class VirtualInterviewer {
         if (submitButton) {
             submitButton.disabled = true;
             submitButton.innerHTML = `
-                <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-                    <div class="loading-spinner"></div>
+                <span class="interview-thinking">
+                    <span class="loading-spinner" aria-hidden="true"></span>
                     Thinking
-                </div>
+                </span>
             `;
         }
 

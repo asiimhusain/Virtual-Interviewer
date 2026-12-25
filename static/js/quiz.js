@@ -291,21 +291,28 @@
 
   const showConfirm = (onContinue) => {
     const overlay = document.createElement('div')
-    overlay.className = 'confirm-overlay'
+    overlay.className = 'center-confirm-overlay'
     overlay.innerHTML = `
-      <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <h3 id="confirm-title" class="confirm-title">Submit Quiz</h3>
-        <p class="confirm-text">Not Allowed to Modify the Answers. Are You Sure</p>
-        <div class="confirm-actions">
-          <button type="button" class="text-underline-action" id="confirm-cancel">Cancel</button>
-          <button type="button" class="text-underline-action" id="confirm-continue">Continue</button>
+      <div class="center-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <h3 id="confirm-title" class="center-confirm-title">Submit Quiz</h3>
+        <p class="center-confirm-text">Submit this quiz? You cannot change your answers afterward.</p>
+        <div class="center-confirm-actions">
+          <button type="button" class="delete-cancel-btn" id="confirm-cancel">Cancel</button>
+          <button type="button" class="delete-confirm-btn" id="confirm-continue">Continue</button>
         </div>
       </div>
     `
     document.body.appendChild(overlay)
     const cancelBtn = overlay.querySelector('#confirm-cancel')
     const contBtn = overlay.querySelector('#confirm-continue')
-    cancelBtn.addEventListener('click', () => overlay.remove())
+    cancelBtn.focus()
+    cancelBtn.addEventListener('click', () => {
+      overlay.remove()
+      submitButtonEl?.focus()
+    })
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') cancelBtn.click()
+    })
     contBtn.addEventListener('click', () => {
       overlay.remove()
       if (typeof onContinue === 'function') onContinue()
@@ -469,87 +476,86 @@
 
       summaryBtn.addEventListener('click', () => {
         try {
-          const overlay = document.createElement('div')
-          overlay.className = 'summary-overlay'
-          const modal = document.createElement('div')
+          const modal = document.createElement('dialog')
           modal.className = 'summary-modal'
-          modal.setAttribute('role', 'dialog')
-          modal.setAttribute('aria-modal', 'true')
+          modal.setAttribute('aria-labelledby', 'quiz-summary-title')
+          const attempted = quizState.questions.filter((_, index) => answersSelected[index]).length
           modal.innerHTML = `
-            <div class="summary-header">
-              <h3>Quiz Summary</h3>
-              <button class="summary-close" aria-label="Close summary">×</button>
-            </div>
-            <div class="summary-body"></div>
+            <header class="summary-header">
+              <h2 id="quiz-summary-title">Quiz Summary</h2>
+              <button type="button" class="summary-close" aria-label="Close summary" autofocus>&times;</button>
+            </header>
+            <dl class="summary-stats">
+              <div><dt>Score</dt><dd>${percent}%</dd></div>
+              <div><dt>Correct</dt><dd>${score}</dd></div>
+              <div><dt>Incorrect</dt><dd>${attempted - score}</dd></div>
+              <div><dt>Not attempted</dt><dd>${total - attempted}</dd></div>
+            </dl>
+            <section class="summary-body" aria-label="Answer review" aria-live="polite"></section>
+            <nav class="summary-index" aria-label="Choose a question"></nav>
           `
-          overlay.appendChild(modal)
-          document.body.appendChild(overlay)
-
           const body = modal.querySelector('.summary-body')
-          // Build questions list
-          const qList = document.createElement('ol')
-          qList.className = 'summary-questions'
-          const questions = quizState?.questions || []
-          questions.forEach((q, qi) => {
-            const li = document.createElement('li')
-            li.className = 'summary-question'
-            const qTitle = document.createElement('div')
-            qTitle.className = 'summary-qtitle'
-            qTitle.textContent = `Q${qi + 1}. ${q.question}`
-            li.appendChild(qTitle)
-
-            const opts = document.createElement('ul')
-            opts.className = 'summary-options'
-            const userChoice = answersSelected[qi]
-            const correct = q.correct_answer
-            ;(Array.isArray(q.options) ? q.options : []).forEach((opt) => {
-              const optLi = document.createElement('li')
-              optLi.className = 'summary-option'
-              // markers
-              if (opt === correct) optLi.classList.add('correct')
-              if (userChoice && opt === userChoice) optLi.classList.add('chosen')
-              // show content
-              const span = document.createElement('span')
-              span.textContent = opt
-              optLi.appendChild(span)
-              // add label for clarity
-              if (opt === correct) {
-                const badge = document.createElement('small')
-                badge.className = 'option-badge option-correct'
-                badge.textContent = 'Correct'
-                optLi.appendChild(badge)
+          const navigation = modal.querySelector('.summary-index')
+          let activeButton
+          quizState.questions.forEach((question, index) => {
+            const choice = answersSelected[index]
+            const correct = question.correct_answer
+            const review = document.createElement('article')
+            review.className = 'summary-question'
+            const heading = document.createElement('header')
+            const title = document.createElement('h3')
+            title.textContent = question.question
+            const status = document.createElement('small')
+            status.dataset.outcome = !choice ? 'skipped' : choice === correct ? 'correct' : 'incorrect'
+            const outcome = !choice ? 'Not attempted' : choice === correct ? 'Correct' : 'Incorrect'
+            status.textContent = `Question ${index + 1} · ${outcome}`
+            heading.append(status, title)
+            const options = document.createElement('ul')
+            options.className = 'summary-options'
+            for (const option of question.options || []) {
+              const row = document.createElement('li')
+              const label = document.createElement('span')
+              label.textContent = option
+              row.append(label)
+              if (option === correct || option === choice) {
+                const note = document.createElement('small')
+                note.textContent = option === correct
+                  ? (option === choice ? 'Your answer · Correct' : 'Correct answer')
+                  : 'Your answer'
+                row.dataset.outcome = option === correct ? 'correct' : 'incorrect'
+                row.append(note)
               }
-              if (userChoice && opt === userChoice && opt !== correct) {
-                const badge = document.createElement('small')
-                badge.className = 'option-badge option-wrong'
-                badge.textContent = 'Your answer'
-                optLi.appendChild(badge)
-              }
-              if (userChoice && opt === userChoice && opt === correct) {
-                const badge = document.createElement('small')
-                badge.className = 'option-badge option-chosen-correct'
-                badge.textContent = 'Your answer'
-                optLi.appendChild(badge)
-              }
-              opts.appendChild(optLi)
-            })
-
-            // if not attempted, show note
-            if (!userChoice) {
-              const note = document.createElement('div')
-              note.className = 'not-attempted'
-              note.textContent = 'Not attempted'
-              li.appendChild(note)
+              options.append(row)
             }
-
-            li.appendChild(opts)
-            qList.appendChild(li)
+            review.append(heading, options)
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = index + 1
+            button.setAttribute('aria-label', `Question ${index + 1}, ${outcome}`)
+            const selectQuestion = () => {
+              if (activeButton) activeButton.removeAttribute('aria-current')
+              button.setAttribute('aria-current', 'true')
+              activeButton = button
+              body.replaceChildren(review)
+              body.scrollTop = 0
+            }
+            button.addEventListener('click', selectQuestion)
+            navigation.append(button)
+            if (index === 0) selectQuestion()
           })
-          body.appendChild(qList)
-
-          // close handler
-          modal.querySelector('.summary-close').addEventListener('click', () => overlay.remove())
-          overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove() })
+          modal.querySelector('.summary-close').addEventListener('click', () => modal.close())
+          modal.addEventListener('click', event => {
+            if (event.target !== modal) return
+            const box = modal.getBoundingClientRect()
+            if (event.clientX < box.left || event.clientX > box.right ||
+                event.clientY < box.top || event.clientY > box.bottom) modal.close()
+          })
+          modal.addEventListener('close', () => {
+            modal.remove()
+            summaryBtn.focus()
+          }, { once: true })
+          document.body.append(modal)
+          modal.showModal()
         } catch (err) {
           console.warn('Failed to render summary', err)
         }

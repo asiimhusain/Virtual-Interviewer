@@ -355,13 +355,18 @@ body.theme-dark .start-heading-bar {
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+  color: #1d4ed8;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.start-auth-link,
+.text-underline-action,
+body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboard-action {
   font-family: "Hero", "Poppins", sans-serif;
   font-weight: 700;
   letter-spacing: 0.05em;
   font-size: 13px;
-  color: #1d4ed8;
-  cursor: pointer;
-  text-decoration: none;
   text-transform: uppercase;
 }
 
@@ -517,6 +522,7 @@ body.theme-dark .start-auth-link:focus-visible {
   }
 
   .start-auth-link,
+  body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboard-action,
   .text-underline-action {
     font-size: 12px;
   }
@@ -527,3 +533,12 @@ body.theme-dark .start-auth-link:focus-visible {
     height: 24px;
   }
 }
+
+/* Keep the compact account-link fill visible between interactions. */
+body .start-auth-link::before {
+  background: #e8ede6;
+  opacity: 1;
+}
+.start-page .start-auth .start-auth-link::before { background: #eceef0; }
+body.theme-dark .start-auth-link { color: #111827; }
+body .start-auth-link:is(:hover, :focus-visible) { color: #1d4ed8; }

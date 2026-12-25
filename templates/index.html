@@ -15,11 +15,12 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='center-interview-1') }}">
     {% if page == 'quiz' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='plain-icon-labels-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmation.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-question-review-1') }}">
     {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='closer-icon-labels-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='sage-actions-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='4') }}">
@@ -95,7 +96,7 @@
 
         <div class="quiz-nav">
             <button id="prev-question-btn" class="quiz-nav-text" type="button">Previous</button>
-            <button id="submit-quiz-btn" class="text-underline-action quiz-submit-center" type="button" style="display:none;">Submit Quiz</button>
+            <button id="submit-quiz-btn" class="dashboard-action quiz-submit-center" type="button" style="display:none;">Submit Quiz</button>
             <button id="next-question-btn" class="quiz-nav-text" type="button">Next</button>
         </div>
 
@@ -103,7 +104,7 @@
 
         <!-- quiz-actions container: keep visible so individual buttons can be toggled by JS -->
         <div class="quiz-actions">
-            <button id="retake-quiz-btn" class="text-underline-action" type="button" style="display: none;">Go Back</button>
+            <button id="retake-quiz-btn" class="dashboard-action" type="button" style="display: none;">Go Back</button>
         </div>
     </div>
 
@@ -112,7 +113,7 @@
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js', v='plain-icon-labels-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='shared-confirmation-1') }}"></script>
     {% elif page == 'admin' %}
     {% set view = current_view or 'dashboard' %}
   <div class="admin-layout">
@@ -314,8 +315,16 @@
                       </details>
                     </td>
                     <td>
-                      <form method="post" action="{{ url_for('admin.admin_delete_user', user_id=user.id) }}" class="admin-inline-form" onsubmit="return confirm('Delete this user permanently? This will remove their data.');">
-                        <button type="submit" class="admin-btn admin-btn-danger">Delete</button>
+                      <form method="post" action="{{ url_for('admin.admin_delete_user', user_id=user.id) }}" class="admin-inline-form">
+                        <button type="button" class="admin-btn admin-btn-danger" onclick="this.nextElementSibling.showModal()">Delete</button>
+                        <dialog class="admin-delete-dialog" aria-labelledby="delete-title-{{ user.id }}">
+                          <h3 id="delete-title-{{ user.id }}">Delete this user permanently?</h3>
+                          <p>This will remove their data.</p>
+                          <div class="admin-confirm-actions">
+                            <button class="admin-btn" type="button" autofocus onclick="this.closest('dialog').close()">Cancel</button>
+                            <button class="admin-btn" type="submit">Delete</button>
+                          </div>
+                        </dialog>
                       </form>
                     </td>
                   </tr>
@@ -497,7 +506,7 @@
 
             <!-- Submit Button -->
             <div style="display: flex; gap: 10px; margin-top: 10px; justify-content: center;">
-                <button id="submit-btn" class="app-button" type="button" >Submit</button>
+                <button id="submit-btn" class="dashboard-action" type="button" >Submit</button>
             </div>
 
             <!-- Loading Indicator -->
@@ -538,7 +547,7 @@
             </div>
 
             <div class="feedback-restart" style="display: flex; justify-content: center; margin-top: 20px;">
-                <button id="restart-btn" class="app-button" type="button" >Go Back</button>
+                <button id="restart-btn" class="dashboard-action" type="button" >Go Back</button>
             </div>
         </div>
     </div>
