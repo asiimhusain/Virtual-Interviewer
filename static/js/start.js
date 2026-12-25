@@ -163,7 +163,7 @@
       particleContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       particles.length = 0;
 
-      const count = Math.max(48, Math.min(96, Math.round((canvasWidth * canvasHeight) / 16000)));
+      const count = Math.max(96, Math.min(192, Math.round((canvasWidth * canvasHeight) / 8000)));
       for (let i = 0; i < count; i += 1) {
         particles.push({
           x: Math.random() * canvasWidth,

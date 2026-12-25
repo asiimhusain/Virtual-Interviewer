@@ -214,7 +214,7 @@ body.theme-dark .start-subheading {
   transform: translate(-50%, -50%);
   padding: 4px 6px;
   border: none;
-  color: #1d4ed8;
+  color: #111827;
   text-decoration: none;
   font-family: 'Poppins', sans-serif;
   font-weight: 600;
@@ -256,19 +256,19 @@ body.theme-dark .start-subheading {
 
 .start-cta:hover,
 .start-cta:focus-visible {
-  color: #0f172a;
+  color: #1d4ed8;
   background: rgba(148, 163, 184, 0.26);
   transform: translate(-50%, -50%) translateY(-1px);
 }
 
 body.theme-dark .start-cta {
-  color: #a2ff00;
+  color: #111827;
   background: rgba(248, 250, 252, 0.08);
 }
 
 body.theme-dark .start-cta:hover,
 body.theme-dark .start-cta:focus-visible {
-  color: #f8fafc;
+  color: #1d4ed8;
   background: rgba(248, 250, 252, 0.18);
 }
 
@@ -386,8 +386,10 @@ body.theme-dark .start-heading-bar {
 }
 
 .start-auth-link {
-  padding: 0 6px;
+  min-height: 32px;
+  padding: 0 5px;
   border-radius: 7px;
+  color: #111827;
   transition: background-color 160ms ease;
 }
 
@@ -397,6 +399,7 @@ body.theme-dark .start-heading-bar {
 
 .start-auth-link:hover,
 .start-auth-link:focus-visible {
+  color: #1d4ed8;
   background: rgba(148, 163, 184, 0.18);
 }
 
@@ -450,6 +453,11 @@ body.theme-dark .logout-toast:not(.logout-toast--danger) .logout-toast-close {
 body.theme-dark .start-auth-link,
 body.theme-dark .text-underline-action {
   color: #c8d8ff;
+}
+
+body.theme-dark .start-auth-link:hover,
+body.theme-dark .start-auth-link:focus-visible {
+  color: #1d4ed8;
 }
 
 .text-underline-action .loading-spinner {

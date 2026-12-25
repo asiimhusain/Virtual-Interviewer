@@ -26,7 +26,7 @@ body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
 .page-corner-logout {
   position: fixed;
   top: 20px;
-  right: 181px;
+  right: 156px;
   z-index: 48;
   margin: 0;
 }
@@ -34,17 +34,17 @@ body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
 body.landing-page .page-corner-dashboard .text-underline-action,
 body.landing-page .page-corner-logout .text-underline-action {
   box-sizing: border-box;
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
+  width: 31px;
+  height: 31px;
+  min-height: 31px;
   padding: 0;
 }
 
 body.landing-page .page-corner-dashboard svg,
 body.landing-page .page-corner-logout svg {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 15px;
+  height: 15px;
 }
 
 body.demo-mode .page-corner-logout,
@@ -56,17 +56,17 @@ body.feedback-mode .page-corner-logout {
 @media (max-width: 640px) {
   .page-corner-logout {
     top: 12px;
-    right: 173px;
+    right: 148px;
   }
 }
 
 body.landing-page .page-corner-dashboard {
-  right: 120px;
+  right: 101px;
 }
 
 @media (max-width: 640px) {
   body.landing-page .page-corner-dashboard {
-    right: 112px;
+    right: 93px;
   }
 }
 

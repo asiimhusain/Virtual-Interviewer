@@ -448,7 +448,7 @@ class VirtualInterviewer {
             submitButton.innerHTML = `
                 <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <div class="loading-spinner"></div>
-                    Analyzing
+                    Thinking
                 </div>
             `;
         }
@@ -624,7 +624,7 @@ class VirtualInterviewer {
                             </section>
                             <section class="feedback-answer-panel feedback-answer-panel--example">
                                 <h4>Suggested answer</h4>
-                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.expectedAnswers[index] || 'N/A')}</div>
+                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.expectedAnswers[index] && !['N/A', 'Not available'].includes(this.expectedAnswers[index].trim()) ? this.expectedAnswers[index] : this.createSuggestedAnswer(question))}</div>
                             </section>
                         </div>
                         <div class="feedback-coaching-note">
@@ -696,6 +696,16 @@ class VirtualInterviewer {
         return Math.round(total / this.scores.length);
     }
 
+    createSuggestedAnswer(question) {
+        const text = String(question || '').replace(/\s+/g, ' ').trim();
+        const normalized = text.toLowerCase();
+        if (/unfamiliar task|handled an unfamiliar|unknown task/.test(normalized)) {
+            return 'When I receive an unfamiliar task, I first clarify the goal and expected outcome. Then I break it into smaller steps, research the parts I do not know, and check reliable documentation or ask a teammate when needed. I build a small first version, test it against the requirements, and adjust based on what I learn. For example, when I had to work with an unfamiliar tool, I reviewed its documentation, tried a small example, and then used that approach to complete the task and verify the result.';
+        }
+        if (!text) return 'I would begin by clarifying the goal, then work through the key steps, check the result against the requirements, and share a relevant example of the outcome.';
+        return `I would start by clarifying what “${text}” requires and identifying the expected outcome. Then I would break the work into manageable steps, use reliable information to guide my decisions, and check each result against the requirements. I would finish by explaining the outcome clearly and sharing a relevant example where possible.`;
+    }
+
     showInterviewScreen() {
         document.getElementById('landing-card').style.display = 'none';
         document.getElementById('interview-screen').style.display = 'block';
@@ -722,11 +732,7 @@ class VirtualInterviewer {
     handleRestart() {
         this.stopMic();
         
-        this.resetInterview();
-        document.getElementById('results-section').style.display = 'none';
-        document.getElementById('landing-card').style.display = 'flex';
-        document.body.classList.remove('interview-mode', 'feedback-mode');
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        window.location.assign('/landing');
     }
 
     resetInterview() {
