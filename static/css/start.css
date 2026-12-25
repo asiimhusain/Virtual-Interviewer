@@ -313,13 +313,14 @@ body.heading-anim-init .start-heading-bar { opacity:0; }
 }
 
 .start-heading-bar {
-  color: #8d8d8d; /* neutral gray replacing red */
+  width: 1px;
+  color: rgba(100, 100, 100, 0.4);
   margin: 0 0.18em;
   font-weight: 400; /* slim down the separator glyph */
 }
 
 body.theme-dark .start-heading-bar {
-  color: #8d8d8d; /* same gray in dark theme */
+  color: rgba(190, 190, 190, 0.4);
 }
 
 .falling-particles {

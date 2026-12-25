@@ -751,6 +751,7 @@ _signup_form = """
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
     <body class="auth-page auth-signup-page">
+        <canvas class="falling-particles" aria-hidden="true"></canvas>
         <script>
             (function () {
                 try {
@@ -983,6 +984,7 @@ _login_form = """
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
     <body class="auth-page auth-login-page">
+        <canvas class="falling-particles" aria-hidden="true"></canvas>
         <script>
             (function () {
                 try {
