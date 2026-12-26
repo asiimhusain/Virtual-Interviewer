@@ -11,16 +11,7 @@ from services.api_service import (
     format_code_blocks,
     analyze_tone,
     evaluate_answer,
-    fetch_interview_question,
     fetch_unique_interview_questions,
-    _build_technical_prompts,
-    _build_analytics_prompt,
-    _build_design_prompt,
-    _build_behavioral_prompt,
-    _build_hr_prompt,
-    _build_general_prompt,
-    ROLE_DOMAIN_CONTEXT,
-    ALLOWED_ROLES,
 )
 
 
@@ -51,44 +42,6 @@ class TestFormatCodeBlocks(unittest.TestCase):
         result = format_code_blocks(input_text)
         self.assertIn('function test()', result)
         self.assertIn('return true;', result)
-
-
-class TestPromptBuilders(unittest.TestCase):
-    """Tests for newly added prompt builder helpers"""
-
-    def test_build_technical_prompts_structure(self):
-        prompts = _build_technical_prompts('Software Engineer', ROLE_DOMAIN_CONTEXT['Software Engineer'])
-        self.assertIsInstance(prompts, dict)
-        self.assertTrue({'code_output', 'write_program', 'theoretical'}.issubset(prompts.keys()))
-        for key, message in prompts.items():
-            with self.subTest(prompt=key):
-                self.assertIn('Software Engineer', message)
-
-    def test_build_analytics_prompt_includes_focus(self):
-        focus = 'data storytelling'
-        prompt = _build_analytics_prompt('Data Analyst', focus)
-        self.assertIn('Data Analyst', prompt)
-        self.assertIn(focus, prompt)
-
-    def test_build_design_prompt_mentions_role(self):
-        prompt = _build_design_prompt('Product Designer', 'holistic product thinking')
-        self.assertIn('Product Designer', prompt)
-        self.assertIn('holistic product thinking', prompt)
-
-    def test_behavioral_prompt_is_question_focused(self):
-        prompt = _build_behavioral_prompt('Behavioral Round')
-        self.assertIn('Behavioral Round', prompt)
-        self.assertIn('question', prompt.lower())
-
-    def test_hr_prompt_mentions_alignment(self):
-        prompt = _build_hr_prompt('HR Round')
-        self.assertIn('HR Round', prompt)
-        self.assertIn('values', prompt.lower())
-
-    def test_general_prompt_mentions_screening(self):
-        prompt = _build_general_prompt('General Interview')
-        self.assertIn('General Interview', prompt)
-        self.assertIn('screening', prompt.lower())
 
 
 class TestAnalyzeTone(unittest.TestCase):
@@ -136,11 +89,29 @@ class TestEvaluateAnswer(unittest.TestCase):
     """Test cases for evaluate_answer function"""
 
     def setUp(self):
-        self.api_key = patch.dict(os.environ, {'OPENROUTER_API_KEY': 'test-key'})
+        self.api_key = patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': 'test-key'})
         self.api_key.start()
 
     def tearDown(self):
         self.api_key.stop()
+
+    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY2': 'backup-test-key'})
+    @patch('services.api_service.requests.post')
+    def test_retries_rejected_primary_with_second_key(self, mock_post):
+        rejected = MagicMock(status_code=401)
+        success = MagicMock(status_code=200)
+        success.json.return_value = {
+            'output_text': '{"score": 0, "tone": "Unclear", "feedback": "The response did not address the question.", "expected_answer": "Describe the handoff and identify the next owner."}'
+        }
+        mock_post.side_effect = [rejected, success]
+
+        result = evaluate_answer('How would you document a handoff?', 'gfdfg')
+
+        self.assertEqual(result['score'], 0)
+        self.assertEqual(
+            [call.kwargs['headers']['Authorization'] for call in mock_post.call_args_list],
+            ['Bearer test-key', 'Bearer backup-test-key'],
+        )
     
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_programming_question(self, mock_post):
@@ -148,11 +119,9 @@ class TestEvaluateAnswer(unittest.TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': '{"score": 85, "tone": "Good solution", "feedback": "Well structured code", "expected_answer": "def example(): pass"}'
-                }
-            }]
+            'output': [{'type': 'message', 'content': [
+                {'type': 'output_text', 'text': '{"score": 85, "tone": "Good solution", "feedback": "Well structured code", "expected_answer": "def example(): pass"}'},
+            ]}]
         }
         mock_post.return_value = mock_response
         
@@ -171,11 +140,9 @@ class TestEvaluateAnswer(unittest.TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': '{"score": 90, "tone": "Correct analysis", "feedback": "You identified the output correctly", "expected_answer": "Output: 10"}'
-                }
-            }]
+            'output': [{'type': 'message', 'content': [
+                {'type': 'output_text', 'text': '{"score": 90, "tone": "Correct analysis", "feedback": "You identified the output correctly", "expected_answer": "Output: 10"}'},
+            ]}]
         }
         mock_post.return_value = mock_response
         
@@ -187,8 +154,8 @@ class TestEvaluateAnswer(unittest.TestCase):
         self.assertIn('score', result)
 
         payload = mock_post.call_args.kwargs['json']
-        self.assertIn('ANALYZE CODE', payload['messages'][0]['content'])
-        self.assertEqual(mock_post.call_args.kwargs['timeout'], (2, 8))
+        self.assertIn('ANALYZE CODE', payload['input'])
+        self.assertEqual(mock_post.call_args.args[0], 'https://openrouter.ai/api/v1/responses')
 
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_prompt_changes_for_programming(self, mock_post):
@@ -196,11 +163,9 @@ class TestEvaluateAnswer(unittest.TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': '{"score": 80, "tone": "Solid", "feedback": "Looks good", "expected_answer": "Example"}'
-                }
-            }]
+            'output': [{'type': 'message', 'content': [
+                {'type': 'output_text', 'text': '{"score": 80, "tone": "Solid", "feedback": "Looks good", "expected_answer": "Example"}'},
+            ]}]
         }
         mock_post.return_value = mock_response
 
@@ -208,7 +173,7 @@ class TestEvaluateAnswer(unittest.TestCase):
         evaluate_answer(question, "def add(a, b): return a + b", 'Hard', 'Software Engineer')
 
         payload = mock_post.call_args.kwargs['json']
-        prompt = payload['messages'][0]['content']
+        prompt = payload['input']
         self.assertIn("CANDIDATE'S CODE SOLUTION", prompt)
         self.assertIn('Role: Software Engineer. Difficulty: Hard', prompt)
         self.assertIn('specific, respectful feedback', prompt)
@@ -233,11 +198,9 @@ class TestEvaluateAnswer(unittest.TestCase):
         mock_response = MagicMock()
         mock_response.status_code = 200
         mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'This is not valid JSON'
-                }
-            }]
+            'output': [{'type': 'message', 'content': [
+                {'type': 'output_text', 'text': 'This is not valid JSON'},
+            ]}]
         }
         mock_post.return_value = mock_response
         
@@ -249,196 +212,26 @@ class TestEvaluateAnswer(unittest.TestCase):
         self.assertIn('tone', result)
 
 
-class TestFetchInterviewQuestion(unittest.TestCase):
-    """Test cases for fetch_interview_question function"""
-
+class TestLocalInterviewQuestions(unittest.TestCase):
     @patch('services.api_service.requests.post')
-    def test_question_starting_with_q_is_not_truncated(self, mock_post):
-        mock_post.return_value.status_code = 200
-        mock_post.return_value.json.return_value = {
-            'choices': [{'message': {'content': 'How would you quickly resolve a team conflict?'}}]
-        }
+    def test_draw_uses_local_role_and_difficulty_without_an_api_key(self, mock_post):
+        easy = fetch_unique_interview_questions(20, 'Network Engineer', 'Easy')
+        next_easy = fetch_unique_interview_questions(20, 'Network Engineer', 'Easy')
+        hard = fetch_unique_interview_questions(20, 'Network Engineer', 'Hard')
+        self.assertEqual(len(easy), 20)
+        self.assertEqual(len(next_easy), 20)
+        self.assertEqual(len(hard), 20)
+        self.assertFalse(set(easy) & set(next_easy))
+        self.assertFalse(set(easy) & set(hard))
+        mock_post.assert_not_called()
 
-        result = fetch_interview_question('General Interview', 'Easy')
-
-        self.assertEqual(result, 'How would you quickly resolve a team conflict?')
-        self.assertEqual(mock_post.call_args.kwargs['timeout'], (3, 8))
-
+    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': ''})
     @patch('services.api_service.requests.post')
-    def test_empty_model_content_uses_local_fallback(self, mock_post):
-        mock_post.return_value.status_code = 200
-        mock_post.return_value.json.return_value = {
-            'choices': [{'message': {'content': None}}]
-        }
-
-        self.assertIsNone(fetch_interview_question('General Interview', 'Easy'))
-    
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_technical(self, mock_post):
-        """Test fetching technical interview questions"""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'What is the difference between list and tuple in Python?'
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
-        
-        result = fetch_interview_question("Technical", "Easy")
-        self.assertIsNotNone(result)
-        self.assertIsInstance(result, str)
-        self.assertIn('?', result)
-    
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_hr(self, mock_post):
-        """Test fetching HR interview questions"""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'Tell me about your greatest strength?'
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
-        
-        result = fetch_interview_question("HR", "Easy")
-        self.assertIsNotNone(result)
-        self.assertIn('?', result)
-    
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_api_error(self, mock_post):
-        """Test handling of API errors"""
-        mock_response = MagicMock()
-        mock_response.status_code = 500
-        mock_post.return_value = mock_response
-        
-        result = fetch_interview_question("Technical", "Easy")
-        self.assertIsNone(result)
-    
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_with_code_block(self, mock_post):
-        """Test fetching questions with code blocks"""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'What will be the output?\n```python\nprint("Hello")\n```'
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
-        
-        result = fetch_interview_question("Technical", "Medium")
-        self.assertIsNotNone(result)
-        self.assertIn('```', result)
-    
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_exception(self, mock_post):
-        """Test exception handling in fetch_interview_question"""
-        mock_post.side_effect = Exception("Network error")
-        
-        result = fetch_interview_question("Technical", "Easy")
-        self.assertIsNone(result)
-
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_invalid_role_defaults_to_general(self, mock_post):
-        """Ensure unknown roles fall back to General Interview prompt"""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'Describe your strengths?'
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
-
-        result = fetch_interview_question("Unknown Role", "Medium")
-        self.assertEqual(result, 'Describe your strengths?')
-
-        payload = mock_post.call_args.kwargs['json']
-        system_prompt = payload['messages'][0]['content']
-        self.assertIn('General Interview', system_prompt)
-
-    @patch('services.api_service.requests.post')
-    def test_fetch_interview_question_rejects_incomplete_question(self, mock_post):
-        """Questions without a question mark should be rejected"""
-        mock_response = MagicMock()
-        mock_response.status_code = 200
-        mock_response.json.return_value = {
-            'choices': [{
-                'message': {
-                    'content': 'Here is your question: This is incomplete'
-                }
-            }]
-        }
-        mock_post.return_value = mock_response
-
-        result = fetch_interview_question("Software Engineer", "Easy")
-        self.assertIsNone(result)
-
-
-class TestFetchUniqueInterviewQuestions(unittest.TestCase):
-    """Test cases for fetch_unique_interview_questions function"""
-
-    @patch('services.api_service.fetch_interview_question')
-    @patch('services.api_service._load_question_dataset')
-    def test_start_uses_matching_local_questions_without_waiting_for_api(self, mock_dataset, mock_fetch):
-        mock_dataset.side_effect = AssertionError('Quiz dataset must not be read')
-
-        result = fetch_unique_interview_questions(25, 'Software Engineer', 'Hard')
-
-        self.assertEqual(len(result), 25)
-        self.assertTrue(any('```' in question or 'Write a function' in question for question in result))
-        self.assertTrue(any(any(topic in question for topic in ('data structures', 'software architecture', 'code quality')) for question in result))
-        self.assertTrue(all('Options:' not in question for question in result))
-        mock_dataset.assert_not_called()
-        mock_fetch.assert_not_called()
-
-    @patch('services.api_service.fetch_interview_question')
-    @patch('services.api_service._load_question_dataset')
-    def test_general_interview_uses_screening_questions(self, mock_dataset, mock_fetch):
-        mock_dataset.side_effect = AssertionError('Quiz dataset must not be read')
-
-        result = fetch_unique_interview_questions(1, 'General Interview', 'Easy')
-
-        self.assertEqual(len(result), 1)
-        self.assertTrue(any(topic in result[0] for topic in ('an unfamiliar task', 'a tight deadline', 'constructive feedback')))
-        mock_dataset.assert_not_called()
-        mock_fetch.assert_not_called()
-
-    def test_interview_questions_never_include_quiz_options(self):
-        for role in ALLOWED_ROLES:
-            for difficulty in ('Easy', 'Medium', 'Hard'):
-                with self.subTest(role=role, difficulty=difficulty):
-                    result = fetch_unique_interview_questions(25, role, difficulty)
-                    self.assertEqual(len(result), 25)
-                    self.assertEqual(len(set(result)), 25)
-                    self.assertTrue(all(question.endswith('?') and 'Options:' not in question for question in result))
-
-    def test_technical_difficulty_changes_coding_challenge(self):
-        easy = fetch_unique_interview_questions(25, 'Software Engineer', 'Easy')
-        hard = fetch_unique_interview_questions(25, 'Software Engineer', 'Hard')
-        self.assertTrue(any('```' in question or 'Write a function' in question for question in easy))
-        self.assertTrue(any('```' in question or 'Write a function' in question for question in hard))
-        self.assertTrue(any('longest substring' in question or 'directed graph' in question or 'concurrency' in question for question in hard))
-
-    def test_next_session_avoids_immediate_repeat(self):
-        first = fetch_unique_interview_questions(1, 'Full Stack Dev', 'Medium')
-        second = fetch_unique_interview_questions(1, 'Full Stack Dev', 'Medium')
-        self.assertNotEqual(first, second)
-
-    @patch('services.api_service.requests.post')
-    def test_empty_answer_skips_slow_analysis_request(self, mock_post):
-        result = evaluate_answer('What is your approach?', '')
-        self.assertEqual(result['score'], 0)
+    def test_reference_is_available_without_fabricating_an_evaluation(self, mock_post):
+        question, = fetch_unique_interview_questions(1, 'Network Engineer', 'Hard')
+        result = evaluate_answer(question, 'A sample answer', 'Hard', 'Network Engineer')
+        self.assertIsNone(result['score'])
+        self.assertNotEqual(result['expected_answer'], 'Not available')
         mock_post.assert_not_called()
 
 

@@ -106,17 +106,22 @@ class TestFlaskApp(unittest.TestCase):
             self.assertEqual(user_session.get('user_id'), 123)
 
     def test_logout_sets_no_cache_and_clear_site_data(self):
-        """Only a Logout POST clears the session and opens Login."""
+        """Only a Logout POST clears the session and opens the intro page."""
         with self.client.session_transaction() as user_session:
             user_session['user_id'] = 123
 
-        response = self.client.post('/logout', follow_redirects=False)
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers.get('Location'), '/login')
-        self.assertIn('no-store', response.headers.get('Cache-Control', ''))
-        self.assertEqual(response.headers.get('Pragma'), 'no-cache')
-        self.assertEqual(response.headers.get('Expires'), '0')
-        self.assertIn('Clear-Site-Data', response.headers)
+        response = self.client.post('/logout', follow_redirects=True)
+        self.assertEqual(len(response.history), 1)
+        redirect_response = response.history[0]
+        self.assertEqual(redirect_response.status_code, 303)
+        self.assertEqual(redirect_response.headers.get('Location'), '/?logged_out=1')
+        self.assertIn('no-store', redirect_response.headers.get('Cache-Control', ''))
+        self.assertEqual(redirect_response.headers.get('Pragma'), 'no-cache')
+        self.assertEqual(redirect_response.headers.get('Expires'), '0')
+        self.assertEqual(redirect_response.headers.get('Clear-Site-Data'), '"cache", "cookies", "storage"')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'class="start-page"', response.data)
+        self.assertIn(b'Logged Out', response.data)
         with self.client.session_transaction() as user_session:
             self.assertNotIn('user_id', user_session)
 

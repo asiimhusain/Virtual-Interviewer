@@ -141,8 +141,8 @@ class VirtualInterviewer {
             return;
         }
 
-        // Show loading state within the button
-        this.showStartButtonLoading(true);
+        this.setLandingLoading(true);
+        const loadingDelay = this.waitForTransition();
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
 
@@ -163,6 +163,7 @@ class VirtualInterviewer {
             const data = await response.json();
 
             if (data.success) {
+                await loadingDelay;
                 this.currentSession = data.session_id;
                 this.questions = data.questions;
                 this.currentQuestionIndex = 0;
@@ -182,7 +183,7 @@ class VirtualInterviewer {
         } finally {
             clearTimeout(timeoutId);
             // Hide loading state
-            this.showStartButtonLoading(false);
+            this.setLandingLoading(false);
         }
     }
 
@@ -194,10 +195,8 @@ class VirtualInterviewer {
         if (!this.validateQuestionLimit(numQuestions, true)) {
             return;
         }
-        // Begin 2s loading state (minimum) before quiz navigation
-        this.showQuizButtonLoading(true);
-        const minDelayMs = 2000; // enforce 2 second loading UX
-        const startTime = performance.now();
+        this.setLandingLoading(true);
+        const loadingDelay = this.waitForTransition();
 
         try {
             const params = new URLSearchParams();
@@ -340,74 +339,28 @@ class VirtualInterviewer {
                 available,
                 questions: selectedQuestions
             }));
-            // Wait for minimum loading time before navigating
-            const elapsedBeforeNav = performance.now() - startTime;
-            if (elapsedBeforeNav < minDelayMs) {
-                await new Promise(r => setTimeout(r, minDelayMs - elapsedBeforeNav));
-            }
+            await loadingDelay;
             window.location.href = '/quiz';
         } catch (error) {
             console.error('Error preparing quiz:', error);
             alert('Unable to start the quiz. Please try again.');
         } finally {
-            // Ensure at least 2 seconds of loading before enabling button (in non-navigation paths)
-            const elapsed = performance.now() - startTime;
-            if (elapsed < minDelayMs) {
-                await new Promise(r => setTimeout(r, minDelayMs - elapsed));
-            }
-            this.showQuizButtonLoading(false);
+            await loadingDelay;
+            this.setLandingLoading(false);
         }
     }
 
-    // Function to show/hide loading state in start button
-    showStartButtonLoading(show) {
-        const startButton = document.getElementById('start-btn');
-        
-        if (show) {
-            // Disable button and show loading text
-            startButton.disabled = true;
-            startButton.classList.add('is-loading');
-            startButton.innerHTML = `
-                <span class="landing-rest-label" aria-hidden="true">AI Interview</span>
-                <span class="landing-loading-content">
-                    <span class="landing-loading-word">Starting</span>
-                    <span class="landing-loading-dots" aria-hidden="true"></span>
-                </span>
-            `;
-            startButton.style.cursor = 'progress';
-        } else {
-            // Re-enable button and show normal text
-            startButton.disabled = false;
-            startButton.classList.remove('is-loading');
-            startButton.innerHTML = '<span class="ui-choice-label">AI Interview</span>';
-            startButton.style.cursor = '';
-        }
+    waitForTransition(delayMs = 3000) {
+        return new Promise(resolve => window.setTimeout(resolve, delayMs));
     }
 
-    showQuizButtonLoading(show) {
-        const quizButton = document.getElementById('take-quiz-btn');
-
-        if (!quizButton) {
-            return;
-        }
-
-        if (show) {
-            quizButton.disabled = true;
-            quizButton.classList.add('is-loading');
-            quizButton.innerHTML = `
-                <span class="landing-rest-label" aria-hidden="true">Take Quiz</span>
-                <span class="landing-loading-content">
-                    <span class="landing-loading-word">Preparing</span>
-                    <span class="landing-loading-dots" aria-hidden="true"></span>
-                </span>
-            `;
-            quizButton.style.cursor = 'progress';
-        } else {
-            quizButton.disabled = false;
-            quizButton.classList.remove('is-loading');
-            quizButton.innerHTML = '<span class="ui-choice-label">Take Quiz</span>';
-            quizButton.style.cursor = '';
-        }
+    setLandingLoading(isLoading) {
+        const stage = document.querySelector('.landing-action-stage');
+        const loader = document.getElementById('landing-working-loader');
+        const buttons = stage.querySelector('.landing-action-buttons');
+        buttons.inert = isLoading;
+        loader.setAttribute('aria-hidden', String(!isLoading));
+        stage.classList.toggle('is-loading', isLoading);
     }
 
     async handleSubmit(options = {}) {
@@ -443,19 +396,27 @@ class VirtualInterviewer {
         this.clearQuestionTimer();
 
         this.isSubmitting = true;
+        const isLastQuestion = this.currentQuestionIndex + 1 === this.questions.length;
+        const loadingDelay = isLastQuestion ? null : this.waitForTransition(1000);
+        const loader = isLastQuestion ? document.getElementById('interview-submit-loader') : null;
         if (submitButton) {
             submitButton.disabled = true;
             submitButton.innerHTML = `
                 <span class="interview-thinking">
                     <span class="loading-spinner" aria-hidden="true"></span>
-                    Thinking
+                    ${isLastQuestion ? 'Thinking' : 'Storing'}
                 </span>
             `;
         }
 
         let submissionCompleted = false;
+        let evaluationRetryPending = false;
 
         try {
+            if (loader) {
+                loader.oncancel = event => event.preventDefault();
+                loader.showModal();
+            }
             const response = await fetch('/api/submit_answer', {
                 method: 'POST',
                 credentials: 'same-origin',
@@ -464,19 +425,18 @@ class VirtualInterviewer {
                 },
                 body: JSON.stringify({
                     session_id: this.currentSession,
-                    answer: answer
+                    answer,
+                    question_index: this.currentQuestionIndex,
+                    finalize: isLastQuestion
                 })
             });
 
             const data = await response.json();
 
             if (data.success) {
+                if (loadingDelay) await loadingDelay;
                 const recordedAnswer = answer || (reason === 'timeout' ? '(No answer - timed out)' : '');
                 this.answers.push(recordedAnswer);
-                this.feedbacks.push(data.feedback);
-                this.scores.push(data.score);
-                this.tones.push(data.tone);
-                this.expectedAnswers.push(data.expected_answer);
 
                 if (answerBox) {
                     answerBox.value = '';
@@ -491,26 +451,33 @@ class VirtualInterviewer {
                 submissionCompleted = true;
 
                 if (data.is_complete) {
+                    this.feedbacks = data.evaluations.map(result => result.feedback);
+                    this.scores = data.evaluations.map(result => result.score);
+                    this.tones = data.evaluations.map(result => result.tone);
+                    this.expectedAnswers = data.evaluations.map(result => result.expected_answer);
                     this.showResults();
                 } else {
                     this.currentQuestionIndex++;
                     this.displayQuestion(data.next_question, this.currentQuestionIndex);
                 }
             } else {
-                alert('Failed to submit answer: ' + data.error);
+                evaluationRetryPending = Boolean(data.retryable);
+                if (loader?.open) loader.close();
+                alert(evaluationRetryPending ? `${data.error} Your answers are saved. Submit again when evaluation is available.` : 'Failed to submit answer: ' + data.error);
             }
         } catch (error) {
             console.error('Error submitting answer:', error);
             alert('Failed to submit answer. Please try again.');
         } finally {
+            if (loader?.open) loader.close();
             this.isSubmitting = false;
             if (submitButton) {
                 submitButton.disabled = false;
                 const isLastQuestion = this.currentQuestionIndex + 1 >= this.questions.length;
-                submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
+                submitButton.textContent = isLastQuestion ? 'Submit' : 'Next';
             }
 
-            if (!submissionCompleted) {
+            if (!submissionCompleted && !evaluationRetryPending) {
                 this.startQuestionTimer();
             }
         }
@@ -540,13 +507,13 @@ class VirtualInterviewer {
                     <span class="timer-value" id="question-timer-value">${timerDisplay}</span>
                 </span>
             </p>
-            <div>${this.formatQuestionWithCode(question)}</div>
+            <div>${this.formatInterviewText(question, true)}</div>
         `;
 
         const submitButton = document.getElementById('submit-btn');
         if (submitButton) {
             const isLastQuestion = index + 1 >= this.questions.length;
-            submitButton.textContent = isLastQuestion ? 'Submit' : 'Next Question';
+            submitButton.textContent = isLastQuestion ? 'Submit' : 'Next';
             submitButton.disabled = false;
         }
 
@@ -606,14 +573,14 @@ class VirtualInterviewer {
             const rawScore = Number.parseFloat(this.scores[index]);
             const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : null;
             const scoreLevel = score >= 75 ? 'strong' : score >= 40 ? 'building' : 'practice';
-            const answer = this.answers[index] ? this.escapeHtml(this.answers[index]) : 'No answer recorded';
+            const answer = this.answers[index] ? this.formatInterviewText(this.answers[index]) : 'No answer recorded';
             const feedback = this.feedbacks[index] ? this.escapeHtml(this.feedbacks[index]) : 'No feedback available for this question.';
             const tone = this.tones[index] ? this.escapeHtml(this.tones[index]) : 'Not available';
             tabsHTML += `<button class="feedback-question-tab" type="button" role="tab" id="feedback-tab-${index}" aria-controls="feedback-panel-${index}" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}" data-question-index="${index}">${String(index + 1).padStart(2, '0')}</button>`;
             panelsHTML += `
                 <section class="feedback-question-panel" role="tabpanel" id="feedback-panel-${index}" aria-labelledby="feedback-tab-${index}" ${index === 0 ? '' : 'hidden'}>
                     <div class="feedback-question-header">
-                        <span class="feedback-question-text">${this.formatQuestionWithCode(question)}</span>
+                        <span class="feedback-question-text">${this.formatInterviewText(question, true)}</span>
                         <span class="feedback-score-pill feedback-score-pill--${scoreLevel}">${score === null ? 'Not assessed' : score + '%'}</span>
                     </div>
                     <div class="feedback-review-body">
@@ -624,7 +591,7 @@ class VirtualInterviewer {
                             </section>
                             <section class="feedback-answer-panel feedback-answer-panel--example">
                                 <h4>Suggested answer</h4>
-                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.getSuggestedAnswer(question, this.expectedAnswers[index]))}</div>
+                                <div class="feedback-answer-content">${this.formatInterviewText(this.getSuggestedAnswer(this.expectedAnswers[index]))}</div>
                             </section>
                         </div>
                         <div class="feedback-coaching-note">
@@ -697,30 +664,10 @@ class VirtualInterviewer {
         return scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
     }
 
-    getSuggestedAnswer(question, evaluatedAnswer) {
-        const text = String(question || '').replace(/\s+/g, ' ').trim();
-        const normalized = text.toLowerCase();
-        if (normalized.includes('removes duplicate values from a list while keeping their original order')) {
-            return [
-                'Keep the first occurrence of each value and skip later duplicates.',
-                '```python',
-                'def remove_duplicates(items):',
-                '    result = []',
-                '    for item in items:',
-                '        if item not in result:',
-                '            result.append(item)',
-                '    return result',
-                '',
-                'remove_duplicates([3, 1, 3, 2, 1])  # [3, 1, 2]',
-                '```'
-            ].join('\n');
-        }
+    getSuggestedAnswer(evaluatedAnswer) {
         const answer = typeof evaluatedAnswer === 'string' ? evaluatedAnswer.trim() : '';
         if (answer && !['N/A', 'Not available', 'Review the question and describe the steps you would take.'].includes(answer)) {
             return answer;
-        }
-        if (/unfamiliar task|handled an unfamiliar|unknown task/.test(normalized)) {
-            return 'When I receive an unfamiliar task, I first clarify the goal and expected outcome. Then I break it into smaller steps, research the parts I do not know, and check reliable documentation or ask a teammate when needed. I build a small first version, test it against the requirements, and adjust based on what I learn. For example, when I had to work with an unfamiliar tool, I reviewed its documentation, tried a small example, and then used that approach to complete the task and verify the result.';
         }
         return 'No suggested answer is available for this question.';
     }
@@ -787,64 +734,15 @@ class VirtualInterviewer {
         return !invalid;
     }
 
-    formatQuestionWithCode(question) {
-        if (!question) return '';
-        
-        let formatted = question.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, language, code) => {
-            const cleanCode = code.replace(/^\n+|\n+$/g, ''); 
-            const escapedCode = this.escapeHtml(cleanCode);
-            
-            return `
-                <div class="code-container">
-                    <pre><code>${escapedCode}</code></pre>
-                </div>
-            `;
-        });
-
-        // Convert line breaks and basic markdown
-        formatted = formatted.replace(/\n/g, '<br>');
-        formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        formatted = formatted.replace(/\*(.*?)\*/g, '<em>$1</em>');
-        
-        return formatted;
-    }
-
-    formatAnswerWithCode(answer) {
-        if (!answer) return 'N/A';
-        
-        // Check if answer contains code blocks
-        if (answer.includes('```')) {
-            return this.escapeHtml(answer).replace(/```(\w+)?\n([\s\S]*?)```/g, (match, language, code) => {
-                const cleanCode = code.replace(/^\n+|\n+$/g, '');
-                
-                return `
-                    <div class="code-container">
-                        <pre><code>${cleanCode}</code></pre>
-                    </div>
-                `;
-            });
-        }
-
-        const codePatterns = [
-            /def\s+\w+\(/, /function\s+\w+\(/, /class\s+\w+/, /import\s+\w+/, 
-            /console\.log\(/, /print\(/, /public\s+class/, /#include\s*</,
-            /void\s+\w+\(/, /int\s+\w+\(/, /String\s+\w+/, /System\.out\.print/,
-            /printf\(/, /cout\s*<</, /scanf\(/, /cin\s*>>/, /return\s+\w+/,
-            /if\s*\(.*\)/, /for\s*\(.*\)/, /while\s*\(.*\)/, /switch\s*\(.*\)/,
-            /try\s*{/, /catch\s*\(.*\)/, /\.\w+\(.*\)/, /=\s*[\w\[]/, /<\w+>/, /@\w+/
-        ];
-        
-        const looksLikeCode = codePatterns.some(pattern => pattern.test(answer));
-        
-        if (looksLikeCode) {
-            return `
-                <div class="code-container">
-                    <pre><code>${this.escapeHtml(answer)}</code></pre>
-                </div>
-            `;
-        }
-        
-        return this.escapeHtml(answer).replace(/\n/g, '<br>');
+    formatInterviewText(text, emphasize = false) {
+        return String(text ?? '').split(/```(?:[\w+#.-]+)?[ \t]*\r?\n([\s\S]*?)```/g).map((part, index) => {
+            const escaped = this.escapeHtml(part);
+            if (index % 2) {
+                return `<code class="interview-code-text">${escaped.trimEnd()}</code>`;
+            }
+            const prose = emphasize ? escaped.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>') : escaped;
+            return prose.replace(/\r?\n/g, '<br>');
+        }).join('');
     }
 
     escapeHtml(text) {

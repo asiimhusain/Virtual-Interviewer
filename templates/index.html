@@ -10,13 +10,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}">
     {% else %}
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-nav-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='answer-text-size-4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-logout-text-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='answer-field-warning-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='thinking-size-reduced-2') }}">
     {% if page == 'quiz' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmation.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-question-width-7') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-option-size-8') }}">
     {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
@@ -54,19 +54,16 @@
     {% if page == 'start' %}
   <script>document.body.classList.add('heading-anim-init');</script>
   <div id="logout-toast" class="logout-toast" role="alert" aria-live="polite" aria-hidden="{{ 'false' if logout_message|default('') else 'true' }}" data-logout-active="{{ '1' if logout_message|default('') else '0' }}" tabindex="-1" aria-labelledby="logout-toast-message">
-    <div class="logout-toast-content">
-      <p id="logout-toast-message" class="logout-toast-message">{{ logout_message|default('') }}</p>
-      <button type="button" class="logout-toast-close" aria-label="Close" data-dismiss-toast>
-        <span class="sr-only">Close</span>
-        <svg class="logout-toast-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
-      </button>
-    </div>
+    <p id="logout-toast-message" class="logout-toast-message">{{ logout_message|default('') }}</p>
   </div>
   <div class="start-shell">
     <canvas class="falling-particles" aria-hidden="true"></canvas>
+    <a class="start-admin-link" href="{{ url_for('admin.admin_dashboard') }}" aria-label="Admin" title="Admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6l-8-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    </a>
     <h1 class="start-heading" aria-label="INTERVIEWBOT"><span class="start-heading-left">INTERVIEW</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
     <p class="start-subheading" aria-live="polite">Smart Virtual Interviewer</p>
     <a class="start-cta" href="{{ url_for('login') }}" aria-label="Proceed">Proceed</a>
@@ -385,11 +382,18 @@
               </div>
               <div class="landing-action-row">
                 <div class="landing-actions">
-                  <main id="app" class="dark">
+                  {% macro working_loader_content() %}
+                    <div class="interview-submit-jelly" aria-hidden="true"></div>
+                    <p class="interview-submit-status" role="status">
+                        <span>Thinking</span>
+                    </p>
+                  {% endmacro %}
+                  <main id="app" class="dark landing-action-stage">
                     <div class="landing-action-buttons">
                       <button id="start-btn" class="text-underline-action ui-choice-button" type="button"><span class="ui-choice-label">AI Interview</span></button>
                       <button id="take-quiz-btn" class="text-underline-action ui-choice-button" type="button"><span class="ui-choice-label">Take Quiz</span></button>
                     </div>
+                    <div id="landing-working-loader" aria-hidden="true">{{ working_loader_content() }}</div>
                   </main>
                 </div>
               </div>
@@ -544,11 +548,25 @@
 
         
 
+    <!-- From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/kind-cougar-54
+         MIT License, Copyright (c) dovatgabriel (Gabriel) -->
+    <svg width="0" height="0" class="interview-submit-jelly-filter" aria-hidden="true">
+            <defs>
+                <filter id="interview-submit-jelly-ooze">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="6.25" result="blur"></feGaussianBlur>
+                    <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="ooze"></feColorMatrix>
+                    <feBlend in="SourceGraphic" in2="ooze"></feBlend>
+                </filter>
+            </defs>
+    </svg>
+    <dialog id="interview-submit-loader" aria-label="Interview evaluation">
+        {{ working_loader_content() }}
+    </dialog>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='interview-assessment-7') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='interview-next-delay-1s') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-dropdowns.js', v='1') }}"></script>
     {% endif %}

@@ -19,6 +19,28 @@ body.start-page {
   box-sizing: border-box;
 }
 
+.start-admin-link {
+  position: absolute;
+  top: clamp(14px, 3vw, 28px);
+  left: clamp(14px, 3vw, 28px);
+  z-index: 1;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: #374151;
+  border-radius: 8px;
+}
+
+.start-admin-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+body.theme-dark .start-admin-link { color: #dbe3ee; }
+.start-admin-link:is(:hover, :focus-visible) { color: #1d4ed8; }
+body.theme-dark .start-admin-link:is(:hover, :focus-visible) { color: #93c5fd; }
+
 .logout-toast {
   position: fixed;
   top: 70px;
@@ -123,6 +145,12 @@ body.theme-dark .logout-toast {
   border-color: rgba(148, 163, 184, 0.28);
   color: #e2e8f0;
   box-shadow: 0 20px 45px rgba(15, 23, 42, 0.45);
+}
+
+body.start-page #logout-toast {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 body.theme-dark .logout-toast--danger {

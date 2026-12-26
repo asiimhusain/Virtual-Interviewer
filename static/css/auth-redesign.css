@@ -46,41 +46,12 @@ body.theme-dark.auth-signup-page .auth-card--single {
   background: transparent;
   color: #4b5561;
   text-decoration: none;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: color 160ms ease;
 }
 
 .auth-login-page > .auth-intro-back:hover,
 .auth-signup-page > .auth-intro-back:hover {
-  background: rgba(148, 163, 184, 0.18);
   color: #1d4ed8;
-}
-
-.auth-login-page > .auth-intro-back,
-.auth-signup-page > .auth-intro-back {
-  isolation: isolate;
-}
-
-.auth-login-page > .auth-intro-back::before,
-.auth-signup-page > .auth-intro-back::before {
-  content: "";
-  position: absolute;
-  inset: 3px -3px;
-  z-index: -1;
-  border-radius: inherit;
-  background: rgba(148, 163, 184, 0.18);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 160ms ease;
-}
-
-.auth-login-page > .auth-intro-back:hover,
-.auth-signup-page > .auth-intro-back:hover {
-  background: transparent;
-}
-
-.auth-login-page > .auth-intro-back:hover::before,
-.auth-signup-page > .auth-intro-back:hover::before {
-  opacity: 1;
 }
 
 .auth-login-page > .auth-intro-back:focus-visible,

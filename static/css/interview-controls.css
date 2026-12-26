@@ -94,8 +94,8 @@ body.interview-mode #mic-icon-btn.mic-icon-btn:focus-visible {
 }
 
 body.interview-mode #mic-icon-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
   color: #315f47;
 }
 
@@ -215,4 +215,132 @@ body.theme-dark.interview-mode #submit-btn .loading-spinner {
   align-items: center;
   gap: 8px;
   color: #1d4ed8;
+}
+/* From Uiverse.io by dovatgabriel - https://uiverse.io/dovatgabriel/kind-cougar-54
+   MIT License, Copyright (c) dovatgabriel (Gabriel) */
+#interview-submit-loader {
+  border: 0;
+  background: transparent;
+  color: #2c2b2b;
+  text-align: center;
+}
+
+#interview-submit-loader[open] {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+
+.landing-page .landing-action-stage {
+  display: grid;
+  align-items: center;
+}
+
+.landing-action-stage > :is(.landing-action-buttons, #landing-working-loader) {
+  grid-area: 1 / 1;
+  transition: opacity 180ms ease, visibility 0s linear;
+}
+
+#landing-working-loader {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.landing-action-stage:not(.is-loading) > #landing-working-loader,
+.landing-action-stage.is-loading > .landing-action-buttons {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-action-stage > :is(.landing-action-buttons, #landing-working-loader),
+  .landing-action-stage:not(.is-loading) > #landing-working-loader,
+  .landing-action-stage.is-loading > .landing-action-buttons {
+    transition: none;
+  }
+}
+
+body.has-smooth-cursor #interview-submit-loader[open],
+body.has-smooth-cursor #interview-submit-loader[open] *,
+body.has-smooth-cursor #interview-submit-loader[open]::backdrop {
+  cursor: auto !important;
+}
+
+#interview-submit-loader::backdrop { background: #fff; }
+body.theme-dark #interview-submit-loader { color: #edf1e9; }
+body.theme-dark #interview-submit-loader::backdrop { background: #171d19; }
+
+.interview-submit-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: calc(clamp(18px, 3vw, 28px) - 8px);
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+#interview-submit-loader .interview-submit-status {
+  font-size: calc(clamp(18px, 3vw, 28px) - 15px);
+}
+
+.interview-submit-jelly {
+  --jelly-speed: .8s;
+  position: relative;
+  height: 20px;
+  width: 40px;
+  filter: url('#interview-submit-jelly-ooze');
+  animation: interview-jelly-rotate calc(var(--jelly-speed) * 2) linear infinite;
+}
+
+.interview-submit-jelly::before,
+.interview-submit-jelly::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 25%;
+  width: 50%;
+  height: 100%;
+  background: currentColor;
+  border-radius: 100%;
+}
+
+.interview-submit-jelly::before {
+  --jelly-shift: -75%;
+  animation: interview-jelly-shift var(--jelly-speed) ease infinite;
+}
+
+.interview-submit-jelly::after {
+  --jelly-shift: 75%;
+  animation: interview-jelly-shift var(--jelly-speed) ease infinite;
+}
+
+.interview-submit-jelly-filter { position: absolute; }
+
+.interview-code-text {
+  display: block;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@keyframes interview-jelly-rotate {
+  0%, 49.999%, 100% { transform: none; }
+  50%, 99.999% { transform: rotate(90deg); }
+}
+
+@keyframes interview-jelly-shift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: scale(.65) translateX(var(--jelly-shift)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interview-submit-jelly,
+  .interview-submit-jelly::before,
+  .interview-submit-jelly::after { animation: none; }
 }

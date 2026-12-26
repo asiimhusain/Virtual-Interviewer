@@ -43,7 +43,7 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 - Saves results for authenticated users to support longitudinal progress tracking.
 
 ### Timed Quiz Mode
-- Curated multiple-choice questions from questions.json with deduplication and role/difficulty filters.
+- Curated multiple-choice questions from `data/questions.json` with deduplication and role/difficulty filters.
 - API-first retrieval with automatic fallback to the local dataset if the API is unavailable.
 - Auto-advance timers, score breakdowns, and optional PDF exports (jsPDF + html2canvas).
 - Saves quiz outcomes for logged-in users, contributing to analytics.
@@ -87,7 +87,7 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 | Frontend JS | Interview & quiz controllers, timers, voice I/O, result rendering, dashboard interactivity | static/js/app.js, static/js/quiz.js, static/js/start.js |
 | Styling | Core theme, quiz/interview layouts, admin UI, responsive adjustments | static/css/style.css, static/css/quiz.css, static/css/start.css, etc. |
 | Templates | Landing/start flow, quiz shell, dashboard, admin panel, auth pages | templates/index.html, templates/dashboard.html, others |
-| Data | PostgreSQL/SQLite database, cached question JSON, profile media blobs | questions.json, ProfileMedia table |
+| Data | PostgreSQL/SQLite database, cached question JSON, profile media blobs | `data/questions.json`, `data/ai_questions.json`, ProfileMedia table |
 | Testing | Unittest suites for API helpers and Flask routes, with external services mocked | Tests/test_api_service.py, Tests/test_app.py |
 
 ---
@@ -135,7 +135,9 @@ Virtual-Interviewaer/
 ├── Tests/
 │   ├── test_api_service.py    # Unit tests for prompt builders and evaluation helpers
 │   └── test_app.py            # Flask endpoint tests with extensive mocking
-├── questions.json             # Cached fallback dataset for quizzes/interviews
+├── data/
+│   ├── questions.json         # Quiz question bank
+│   └── ai_questions.json      # AI Interview question bank
 ├── requirements.txt           # Python dependencies
 ├── vercel.json                # Vercel deployment configuration
 └── users.db                   # SQLite database (only when DATABASE_URL points to SQLite)
@@ -214,7 +216,9 @@ Where to add environment variables:
 | --- | --- | --- |
 | SECRET_KEY | ✅ | Flask session secret; set to a strong random string. |
 | DATABASE_URL | ✅ | SQLAlchemy database URL. For Supabase PostgreSQL use: postgresql://<user>:<password>@<host>:6543/<db_name>?sslmode=require |
-| OPENROUTER_API_KEY | ✅ (for AI) | API key for OpenRouter question generation & answer evaluation. |
+| OPENROUTER_EVALUATION_API_KEY | Required for AI scoring | API key for interview evaluation through the OpenRouter Responses API. |
+| OPENROUTER_EVALUATION_API_KEY2 | Optional | Secondary key for retrying interview answer evaluation. |
+| OPENROUTER_BACKUP_MODEL | Optional | Model to use on the second evaluation attempt. |
 | DEFAULT_ADMIN_EMAIL | ⚙️ | Seed admin user email; auto-promoted on startup (requires password). |
 | DEFAULT_ADMIN_PASSWORD | ⚙️ | Password for the seed admin (>=12 chars). |
 | GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET | ⚙️ | Enable Google OAuth sign-in. |
@@ -262,7 +266,8 @@ python -m unittest discover -s Tests -p "*.py"
 ---
 
 ## Data & Assets
-- questions.json: curated dataset used for quiz mode and as a fallback when OpenRouter is unavailable.
+- `data/questions.json` contains the curated quiz dataset.
+- `data/ai_questions.json` contains AI Interview questions and suggested answers.
 - Profile media: stored as BLOBs in the database and served via /media/profile/<user_id>.
 - Time logs: recorded per day per user, enabling streak analytics and aggregated charts.
 

@@ -744,7 +744,7 @@ _signup_form = """
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='narrow-tall-card-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-back-arrow-2') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
@@ -850,7 +850,7 @@ _signup_form = """
         {% endwith %}
         <a class="auth-intro-back" href="{{ url_for('start_page') }}" aria-label="Back to intro page" title="Back to intro page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" /><path d="M9 12h11" />
+                <path d="m15 18-6-6 6-6" /><path d="M9 12h13" />
             </svg>
         </a>
         <main class="auth-card auth-card--single">
@@ -977,7 +977,7 @@ _login_form = """
         <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='narrow-tall-card-1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-back-arrow-2') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
@@ -1083,7 +1083,7 @@ _login_form = """
         {% endwith %}
         <a class="auth-intro-back" href="{{ url_for('start_page') }}" aria-label="Back to intro page" title="Back to intro page">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" /><path d="M9 12h11" />
+                <path d="m15 18-6-6 6-6" /><path d="M9 12h13" />
             </svg>
         </a>
         <main class="auth-card auth-card--single">
@@ -1752,7 +1752,8 @@ def login():
         # Login success
         _start_user_session(user)
 
-        # redirect to landing page as requested
+        if user.is_admin and request.args.get('admin') == '1':
+            return redirect(url_for('admin.admin_dashboard'))
         return redirect(url_for('landing'))
 
     return render_template_string(_login_form)
@@ -1921,14 +1922,14 @@ def dashboard():
 @app.route('/logout', methods=['GET', 'POST'])
 def logout():
     if request.method == 'GET':
-        return redirect(url_for('landing' if session.get('user_id') else 'login'))
+        return redirect(url_for('landing' if session.get('user_id') else 'start_page'))
 
     session.clear()
-    response = redirect(url_for('login'))
+    response = redirect(url_for('start_page', logged_out=1), code=303)
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
-    response.headers['Clear-Site-Data'] = '"cache", "cookies", "storage", "executionContexts"'
+    response.headers['Clear-Site-Data'] = '"cache", "cookies", "storage"'
     return response
 
 
@@ -1938,7 +1939,7 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 @admin_bp.before_request
 def _require_admin():
     if not session.get('user_id'):
-        return redirect(url_for('login'))
+        return redirect(url_for('login', admin=1))
     if not session.get('is_admin'):
         flash('Admin Access Required')
         return redirect(url_for('landing'))
@@ -2468,7 +2469,7 @@ def get_questions():
 def serve_questions_json():
     try:
         # Use send_from_directory to ensure correct mimetype and caching headers
-        return send_from_directory(app.root_path, 'questions.json', mimetype='application/json')
+        return send_from_directory(os.path.join(app.root_path, 'data'), 'questions.json', mimetype='application/json')
     except FileNotFoundError:
         return jsonify({'success': False, 'error': 'Questions dataset not found.'}), 404
 
@@ -2505,7 +2506,7 @@ def start_interview():
         if not questions:
             return jsonify({
                 'success': False,
-                'error': 'Unable to generate interview questions at this time.',
+                'error': 'No interview questions are available for the selected role and difficulty.',
             }), 502
 
         question_count = len(questions)
@@ -2560,42 +2561,89 @@ def submit_answer():
             user_sessions.pop(session_id, None)
             return jsonify({'success': False, 'error': 'Session expired'}), 404
 
+        if data.get('finalize') and 'final_response' in session_data:
+            return jsonify(session_data['final_response'])
+
         current_index = session_data['current_index']
         questions = session_data.get('questions') or []
         if not questions or current_index < 0 or current_index >= len(questions):
             return jsonify({'success': False, 'error': 'Interview state is invalid.'}), 400
-        question = questions[current_index]
-        
-        # Set submitting state 
+        if session_data.get('is_submitting'):
+            return jsonify({'success': False, 'error': 'Evaluation is already in progress.'}), 409
+
+        batch = 'question_index' in data
+        if batch:
+            index = data['question_index']
+            if type(index) is not int or not 0 <= index <= current_index or not isinstance(answer, str):
+                return jsonify({'success': False, 'error': 'Invalid answer or question index.'}), 400
+
+            drafts = session_data.setdefault('draft_answers', {})
+            drafts[index] = answer
+            if not data.get('finalize'):
+                if index >= len(questions) - 1:
+                    return jsonify({'success': False, 'error': 'Submit the final question to evaluate.'}), 400
+                session_data['current_index'] = max(current_index, index + 1)
+                return jsonify({'success': True, 'is_complete': False, 'next_question': questions[index + 1]})
+
+            if index != len(questions) - 1 or len(drafts) != len(questions):
+                return jsonify({'success': False, 'error': 'Save every response before submitting.'}), 400
+
         session_data['is_submitting'] = True
-        
-        # Evaluate answer
-        evaluation = evaluate_answer(question, answer, session_data['difficulty'], session_data['role'])
-        tone_analysis = analyze_tone(answer)
-        
-        # Update session data 
-        session_data['answers'].append(answer)
-        session_data['feedbacks'].append(evaluation['feedback'])
-        session_data['scores'].append(evaluation['score'])
-        session_data['tones'].append(tone_analysis['tone'])
-        session_data['expected_answers'].append(evaluation['expected_answer'])
+
+        def assess(item):
+            prompt, response = item
+            evaluation = evaluate_answer(prompt, response, session_data['difficulty'], session_data['role'])
+            if not batch:
+                evaluation['tone'] = analyze_tone(response)['tone']
+            return evaluation
+
+        if batch:
+            from concurrent.futures import ThreadPoolExecutor
+
+            answers = [drafts[index] for index in range(len(questions))]
+            cached = session_data.setdefault('completed_evaluations', {})
+            pending = [
+                index for index, answer in enumerate(answers)
+                if index not in cached or cached[index][0] != answer
+            ]
+            with ThreadPoolExecutor(max_workers=5) as executor:
+                new_results = list(executor.map(assess, (
+                    (questions[index], answers[index]) for index in pending
+                )))
+            for index, evaluation in zip(pending, new_results):
+                if evaluation['score'] is not None:
+                    cached[index] = (answers[index], evaluation)
+                else:
+                    cached.pop(index, None)
+            failures = [result for result in new_results if result['score'] is None]
+            if failures:
+                session_data['is_submitting'] = False
+                return jsonify({
+                    'success': False,
+                    'error': f"{len(failures)} of {len(questions)} answers could not be scored. {failures[0]['feedback']}",
+                    'retryable': True,
+                }), 503
+            evaluations = [cached[index][1] for index in range(len(questions))]
+        else:
+            answers = [answer]
+            evaluations = [assess((questions[current_index], answer))]
+
+        session_data['answers'].extend(answers)
+        for field, key in (('feedbacks', 'feedback'), ('scores', 'score'),
+                           ('tones', 'tone'), ('expected_answers', 'expected_answer')):
+            session_data[field].extend(evaluation[key] for evaluation in evaluations)
         session_data['show_answer_warning'] = False
-        session_data['is_submitting'] = False
-        
-        # Move to next question or complete
+
         is_complete = len(session_data['answers']) >= session_data['limit']
         next_question = None
-        
         if not is_complete:
             session_data['current_index'] += 1
-            next_question = session_data['questions'][session_data['current_index']]
-        
+            next_question = questions[session_data['current_index']]
+            session_data['is_submitting'] = False
+
         response_data = {
             'success': True,
-            'feedback': evaluation['feedback'],
-            'score': evaluation['score'],
-            'tone': tone_analysis['tone'],
-            'expected_answer': evaluation['expected_answer'],
+            **evaluations[-1],
             'is_complete': is_complete,
             'next_question': next_question,
             'progress': {
@@ -2603,6 +2651,8 @@ def submit_answer():
                 'total': session_data['limit']
             }
         }
+        if batch:
+            response_data['evaluations'] = evaluations
         # Persist result for logged-in users when session completes
         try:
             if is_complete and session.get('user_id'):
@@ -2649,16 +2699,21 @@ def submit_answer():
                     db.session.commit()
                 except Exception:
                     # If the DB schema doesn't support details or commit fails, fallback to saving minimal result
+                    db.session.rollback()
                     try:
                         r = Result(user_id=user_id, title=title, score=avg or 0.0, kind='interview')
                         db.session.add(r)
                         db.session.commit()
                     except Exception as e:
+                        db.session.rollback()
                         print(f"Failed to persist result: {e}")
         except Exception as e:
             print(f"Failed to persist result: {e}")
 
-        if is_complete:
+        if batch and is_complete:
+            session_data['final_response'] = response_data
+            session_data['is_submitting'] = False
+        elif is_complete:
             user_sessions.pop(session_id, None)
 
         return jsonify(response_data)
