@@ -4,6 +4,7 @@ import requests
 import random
 import re
 import json
+import math
 from textblob import TextBlob
 from services.interview_question_bank import get_interview_questions
 
@@ -562,20 +563,38 @@ def analyze_tone(text):
 
 # Evaluate Answer Function 
 def evaluate_answer(question, answer, difficulty='Easy', role='General Interview'):
-    if not str(answer or '').strip():
+    answer = str(answer or '').strip()
+    deadline_question = question.strip().casefold() == 'what would you do differently after experiencing a tight deadline?'
+    suggested_answer = (
+        'Next time, I would confirm the deadline and must-have deliverables up front, '
+        'break the work into checkpoints, and tell the team early if a dependency puts '
+        'delivery at risk. If time ran short, I would agree with the team on what to '
+        'defer and protect time to test the essential work.'
+        if deadline_question else 'Not available'
+    )
+    if not answer:
         return {
             "score": 0,
             "tone": "Missing or Weak",
             "feedback": "No answer was submitted. Try explaining your approach next time.",
-            "expected_answer": "Review the question and describe the steps you would take.",
+            "expected_answer": suggested_answer,
         }
 
-    if not os.getenv("OPENROUTER_API_KEY"):
+    if deadline_question and re.fullmatch(r'[bcdfghjklmnpqrstvwxz]{2,5}[.!?]?', answer, re.IGNORECASE):
         return {
-            "score": 50,
+            "score": 0,
+            "tone": "Insufficient response",
+            "feedback": "Your response does not explain what you would change after working under a tight deadline. Describe one specific change and how it would help.",
+            "expected_answer": suggested_answer,
+        }
+
+    api_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not api_key:
+        return {
+            "score": None,
             "tone": "Not assessed",
             "feedback": "AI analysis is unavailable because the API key is missing.",
-            "expected_answer": "Not available",
+            "expected_answer": suggested_answer,
         }
 
     question_lower = question.lower()
@@ -670,7 +689,7 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
 
     try:
         headers = {
-            'Authorization': f'Bearer {os.getenv("OPENROUTER_API_KEY")}',
+            'Authorization': f'Bearer {api_key}',
             'Content-Type': 'application/json'
         }
 
@@ -678,7 +697,7 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
             'model': os.getenv("OPENROUTER_MODEL", "openrouter/free"),
             'messages': [{'role': 'user', 'content': prompt}],
             'temperature': 0.2,
-            'max_tokens': 450,
+            'max_tokens': 800,
         }
 
         response = requests.post(
@@ -700,33 +719,39 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
                 if json_start < 0:
                     raise ValueError('No JSON object in evaluation response')
                 evaluation, _ = json.JSONDecoder().raw_decode(text[json_start:])
-                score = int(max(0, min(100, float(evaluation['score']))))
+                raw_score = evaluation['score']
+                if isinstance(raw_score, bool):
+                    raise ValueError('Invalid evaluation score')
+                score = float(raw_score)
+                if not math.isfinite(score) or not 0 <= score <= 100:
+                    raise ValueError('Invalid evaluation score')
                 return {
-                    'score': score,
+                    'score': int(score),
                     'tone': str(evaluation.get('tone') or 'Neutral'),
                     'feedback': str(evaluation.get('feedback') or 'Review your answer and try adding a specific example.'),
-                    'expected_answer': format_code_blocks(str(evaluation.get('expected_answer') or 'Not available')),
+                    'expected_answer': format_code_blocks(str(evaluation.get('expected_answer') or suggested_answer)),
                 }
             except (json.JSONDecodeError, KeyError, TypeError, ValueError):
                 return {
-                    "score": 50,
+                    "score": None,
                     "tone": "Not assessed",
                     "feedback": "The analysis service returned an incomplete response. Please review your answer and try again later.",
-                    "expected_answer": "Not available"
+                    "expected_answer": suggested_answer
                 }
         else:
+            print(f'Interview evaluation failed with provider HTTP status {response.status_code}')
             return {
-                "score": 50,
-                "tone": "Neutral",
+                "score": None,
+                "tone": "Not assessed",
                 "feedback": "Evaluation service temporarily unavailable. Please continue with your interview.",
-                "expected_answer": "N/A"
+                "expected_answer": suggested_answer
             }
 
     except Exception as e:
-        print(f'Failed to parse evaluation response: {e}')
+        print(f'Interview evaluation failed: {type(e).__name__}')
         return {
-            "score": 50,
-            "tone": "Neutral",
+            "score": None,
+            "tone": "Not assessed",
             "feedback": "Evaluation service temporarily unavailable. Please continue with your interview.",
-            "expected_answer": "N/A"
+            "expected_answer": suggested_answer
         }

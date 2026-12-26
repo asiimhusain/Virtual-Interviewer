@@ -224,8 +224,8 @@ class TestEvaluateAnswer(unittest.TestCase):
         answer = "Python is a programming language"
         result = evaluate_answer(question, answer)
         
-        self.assertEqual(result['score'], 50)
-        self.assertEqual(result['tone'], "Neutral")
+        self.assertIsNone(result['score'])
+        self.assertEqual(result['tone'], "Not assessed")
     
     @patch('services.api_service.requests.post')
     def test_evaluate_answer_json_decode_error(self, mock_post):
@@ -245,7 +245,7 @@ class TestEvaluateAnswer(unittest.TestCase):
         answer = "Polymorphism allows objects to take multiple forms"
         result = evaluate_answer(question, answer)
         
-        self.assertEqual(result['score'], 50)
+        self.assertIsNone(result['score'])
         self.assertIn('tone', result)
 
 

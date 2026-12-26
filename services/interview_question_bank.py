@@ -135,6 +135,28 @@ SOFT_TEMPLATES = {
 }
 
 
+NETWORK_QUESTIONS = {
+    "Easy": (
+        "A workstation has an IP address but cannot reach devices outside its subnet. What would you check first?",
+        "An internal website works when accessed by IP address but fails by hostname. How would you isolate the issue?",
+        "Two switch ports belong to different VLANs. What does that mean for communication between their devices?",
+        "Which metrics would you monitor to distinguish a congested uplink from a failing physical link?",
+    ),
+    "Medium": (
+        "A branch office reports intermittent packet loss during backups. How would you locate the bottleneck and verify the cause?",
+        "Clients on a newly created VLAN cannot obtain DHCP leases. How would you troubleshoot the path to the DHCP server?",
+        "An OSPF neighbor is stuck in ExStart. Which settings and symptoms would you compare on the two routers?",
+        "After a firewall rule change, one application no longer connects. How would you identify the rule or path responsible?",
+    ),
+    "Hard": (
+        "A network with two internet providers occasionally sends return traffic through a different firewall. How would you diagnose and fix the resulting connection drops?",
+        "A data center migration requires moving subnets with minimal downtime. How would you sequence the routing changes and verify rollback readiness?",
+        "A routing policy change causes a BGP route leak. How would you contain the incident and verify recovery?",
+        "Voice calls degrade during peak hours across several WAN links. How would you distinguish queuing, packet loss, and jitter and validate your mitigation?",
+    ),
+}
+
+
 def get_interview_questions(role, difficulty, count):
     """Mix interview and coding prompts, avoiding recently shown questions."""
     if role in SOFT_TOPICS:
@@ -144,7 +166,14 @@ def get_interview_questions(role, difficulty, count):
         topics = ROLE_TOPICS.get(role, ROLE_TOPICS["Software Engineer"])
         templates = ROLE_TEMPLATES[difficulty]
 
-    questions = [template.format(topic=topic, role=role) for topic in topics for template in templates]
+    question_topics = {
+        template.format(topic=topic, role=role): topic
+        for topic in topics for template in templates
+    }
+    role_questions = NETWORK_QUESTIONS.get(role, {}).get(difficulty, ())
+    for question in role_questions:
+        question_topics[question] = question
+    questions = list(question_topics)
     coding = list(CODING_QUESTIONS[difficulty]) if role in CODING_ROLES else []
     key = (role, difficulty)
 
@@ -162,7 +191,18 @@ def get_interview_questions(role, difficulty, count):
         else:
             coding_count = min(len(coding), max(1, count // 3)) if coding else 0
         selected = fresh_coding[:coding_count]
-        selected += fresh_other[:max(0, count - len(selected))]
+        seen_topics = {question_topics[q] for q in recent if q in question_topics}
+        fresh_other.sort(key=lambda q: (q not in role_questions, question_topics[q] in seen_topics))
+        selected_topics = set()
+        for question in fresh_other:
+            if len(selected) >= count:
+                break
+            topic = question_topics[question]
+            if topic not in selected_topics:
+                selected.append(question)
+                selected_topics.add(topic)
+        if len(selected) < count:
+            selected.extend(q for q in fresh_other if q not in selected and len(selected) < count)
         if len(selected) < count:
             remaining = [question for question in coding + questions if question not in selected]
             selected += remaining[:count - len(selected)]

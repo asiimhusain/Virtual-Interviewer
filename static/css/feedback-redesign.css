@@ -31,10 +31,9 @@ body.feedback-mode #results-section {
   zoom: 0.99981;
   grid-template-columns: minmax(0, 1fr) minmax(340px, .82fr);
   grid-template-areas:
+    "restart restart"
     "intro overview"
-    "heading heading"
-    "reviews reviews"
-    "restart restart";
+    "reviews reviews";
   gap: 0 clamp(28px, 4vw, 76px);
   max-width: 1680px;
   margin-bottom: 24px;
@@ -87,7 +86,7 @@ body.feedback-mode .feedback-overview {
   padding: 24px 26px;
   border: 0;
   border-radius: 22px;
-  background: #e8ede7;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -222,7 +221,7 @@ body.feedback-mode .feedback-review-body {
 body.feedback-mode .feedback-answer-grid { gap: 16px; }
 
 body.feedback-mode .feedback-answer-panel {
-  padding: 21px 23px;
+  padding: 21px 23px 121px;
   border: 0;
   border-radius: 13px;
   background: #f5f6f3;
@@ -249,11 +248,41 @@ body.feedback-mode .feedback-coaching-note {
   background: #fbf7f0;
 }
 
-body.feedback-mode .feedback-tone { margin-top: 12px; }
-body.feedback-mode .feedback-restart { grid-area: restart; }
+body.feedback-mode .feedback-tone {
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+body.feedback-mode .feedback-tone span {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e8ede7;
+  color: #365f48;
+}
+
+body.theme-dark.feedback-mode .feedback-tone span {
+  background: #344238;
+  color: #d4e0d5;
+}
+body.feedback-mode .feedback-restart {
+  grid-area: restart;
+  justify-self: start;
+  margin: 0;
+}
+
+body.feedback-mode .feedback-restart #restart-btn {
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+body.feedback-mode .feedback-restart #restart-btn.dashboard-action,
+body.feedback-mode .feedback-restart #restart-btn.dashboard-action:is(:hover, :focus-visible) {
+  background: transparent;
+}
 
 body.theme-dark.feedback-mode { background: #171d19; }
-body.theme-dark.feedback-mode .feedback-overview { background: #27352b; }
+body.theme-dark.feedback-mode .feedback-overview { background: transparent; }
 body.theme-dark.feedback-mode .feedback-score-ring > span { background: #27352b; }
 body.theme-dark.feedback-mode .feedback-list-heading { border-color: #354438; }
 body.theme-dark.feedback-mode .feedback-answer-panel { background: #29342c; }
@@ -266,7 +295,7 @@ body.theme-dark.feedback-mode .feedback-question-tab[aria-selected="true"] { bac
 @media (max-width: 950px) {
   body.feedback-mode #results-section {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "overview" "heading" "reviews" "restart";
+    grid-template-areas: "restart" "intro" "overview" "reviews";
   }
   body.feedback-mode .feedback-intro { padding: 18px 0 22px; }
 }

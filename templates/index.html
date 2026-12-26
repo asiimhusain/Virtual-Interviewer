@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='sage-actions-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='5') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='11') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -105,7 +105,7 @@
 
         <!-- quiz-actions container: keep visible so individual buttons can be toggled by JS -->
         <div class="quiz-actions">
-            <button id="retake-quiz-btn" class="dashboard-action" type="button" style="display: none;">Go Back</button>
+            <button id="retake-quiz-btn" class="dashboard-action" type="button" style="display: none;">Back</button>
         </div>
     </div>
 
@@ -515,10 +515,12 @@
 
         <!-- Results Section -->
         <div id="results-section" style="display: none;">
+            <div class="feedback-restart">
+                <button id="restart-btn" class="dashboard-action" type="button">BACK</button>
+            </div>
             <header class="feedback-intro">
                 <span class="feedback-eyebrow">Session complete</span>
                 <h2 class="feedback-heading">Result Analysis</h2>
-                <p>Take a moment to see what went well and what to practice next.</p>
             </header>
 
             <div id="overall-result" class="feedback-box feedback-overview" style="display: none;">
@@ -533,20 +535,10 @@
                 </div>
             </div>
 
-            <div class="feedback-list-heading">
-                <div>
-                    <span class="feedback-overline">Your responses</span>
-                    <h3>Question by question</h3>
-                </div>
-                <p>Select a question to review your answer and feedback.</p>
-            </div>
             <div id="results-content" class="feedback-review-list">
                 <!-- Results will be dynamically loaded -->
             </div>
 
-            <div class="feedback-restart" style="display: flex; justify-content: center; margin-top: 20px;">
-                <button id="restart-btn" class="dashboard-action" type="button" >Go Back</button>
-            </div>
         </div>
     </div>
 
@@ -556,7 +548,7 @@
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='thinking-back-answer-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='interview-assessment-7') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-dropdowns.js', v='1') }}"></script>
     {% endif %}

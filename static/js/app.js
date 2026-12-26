@@ -604,7 +604,7 @@ class VirtualInterviewer {
         
         this.questions.forEach((question, index) => {
             const rawScore = Number.parseFloat(this.scores[index]);
-            const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : 0;
+            const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : null;
             const scoreLevel = score >= 75 ? 'strong' : score >= 40 ? 'building' : 'practice';
             const answer = this.answers[index] ? this.escapeHtml(this.answers[index]) : 'No answer recorded';
             const feedback = this.feedbacks[index] ? this.escapeHtml(this.feedbacks[index]) : 'No feedback available for this question.';
@@ -614,7 +614,7 @@ class VirtualInterviewer {
                 <section class="feedback-question-panel" role="tabpanel" id="feedback-panel-${index}" aria-labelledby="feedback-tab-${index}" ${index === 0 ? '' : 'hidden'}>
                     <div class="feedback-question-header">
                         <span class="feedback-question-text">${this.formatQuestionWithCode(question)}</span>
-                        <span class="feedback-score-pill feedback-score-pill--${scoreLevel}">${score}%</span>
+                        <span class="feedback-score-pill feedback-score-pill--${scoreLevel}">${score === null ? 'Not assessed' : score + '%'}</span>
                     </div>
                     <div class="feedback-review-body">
                         <div class="feedback-answer-grid">
@@ -624,7 +624,7 @@ class VirtualInterviewer {
                             </section>
                             <section class="feedback-answer-panel feedback-answer-panel--example">
                                 <h4>Suggested answer</h4>
-                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.expectedAnswers[index] && !['N/A', 'Not available'].includes(this.expectedAnswers[index].trim()) ? this.expectedAnswers[index] : this.createSuggestedAnswer(question))}</div>
+                                <div class="feedback-answer-content">${this.formatAnswerWithCode(this.getSuggestedAnswer(question, this.expectedAnswers[index]))}</div>
                             </section>
                         </div>
                         <div class="feedback-coaching-note">
@@ -664,18 +664,23 @@ class VirtualInterviewer {
         });
         
         const overallScore = this.calculateAverageScore();
-        document.getElementById('overall-score').textContent = overallScore;
-        document.getElementById('feedback-score-ring').style.setProperty('--feedback-score', `${overallScore}%`);
-        document.getElementById('feedback-summary-title').textContent = overallScore >= 75
+        document.getElementById('overall-score').textContent = overallScore ?? '—';
+        document.querySelector('#feedback-score-ring small').hidden = overallScore === null;
+        document.getElementById('feedback-score-ring').style.setProperty('--feedback-score', `${overallScore ?? 0}%`);
+        document.getElementById('feedback-summary-title').textContent = overallScore === null
+            ? 'No scores available'
+            : overallScore >= 75
             ? 'You are finding your stride.'
             : overallScore >= 40
                 ? 'You have a foundation to build on.'
                 : 'Every session is a useful starting point.';
-        document.getElementById('feedback-summary-text').textContent = overallScore >= 75
+        document.getElementById('feedback-summary-text').textContent = overallScore === null
+            ? ''
+            : overallScore >= 75
             ? 'Review the details below to keep the strong parts of your answers and sharpen the rest.'
             : overallScore >= 40
                 ? 'Look at the feedback below for one or two ideas to use in your next practice session.'
-                : 'Read the suggested answers below, then try explaining them in your own words next time.';
+                : '';
         document.getElementById('feedback-question-count').textContent = `${this.questions.length} ${this.questions.length === 1 ? 'question' : 'questions'} reviewed`;
         document.getElementById('overall-result').style.display = 'grid';
         
@@ -688,22 +693,36 @@ class VirtualInterviewer {
     }
 
     calculateAverageScore() {
-        if (this.scores.length === 0) return 0;
-        const total = this.scores.reduce((sum, score) => {
-            const numScore = typeof score === 'number' ? score : parseInt(score);
-            return sum + (isNaN(numScore) ? 0 : numScore);
-        }, 0);
-        return Math.round(total / this.scores.length);
+        const scores = this.scores.map(score => Number.parseFloat(score)).filter(Number.isFinite);
+        return scores.length ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
     }
 
-    createSuggestedAnswer(question) {
+    getSuggestedAnswer(question, evaluatedAnswer) {
         const text = String(question || '').replace(/\s+/g, ' ').trim();
         const normalized = text.toLowerCase();
+        if (normalized.includes('removes duplicate values from a list while keeping their original order')) {
+            return [
+                'Keep the first occurrence of each value and skip later duplicates.',
+                '```python',
+                'def remove_duplicates(items):',
+                '    result = []',
+                '    for item in items:',
+                '        if item not in result:',
+                '            result.append(item)',
+                '    return result',
+                '',
+                'remove_duplicates([3, 1, 3, 2, 1])  # [3, 1, 2]',
+                '```'
+            ].join('\n');
+        }
+        const answer = typeof evaluatedAnswer === 'string' ? evaluatedAnswer.trim() : '';
+        if (answer && !['N/A', 'Not available', 'Review the question and describe the steps you would take.'].includes(answer)) {
+            return answer;
+        }
         if (/unfamiliar task|handled an unfamiliar|unknown task/.test(normalized)) {
             return 'When I receive an unfamiliar task, I first clarify the goal and expected outcome. Then I break it into smaller steps, research the parts I do not know, and check reliable documentation or ask a teammate when needed. I build a small first version, test it against the requirements, and adjust based on what I learn. For example, when I had to work with an unfamiliar tool, I reviewed its documentation, tried a small example, and then used that approach to complete the task and verify the result.';
         }
-        if (!text) return 'I would begin by clarifying the goal, then work through the key steps, check the result against the requirements, and share a relevant example of the outcome.';
-        return `I would start by clarifying what “${text}” requires and identifying the expected outcome. Then I would break the work into manageable steps, use reliable information to guide my decisions, and check each result against the requirements. I would finish by explaining the outcome clearly and sharing a relevant example where possible.`;
+        return 'No suggested answer is available for this question.';
     }
 
     showInterviewScreen() {
@@ -795,13 +814,12 @@ class VirtualInterviewer {
         
         // Check if answer contains code blocks
         if (answer.includes('```')) {
-            return answer.replace(/```(\w+)?\n([\s\S]*?)```/g, (match, language, code) => {
+            return this.escapeHtml(answer).replace(/```(\w+)?\n([\s\S]*?)```/g, (match, language, code) => {
                 const cleanCode = code.replace(/^\n+|\n+$/g, '');
-                const escapedCode = this.escapeHtml(cleanCode);
                 
                 return `
                     <div class="code-container">
-                        <pre><code>${escapedCode}</code></pre>
+                        <pre><code>${cleanCode}</code></pre>
                     </div>
                 `;
             });
