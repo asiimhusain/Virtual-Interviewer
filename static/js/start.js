@@ -170,7 +170,7 @@
           hue: hues[i % hues.length],
           x: Math.random() * canvasWidth,
           y: Math.random() * canvasHeight,
-          radius: 0.7 + Math.random() * 0.5,
+          radius: 1.05 + Math.random() * 0.75,
           speed: 18 + Math.random() * 14,
           angle: (Math.random() - 0.5) * 1.05,
           opacity: 0.22 + Math.random() * 0.18,
@@ -193,12 +193,12 @@
         if (!reducedMotion) {
           particle.y += Math.cos(particle.angle) * particle.speed * elapsed;
           particle.x += Math.sin(particle.angle) * particle.speed * elapsed;
-          if (particle.y > canvasHeight + 2) {
-            particle.y = -2;
+          if (particle.y > canvasHeight + particle.radius) {
+            particle.y = -particle.radius;
             particle.x = Math.random() * canvasWidth;
           }
-          if (particle.x < -2) particle.x = canvasWidth + 2;
-          if (particle.x > canvasWidth + 2) particle.x = -2;
+          if (particle.x < -particle.radius) particle.x = canvasWidth + particle.radius;
+          if (particle.x > canvasWidth + particle.radius) particle.x = -particle.radius;
         }
 
         particleContext.beginPath();

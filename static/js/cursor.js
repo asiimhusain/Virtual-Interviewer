@@ -11,8 +11,8 @@
     const CURSOR_STORAGE_KEY = 'ivCursorLastPos';
 
     const SPRING_CONFIG = {
-        damping: 42,
-        stiffness: 420,
+        damping: 60,
+        stiffness: 900,
         mass: 1,
         restDelta: 0.0005,
         restSpeed: 0.004
@@ -137,7 +137,7 @@
         wrapper.style.transition = 'opacity 0.2s ease';
         wrapper.style.opacity = '0';
 
-        wrapper.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="54" viewBox="0 0 50 54" fill="none" style="transform: scale(0.5); transform-origin: center; display: block;">'
+        wrapper.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="50" height="54" viewBox="0 0 50 54" fill="none" style="transform: scale(0.42); transform-origin: center; display: block;">'
             + '<g filter="url(#filter0_d_91_7928)">'
             + '<path data-cursor-shape="true" d="M42.6817 41.1495L27.5103 6.79925C26.7269 5.02557 24.2082 5.02558 23.3927 6.79925L7.59814 41.1495C6.75833 42.9759 8.52712 44.8902 10.4125 44.1954L24.3757 39.0496C24.8829 38.8627 25.4385 38.8627 25.9422 39.0496L39.8121 44.1954C41.6849 44.8902 43.4884 42.9759 42.6817 41.1495Z" fill="' + initialColor + '" />'
             + '</g>'

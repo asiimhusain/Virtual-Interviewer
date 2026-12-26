@@ -13,17 +13,17 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-nav-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='center-interview-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='answer-field-warning-2') }}">
     {% if page == 'quiz' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmation.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-question-review-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-question-width-7') }}">
     {% endif %}
     {% endif %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='sage-actions-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='4') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='5') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -85,6 +85,7 @@
   <script src="{{ url_for('static', filename='js/app.js', v='heading-3') }}"></script>
   <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
     {% elif page == 'quiz' %}
+    <canvas class="falling-particles" aria-hidden="true"></canvas>
     <div class="quiz-shell">
         <header class="quiz-header">
             <p class="quiz-label" id="quiz-label">Quiz</p>
@@ -113,7 +114,8 @@
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js', v='shared-confirmation-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='summary-question-review-2') }}"></script>
     {% elif page == 'admin' %}
     {% set view = current_view or 'dashboard' %}
   <div class="admin-layout">
@@ -488,7 +490,8 @@
 
             <!-- Answer Input Area -->
             <div class="answer-input-wrapper">
-                <textarea id="answer-box" class="answer-box" placeholder="Type Answer or Use Mic.."></textarea>
+                <textarea id="answer-box" class="answer-box" placeholder="Type Answer or Use Mic.." aria-describedby="answer-warning"></textarea>
+                <div id="answer-warning" role="alert">⚠️ Please Answer the Question</div>
                 
                 <!-- Mic Button -->
                 <button id="mic-icon-btn" class="mic-icon-btn" type="button" aria-label="Start voice input" title="Start voice input">
@@ -497,11 +500,6 @@
                         <path d="M5.5 10.5v1.5a6.5 6.5 0 0 0 13 0v-1.5M12 18.5V22M8.5 22h7" />
                     </svg>
                 </button>
-            </div>
-
-            <!-- Answer Warning -->
-            <div id="answer-warning" style="color: red; margin-top: 6px; font-size: 14px; display: none;">
-                ⚠️ Please Answer the Question
             </div>
 
             <!-- Submit Button -->
@@ -551,11 +549,6 @@
             </div>
         </div>
     </div>
-    <nav id="analysis-pages" aria-label="Result analysis pages" hidden>
-        <button type="button" id="analysis-previous">Previous</button>
-        <span id="analysis-page-number" aria-live="polite"></span>
-        <button type="button" id="analysis-next">Next</button>
-    </nav>
 
         
 

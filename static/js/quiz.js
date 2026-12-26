@@ -411,8 +411,14 @@
     resultContainer.classList.add('quiz-result-rich')
     resultContainer.innerHTML = `
       <div class="result-wrap">
-        <div class="result-pie" id="result-pie" style="--p:0">
-          <span class="result-percent-badge" id="result-percent">0%</span>
+        <div class="result-pie" id="result-pie">
+          <svg viewBox="0 0 100 100" role="img" aria-label="Quiz score: ${percent}%. Green shows correct answers.">
+            <g fill="none" stroke-width="16" stroke-linecap="round" transform="rotate(-90 50 50)">
+              <circle cx="50" cy="50" r="42" pathLength="100" stroke="#086bdc" />
+              <circle cx="50" cy="50" r="42" pathLength="100" stroke="#2ca34f" visibility="hidden" />
+            </g>
+            <text x="50" y="50" text-anchor="middle" dominant-baseline="central" fill="currentColor" font-size="16" font-weight="700">0%</text>
+          </svg>
         </div>
         <div class="result-stats">
           <div class="stat-card">
@@ -430,17 +436,33 @@
         </div>
       </div>
     `
-    // Animate donut and number
-    const pie = document.getElementById('result-pie')
-    const number = document.getElementById('result-percent')
+    const [remainingArc, correctArc] = resultContainer.querySelectorAll('.result-pie circle')
+    const scoreLabel = resultContainer.querySelector('.result-pie text')
+    const circumference = 2 * Math.PI * 42
+    const drawArc = (arc, offset, share) => {
+      arc.setAttribute('visibility', share > 0 ? 'visible' : 'hidden')
+      if (share === 0 || share === 100) {
+        arc.removeAttribute('stroke-dasharray')
+        arc.removeAttribute('stroke-width')
+        return
+      }
+      // Reserve space for the round caps and the gap at each join.
+      const gap = Math.min(0.65, share / 4)
+      const width = Math.min(16, (share - gap) * circumference / 100)
+      const inset = (gap + width * 100 / circumference) / 2
+      arc.setAttribute('stroke-width', width)
+      arc.setAttribute('stroke-dasharray', `${Math.max(0, share - 2 * inset)} 100`)
+      arc.setAttribute('stroke-dashoffset', -(offset + inset))
+    }
     let start = null
     const duration = 900
     const animate = (ts) => {
       if (!start) start = ts
       const t = Math.min(1, (ts - start) / duration)
-      const val = Math.round(percent * t)
-      pie.style.setProperty('--p', val)
-      number.textContent = `${val}%`
+      const val = percent * t
+      drawArc(remainingArc, 0, 100 - val)
+      drawArc(correctArc, 100 - val, val)
+      scoreLabel.textContent = `${Math.round(val)}%`
       if (t < 1) requestAnimationFrame(animate)
     }
     requestAnimationFrame(animate)
@@ -479,18 +501,11 @@
           const modal = document.createElement('dialog')
           modal.className = 'summary-modal'
           modal.setAttribute('aria-labelledby', 'quiz-summary-title')
-          const attempted = quizState.questions.filter((_, index) => answersSelected[index]).length
           modal.innerHTML = `
             <header class="summary-header">
               <h2 id="quiz-summary-title">Quiz Summary</h2>
               <button type="button" class="summary-close" aria-label="Close summary" autofocus>&times;</button>
             </header>
-            <dl class="summary-stats">
-              <div><dt>Score</dt><dd>${percent}%</dd></div>
-              <div><dt>Correct</dt><dd>${score}</dd></div>
-              <div><dt>Incorrect</dt><dd>${attempted - score}</dd></div>
-              <div><dt>Not attempted</dt><dd>${total - attempted}</dd></div>
-            </dl>
             <section class="summary-body" aria-label="Answer review" aria-live="polite"></section>
             <nav class="summary-index" aria-label="Choose a question"></nav>
           `

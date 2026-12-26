@@ -35,6 +35,33 @@ body.theme-dark.interview-mode .question-heading {
 
 body.interview-mode .answer-input-wrapper {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+body.interview-mode .answer-box,
+body.interview-mode #answer-warning {
+  grid-area: 1 / 1;
+}
+
+body.interview-mode .answer-box {
+  margin: 0;
+}
+
+#answer-warning {
+  display: none;
+  align-self: end;
+  z-index: 1;
+  margin: 0 62px 14px 18px;
+  color: #b42318;
+  font-size: 14px;
+  text-align: left;
+  pointer-events: none;
+}
+
+body.theme-dark #answer-warning {
+  color: #fca5a5;
 }
 
 body.interview-mode #mic-icon-btn.mic-icon-btn {
@@ -67,8 +94,8 @@ body.interview-mode #mic-icon-btn.mic-icon-btn:focus-visible {
 }
 
 body.interview-mode #mic-icon-btn svg {
-  width: 22px;
-  height: 22px;
+  width: 19px;
+  height: 19px;
   color: #315f47;
 }
 
