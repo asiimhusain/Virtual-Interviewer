@@ -1,15 +1,18 @@
 /* Result Analysis layout. The existing Start Again button styles remain in buttons.css. */
 html:has(body.feedback-mode) {
-  scrollbar-width: none;
-}
-
-html:has(body.feedback-mode)::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
 }
 
 body.feedback-mode {
   background: #f4f5f1;
-  padding-top: 32px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 body.feedback-mode .page-corner-dashboard {
@@ -17,8 +20,31 @@ body.feedback-mode .page-corner-dashboard {
 }
 
 body.feedback-mode .app-container {
-  padding: 36px clamp(20px, 4vw, 72px) 56px;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 16px clamp(20px, 4vw, 72px);
 }
+
+body.feedback-mode #analysis-pages:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+#analysis-pages button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 12px;
+  background: #e8ede6;
+  color: #24292f;
+  cursor: pointer;
+}
+#analysis-pages button:disabled { opacity: .5; }
 
 body.feedback-mode #results-section {
   grid-template-columns: minmax(0, 1fr) minmax(340px, .82fr);

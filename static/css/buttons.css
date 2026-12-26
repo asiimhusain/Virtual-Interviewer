@@ -208,7 +208,7 @@ body.landing-page .page-corner-dashboard .text-underline-action::after,
 body.landing-page .page-corner-logout .text-underline-action::after {
   content: attr(data-tooltip);
   position: absolute;
-  top: calc(100% + 2px);
+  top: calc(50% + 13.5px);
   right: auto;
   bottom: auto;
   left: 50%;
@@ -292,8 +292,8 @@ body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboar
   width: max-content;
   min-width: 0;
   height: auto;
-  min-height: 28px;
-  padding: 4px 8px;
+  min-height: 31px;
+  padding: 5.5px 8px;
   border: 0;
   border-radius: 7px;
   background: #e8ede6;
@@ -319,10 +319,10 @@ body .dashboard-action:disabled {
 body :is(.confirm-actions, .center-confirm-actions, .admin-confirm-actions) button:not(:disabled) {
   border: 0;
   border-radius: 7px;
-  background: #b8babd;
+  background: #e5e7eb;
   color: #242629;
 }
 body :is(.confirm-actions, .center-confirm-actions, .admin-confirm-actions) button:not(:disabled):is(:hover, :focus-visible) {
-  background: #a6a9ad;
+  background: #d1d5db;
   color: #17191c;
 }

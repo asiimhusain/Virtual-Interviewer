@@ -149,6 +149,7 @@
   if (particleContext) {
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const particles = [];
+    const hues = [8, 38, 155, 198, 252, 315];
     let canvasWidth = 0;
     let canvasHeight = 0;
     let frameId = null;
@@ -166,6 +167,7 @@
       const count = Math.max(96, Math.min(192, Math.round((canvasWidth * canvasHeight) / 8000)));
       for (let i = 0; i < count; i += 1) {
         particles.push({
+          hue: hues[i % hues.length],
           x: Math.random() * canvasWidth,
           y: Math.random() * canvasHeight,
           radius: 0.7 + Math.random() * 0.5,
@@ -185,7 +187,7 @@
       const elapsed = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
       previousFrame = timestamp;
       particleContext.clearRect(0, 0, canvasWidth, canvasHeight);
-      const particleColor = document.body.classList.contains('theme-dark') ? '226, 232, 240' : '15, 23, 42';
+      const lightness = document.body.classList.contains('theme-dark') ? 72 : 40;
 
       particles.forEach((particle) => {
         if (!reducedMotion) {
@@ -200,7 +202,7 @@
         }
 
         particleContext.beginPath();
-        particleContext.fillStyle = `rgba(${particleColor}, ${particle.opacity})`;
+        particleContext.fillStyle = `hsla(${particle.hue}, 78%, ${lightness}%, ${particle.opacity})`;
         particleContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         particleContext.fill();
       });

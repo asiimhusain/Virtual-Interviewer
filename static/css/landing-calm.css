@@ -26,7 +26,7 @@ body.theme-dark.landing-page:not(.interview-mode):not(.feedback-mode) {
 .page-corner-logout {
   position: fixed;
   top: 20px;
-  right: 156px;
+  right: 81px;
   z-index: 48;
   margin: 0;
 }
@@ -43,8 +43,8 @@ body.landing-page .page-corner-logout .text-underline-action {
 body.landing-page .page-corner-dashboard svg,
 body.landing-page .page-corner-logout svg {
   display: block;
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 
 body.demo-mode .page-corner-logout,
@@ -56,17 +56,17 @@ body.feedback-mode .page-corner-logout {
 @media (max-width: 640px) {
   .page-corner-logout {
     top: 12px;
-    right: 148px;
+    right: 73px;
   }
 }
 
 body.landing-page .page-corner-dashboard {
-  right: 101px;
+  right: 26px;
 }
 
 @media (max-width: 640px) {
   body.landing-page .page-corner-dashboard {
-    right: 93px;
+    right: 18px;
   }
 }
 
@@ -359,19 +359,20 @@ body.theme-dark.landing-page .landing-controls input[type='number'] {
 }
 
 .landing-page .landing-select-trigger {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   width: 100%;
   height: 44px;
-  padding: 0 13px;
+  padding: 0 25px;
   border: 1px solid var(--landing-line);
   border-radius: 9px;
   background: #fff;
   color: var(--landing-ink);
   font: 500 12px 'Poppins', sans-serif;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
@@ -388,6 +389,8 @@ body.theme-dark.landing-page .landing-controls input[type='number'] {
 }
 
 .landing-page .landing-select-arrow {
+  position: absolute;
+  right: 13px;
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
@@ -429,7 +432,7 @@ body.theme-dark.landing-page .landing-controls input[type='number'] {
   background: transparent;
   color: var(--landing-ink);
   font: 500 12px 'Poppins', sans-serif;
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
 

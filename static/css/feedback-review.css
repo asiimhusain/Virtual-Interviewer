@@ -335,8 +335,8 @@ body.feedback-mode .feedback-review-card .code-container {
 }
 
 body.feedback-mode .feedback-review-card pre {
-  overflow-x: auto;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 @keyframes feedback-reveal {

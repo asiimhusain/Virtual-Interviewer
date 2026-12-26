@@ -277,11 +277,11 @@ body.theme-dark .quiz-option:has(input:checked) {
   }
 
   #prev-question-btn {
-    text-align: left;
+    text-align: center;
   }
 
   #next-question-btn {
-    text-align: right;
+    text-align: center;
   }
 
   /* Center submit without affecting Previous/Next layout */

@@ -263,6 +263,31 @@
       display: none;
     }
 
+    #editBtn {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 7px;
+      color: inherit;
+      background: transparent;
+      cursor: pointer;
+    }
+    #editBtn:is(:hover, :focus-visible) { background: rgba(148, 163, 184, .22); }
+    #editBtn:is(:hover, :focus-visible)::after {
+      content: attr(aria-label);
+      position: absolute;
+      top: 100%;
+      z-index: 1;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 5px;
+      background: #24292f;
+      color: white;
+      font-size: 12px;
+    }
     .name-badge-line {
       display: inline-flex;
       align-items: center;
@@ -991,6 +1016,7 @@
         </div>
         <div class="name-badge-line">
           <span class="name" id="viewName"></span>
+          <button type="button" id="editBtn" aria-label="Edit Profile"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16-1 5 5-1L20 8l-4-4zM14 6l4 4"/></svg></button>
         </div>
         <div class="meta-line" id="metaLine">
           <span class="meta-item" id="viewUsername"></span>
@@ -1000,7 +1026,6 @@
           <span class="meta-item" id="viewDob"></span>
         </div>
         <div class="bio" id="viewBio" style="display:none;"></div>
-        <button class="btn" id="editBtn">Edit profile</button>
         <div class="list" id="viewList">
           <div class="item" id="universityItem" style="display:none;">
             <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 780 621" xmlns="http://www.w3.org/2000/svg" fill="currentColor"><path d="m390 86l390 156l-390 155L99 281c-18 15-31 39-33 66h7c8 0 14 6 14 14v37c0 8-6 14-14 14h-5l19 194c1 8-5 15-13 15H39c-8 0-14-7-14-15l20-194h-5c-8 0-15-6-15-14v-37c0-8 7-14 15-14h11c2-29 15-54 33-72L0 242zm-11 339l11 4l11-4l214-86l16 177c1 12-7 17-18 12l-84-43c-11-6-29-5-39 1l-81 46c-10 6-28 6-38 0l-81-46c-10-6-28-7-38-1l-85 43c-11 6-19 0-18-12l16-177z"/></svg></span>
@@ -1165,7 +1190,7 @@
     cancelBtn.onclick = () => {
       editCard.style.display = "none";
       viewList.style.display = "grid";
-      editBtn.style.display = "block";
+      editBtn.style.display = "";
       document.body.classList.remove("profile-editing");
       resetPasswordInputs();
       if (usernameError) {
@@ -1218,7 +1243,7 @@
         await loadProfile();
         editCard.style.display = "none";
         viewList.style.display = "grid";
-        editBtn.style.display = "block";
+        editBtn.style.display = "";
         document.body.classList.remove("profile-editing");
         resetPasswordInputs();
       } catch (err) {
@@ -1910,7 +1935,7 @@
             <td class="questions-col">${questionCount}</td>
             <td>${formatDuration(row.duration)}</td>
             <td class="actions">
-              <button class="action-btn action-btn-remove" type="button" data-delete-result data-result-id="${row.id}" aria-label="Remove result" title="Remove result">Delete</button>
+              <button class="action-btn action-btn-remove" type="button" data-delete-result data-result-id="${row.id}" aria-label="Delete result" title="Delete result"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
             </td>`;
           const questionCell = tr.children[7];
           if (questionCell) {
@@ -1955,42 +1980,13 @@
     async function onDeleteResult(event) {
       const btn = event.currentTarget;
       const id = btn?.dataset?.resultId;
-      if (!id) return;
-      showResultDeleteModal(id, btn);
-    }
-
-    let pendingDeleteId = null;
-    let pendingDeleteBtn = null;
-    function showResultDeleteModal(id, btn){
-      pendingDeleteId = id;
-      pendingDeleteBtn = btn;
-      const overlay = document.getElementById('resultDeleteOverlay');
-      if(!overlay){
-        // fallback
-        if (confirm('Delete this result? This action cannot be undone.')) {
-          performDelete();
-        }
-        return;
-      }
-      overlay.hidden = false;
-      const yesBtn = document.getElementById('deleteConfirmBtn');
-      const cancelBtn = document.getElementById('deleteCancelBtn');
-      if (yesBtn) yesBtn.focus();
-    }
-
-    async function performDelete(){
-      const id = pendingDeleteId;
-      const btn = pendingDeleteBtn;
-      if(!id || !btn) return;
-      const defaultLabel = btn.textContent;
+      if (!id || btn.disabled) return;
       btn.disabled = true;
-      btn.textContent = 'Deleting...';
-      const overlay = document.getElementById('resultDeleteOverlay');
       try {
         const resp = await fetch(`/api/results/${id}`, { method: 'DELETE' });
         const data = await resp.json().catch(() => ({ success: false, error: 'Unexpected response.' }));
         if (resp.ok && data.success) {
-          loadResults();
+          await loadResults();
         } else {
           alert(data.error || 'Unable to delete result.');
         }
@@ -1999,36 +1995,8 @@
         alert('Unable to delete result.');
       } finally {
         btn.disabled = false;
-        btn.textContent = defaultLabel;
-        pendingDeleteId = null;
-        pendingDeleteBtn = null;
-        if(overlay) overlay.hidden = true;
       }
     }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const yesBtn = document.getElementById('deleteConfirmBtn');
-      const cancelBtn = document.getElementById('deleteCancelBtn');
-      if (yesBtn) {
-        yesBtn.addEventListener('click', performDelete);
-      }
-      if (cancelBtn) {
-        cancelBtn.addEventListener('click', () => {
-          const overlay = document.getElementById('resultDeleteOverlay');
-          if (overlay) overlay.hidden = true;
-          pendingDeleteId = null;
-          pendingDeleteBtn = null;
-        });
-      }
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          const overlay = document.getElementById('resultDeleteOverlay');
-          if (!overlay || overlay.hidden) return;
-          overlay.hidden = true;
-          pendingDeleteId = null; pendingDeleteBtn = null;
-        }
-      });
-    });
 
     function renderPieLegend() {
       const legend = document.getElementById('pieLegend');
@@ -2091,16 +2059,5 @@
       window.addEventListener('beforeunload', () => stop());
     }
   </script>
-  <!-- Centered deletion confirmation modal markup -->
-  <div id="resultDeleteOverlay" class="center-confirm-overlay" hidden>
-    <div class="center-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-      <h3 id="deleteModalTitle" class="center-confirm-title">Delete Result</h3>
-      <p class="center-confirm-text">Delete this result? This action cannot be undone.</p>
-      <div class="center-confirm-actions">
-        <button type="button" class="delete-cancel-btn" id="deleteCancelBtn">Cancel</button>
-        <button type="button" class="delete-confirm-btn" id="deleteConfirmBtn">Delete</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

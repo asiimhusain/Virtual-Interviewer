@@ -72,8 +72,8 @@
     <a class="start-cta" href="{{ url_for('login') }}" aria-label="Proceed">Proceed</a>
 
     <nav class="start-auth" aria-label="Account">
-      <a class="start-auth-link" href="{{ url_for('login') }}">LOGIN</a>
-      <a class="start-auth-link" href="{{ url_for('signup') }}">SIGNUP</a>
+      <a class="start-auth-link" href="{{ url_for('login') }}"><span class="account-label">LOGIN</span></a>
+      <a class="start-auth-link" href="{{ url_for('signup') }}"><span class="account-label">SIGNUP</span></a>
     </nav>
 
   </div>
@@ -551,6 +551,11 @@
             </div>
         </div>
     </div>
+    <nav id="analysis-pages" aria-label="Result analysis pages" hidden>
+        <button type="button" id="analysis-previous">Previous</button>
+        <span id="analysis-page-number" aria-live="polite"></span>
+        <button type="button" id="analysis-next">Next</button>
+    </nav>
 
         
 

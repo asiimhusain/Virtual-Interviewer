@@ -852,6 +852,46 @@ const applySystemTheme = () => {
 // Initialize the application when the page loads
 let virtualInterviewer;
 document.addEventListener('DOMContentLoaded', () => {
+    const nav = document.getElementById('analysis-pages');
+    if (!nav) return;
+    const viewport = document.getElementById('app-container');
+    const results = document.getElementById('results-section');
+    const previous = document.getElementById('analysis-previous');
+    const next = document.getElementById('analysis-next');
+    const number = document.getElementById('analysis-page-number');
+
+    // Overlap consecutive views so a line split at the edge stays readable.
+    const pageStep = () => Math.max(1, viewport.clientHeight - 32);
+    function update() {
+        if (!document.body.classList.contains('feedback-mode')) {
+            nav.hidden = true;
+            return;
+        }
+        const available = viewport.clientHeight + (nav.hidden ? 0 : nav.offsetHeight);
+        nav.hidden = results.offsetTop + results.offsetHeight + 1 < available;
+        const end = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        const count = Math.ceil(end / pageStep()) + 1;
+        previous.disabled = viewport.scrollTop < 1;
+        next.disabled = viewport.scrollTop >= end - 1;
+        const page = next.disabled ? count : Math.floor((viewport.scrollTop + 1) / pageStep()) + 1;
+        const label = page + ' / ' + count;
+        if (number.textContent !== label) number.textContent = label;
+    }
+    function move(direction) {
+        const page = direction > 0 ? Math.floor((viewport.scrollTop + 1) / pageStep()) + 1
+            : Math.ceil((viewport.scrollTop - 1) / pageStep()) - 1;
+        viewport.scrollTop = page * pageStep();
+        update();
+    }
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    viewport.addEventListener('scroll', update);
+    const observer = new ResizeObserver(update);
+    observer.observe(results);
+    observer.observe(viewport);
+});
+
+document.addEventListener('DOMContentLoaded', () => {
         applySystemTheme();
         const isStartPage = document.body.classList.contains('start-page');
         if (!isStartPage) {

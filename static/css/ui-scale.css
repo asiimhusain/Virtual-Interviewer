@@ -7,3 +7,12 @@ body:not(.start-page):not(.landing-page):not(.auth-page) {
 .auth-page .auth-card {
   zoom: 0.8;
 }
+
+/* Center content within each control's existing box, including multiline labels. */
+button,
+:is(.start-auth-link, .start-cta, .app-button, .admin-top-nav-link, .link_404) {
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}

@@ -403,6 +403,12 @@ body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboar
   content: none;
 }
 
+/* Center the visible capitals within the account button's existing minimum height. */
+.start-auth-link > :is(.account-label, .auth-submit-text) {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+
 .start-auth-link:hover,
 .start-auth-link:focus-visible {
   color: #1d4ed8;
