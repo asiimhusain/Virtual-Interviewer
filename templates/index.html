@@ -12,22 +12,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='answer-text-size-4') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-admin-bottom-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.bundle.css') }}">
     {% if page == 'landing' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='interview-timer-bg-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview.bundle.css') }}">
+    {% else %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
     {% endif %}
     {% if page == 'quiz' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='quiz-nav-transparent-1') }}">
     {% endif %}
     {% endif %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css', v='admin-layout-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='admin-hover-label-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/controls.bundle.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     {% if page == 'landing' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='12') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/results.bundle.css') }}">
     {% endif %}
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
@@ -73,7 +71,7 @@
     </a>
     <h1 class="start-heading" aria-label="INTERVIEWBOT"><span class="start-heading-left">INTERVIEW</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
     <p class="start-subheading" aria-live="polite">Smart Virtual Interviewer</p>
-    <a class="start-cta" href="{{ url_for('login') }}" aria-label="Proceed">Proceed</a>
+    <a class="start-cta" href="{{ url_for('login') }}" aria-label="Proceed"><span class="start-cta-background" aria-hidden="true"></span>Proceed</a>
 
     <nav class="start-auth" aria-label="Account">
       <a class="start-auth-link" href="{{ url_for('login') }}"><span class="account-label">LOGIN</span></a>

@@ -88,7 +88,7 @@ Virtual Interviewer is a full-stack practice platform that delivers role-based i
 | Styling | Core theme, quiz/interview layouts, admin UI, responsive adjustments | static/css/style.css, static/css/quiz.css, static/css/start.css, etc. |
 | Templates | Landing/start flow, quiz shell, dashboard, admin panel, auth pages | templates/index.html, templates/dashboard.html, others |
 | Data | PostgreSQL/SQLite database, cached question JSON, profile media blobs | `data/questions.json`, `data/ai_questions.json`, ProfileMedia table |
-| Testing | Unittest suites for API helpers and Flask routes, with external services mocked | Tests/test_api_service.py, Tests/test_app.py |
+| Testing | Unittest suites for API helpers and Flask routes, with external services mocked | tests/test_api_service.py, tests/test_app.py |
 
 ---
 
@@ -132,15 +132,15 @@ Virtual-Interviewer/
 │   ├── index.html             # Intro page, interview screen, quiz shell, and shared page layout
 │   ├── dashboard.html         # Authenticated user dashboard
 │   └── ...                    # Includes admin-panel.html
-├── Tests/
+├── tests/
 │   ├── test_api_service.py    # Unit tests for data selection and evaluation helpers
 │   └── test_app.py            # Flask endpoint tests with extensive mocking
 ├── data/
 │   ├── questions.json         # Quiz question bank
-│   └── ai_questions.json      # AI Interview question bank
+│   ├── ai_questions.json      # AI Interview question bank
+│   └── users.db               # Optional local SQLite database
 ├── requirements.txt           # Python dependencies
-├── vercel.json                # Vercel deployment configuration
-└── users.db                   # SQLite database (only when DATABASE_URL points to SQLite)
+└── vercel.json                # Vercel deployment configuration
 ```
 
 ---
@@ -161,10 +161,10 @@ python -m pip install -r requirements.txt
 ```
 
 ### Configure the database
-The application reads its database connection string from DATABASE_URL. For local development you can use SQLite:
+The application reads its database connection string from DATABASE_URL. To use SQLite locally, set it to the absolute path to `data/users.db`. For example, on Windows:
 
 ```
-DATABASE_URL=sqlite:///users.db
+DATABASE_URL=sqlite:///C:/path/to/Virtual-Interviewer/data/users.db
 ```
 
 ### PostgreSQL on Supabase (Detailed Setup)
@@ -258,7 +258,7 @@ python app.py
 The repository ships with unittest suites that rely on extensive mocking of external services, so they can be executed without live API keys:
 
 ```powershell
-python -m unittest discover -s Tests -p "*.py"
+python -m unittest discover -s tests -p "*.py"
 ```
 
 ---
@@ -268,6 +268,8 @@ python -m unittest discover -s Tests -p "*.py"
 - `data/ai_questions.json` contains open-ended interview questions and suggested answers stored as `correct_answer`. Interview questions are selected locally without an API key.
 - Profile media: stored as BLOBs in the database and served via /media/profile/<user_id>.
 - Time logs: recorded per day per user, enabling streak analytics and aggregated charts.
+
+Edit the source stylesheets in `static/css/`. After changing a stylesheet included in a bundle, run `python scripts/bundle_css.py` and include the regenerated files in the same change. `python scripts/bundle_css.py --check` verifies that the committed bundles are current. The bundles preserve the original rule order and are served as static files.
 
 ---
 

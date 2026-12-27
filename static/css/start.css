@@ -248,7 +248,7 @@ body.theme-dark .start-subheading {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: rgba(148, 163, 184, 0.16);
+  --proceed-background: rgba(148, 163, 184, 0.16);
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
@@ -262,6 +262,15 @@ body.theme-dark .start-subheading {
 .start-cta.is-visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+.start-cta-background {
+  position: absolute;
+  inset: 0 2.5%;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--proceed-background);
+  pointer-events: none;
 }
 
 .start-cta::before {
@@ -285,19 +294,19 @@ body.theme-dark .start-subheading {
 .start-cta:hover,
 .start-cta:focus-visible {
   color: #1d4ed8;
-  background: rgba(148, 163, 184, 0.26);
+  --proceed-background: rgba(148, 163, 184, 0.26);
   transform: translate(-50%, -50%) translateY(-1px) scale(0.81);
 }
 
 body.theme-dark .start-cta {
   color: #111827;
-  background: rgba(248, 250, 252, 0.08);
+  --proceed-background: rgba(248, 250, 252, 0.08);
 }
 
 body.theme-dark .start-cta:hover,
 body.theme-dark .start-cta:focus-visible {
   color: #1d4ed8;
-  background: rgba(248, 250, 252, 0.18);
+  --proceed-background: rgba(248, 250, 252, 0.18);
 }
 
 body.theme-dark .start-heading {

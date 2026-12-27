@@ -878,13 +878,9 @@ _signup_form = """
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Signup • InterviewBot</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-back-arrow-2') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.bundle.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/account.bundle.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/controls.bundle.css') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
     <body class="auth-page auth-signup-page">
@@ -1111,13 +1107,9 @@ _login_form = """
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Login • InterviewBot</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='compact-hover-1') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-redesign.css', v='auth-back-arrow-2') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-uiverse-inputs.css', v='6') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.bundle.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/account.bundle.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/controls.bundle.css') }}" />
         <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}" />
     </head>
     <body class="auth-page auth-login-page">
@@ -1344,11 +1336,9 @@ _verify_otp_form = """
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Verify Email • InterviewBot</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.bundle.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/controls.bundle.css') }}" />
     </head>
     <body class="auth-page">
         <script>
@@ -1518,11 +1508,9 @@ _forgot_password_form = """
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Forgot Password • InterviewBot</title>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/base.bundle.css') }}" />
         <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='1') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/controls.bundle.css') }}" />
     </head>
     <body class="auth-page">
         <script>
