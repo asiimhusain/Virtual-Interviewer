@@ -213,8 +213,9 @@ Where to add environment variables:
 | --- | --- | --- |
 | SECRET_KEY | ✅ | Flask session secret; set to a strong random string. |
 | DATABASE_URL | ✅ | SQLAlchemy database URL. For Supabase PostgreSQL use: postgresql://<user>:<password>@<host>:6543/<db_name>?sslmode=require |
-| OPENROUTER_EVALUATION_API_KEY | Required for AI scoring | Primary key for interview evaluation through the OpenRouter Responses API, with a 750-token output limit per attempt. |
+| OPENROUTER_EVALUATION_API_KEY | Required for AI scoring | Primary key for interview evaluation through the OpenRouter Responses API, with a 350-token output limit per attempt. |
 | OPENROUTER_EVALUATION_API_KEY2 | Optional | Secondary key for retrying interview answer evaluation. |
+| OPENROUTER_EVALUATION_API_KEY3 | Optional | Third key for evaluation if the first two attempts produce no usable result. |
 | OPENROUTER_BACKUP_MODEL | Optional | Model to use on the second evaluation attempt. |
 | DEFAULT_ADMIN_USERID | Optional | Sign-in ID for the reserved admin account created on startup. |
 | DEFAULT_ADMIN_PASSWORD | Optional | Password for the reserved admin account, applied on startup (at least 12 characters). |

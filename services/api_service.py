@@ -323,7 +323,9 @@ def evaluate_answer(question, answer, difficulty='Easy', role='General Interview
     reference = _get_interview_reference(question, role, difficulty)
     api_key = os.getenv("OPENROUTER_EVALUATION_API_KEY", "").strip()
     backup_key = os.getenv("OPENROUTER_EVALUATION_API_KEY2", "").strip()
-    if not (api_key or backup_key):
+    third_key = os.getenv("OPENROUTER_EVALUATION_API_KEY3", "").strip()
+    keys = list(dict.fromkeys(key for key in (api_key, backup_key, third_key) if key))
+    if not keys:
         return {
             "score": None,
             "tone": "Not assessed",
@@ -427,8 +429,8 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
 
     model = '~openai/gpt-sol-latest'
     backup_model = os.getenv('OPENROUTER_BACKUP_MODEL', '').strip() or model
-    primary_key = api_key or backup_key
-    attempts = ((primary_key, model), (backup_key or primary_key, backup_model))
+    attempts = [(keys[0], model)]
+    attempts.extend((key, backup_model) for key in (keys[1:] or keys))
     result = {
         'score': None if answer else 0,
         'tone': 'Not assessed' if answer else 'No response',
@@ -440,7 +442,7 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
         data = {
             'model': selected_model,
             'input': prompt,
-            'max_output_tokens': 750,
+            'max_output_tokens': 350,
         }
         if attempt == 0:
             data['text'] = {'format': {'type': 'json_object'}}
@@ -467,7 +469,7 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
                             'OpenRouter’s daily quota is exhausted. Evaluation can resume when it resets or a credential with available quota is configured.'
                             if daily_limit else 'OpenRouter is rate limiting requests. Try again when capacity is available.'
                         )
-                    if daily_limit and (selected_key, selected_model) == attempts[-1]:
+                    if daily_limit and all(key == selected_key for key, _ in attempts[attempt + 1:]):
                         break
                 if response.status_code == 402:
                     if result['score'] is None:
@@ -476,7 +478,7 @@ Keep feedback concise and return only one valid JSON object with numeric score, 
                 if response.status_code in (401, 403):
                     if result['score'] is None:
                         result['feedback'] = 'The AI provider rejected the evaluation request. Check the provider credentials or account status.'
-                    if selected_key == attempts[-1][0]:
+                    if all(key == selected_key for key, _ in attempts[attempt + 1:]):
                         break
                 continue
 

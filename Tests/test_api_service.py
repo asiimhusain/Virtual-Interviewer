@@ -90,11 +90,37 @@ class TestEvaluateAnswer(unittest.TestCase):
     """Test cases for evaluate_answer function"""
 
     def setUp(self):
-        self.api_key = patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': 'test-key'})
+        self.api_key = patch.dict(os.environ, {
+            'OPENROUTER_EVALUATION_API_KEY': 'test-key',
+            'OPENROUTER_EVALUATION_API_KEY2': '',
+            'OPENROUTER_EVALUATION_API_KEY3': '',
+        })
         self.api_key.start()
 
     def tearDown(self):
         self.api_key.stop()
+
+    @patch.dict(os.environ, {
+        'OPENROUTER_EVALUATION_API_KEY2': 'backup-test-key',
+        'OPENROUTER_EVALUATION_API_KEY3': 'third-test-key',
+    })
+    @patch('services.api_service.requests.post')
+    def test_tries_third_key_when_first_two_fail(self, mock_post):
+        success = MagicMock(status_code=200)
+        success.json.return_value = {
+            'output_text': '{"score": 80, "tone": "Clear", "feedback": "Relevant answer.", "expected_answer": "Document the handoff."}'
+        }
+        mock_post.side_effect = [MagicMock(status_code=402), MagicMock(status_code=401), success]
+
+        result = evaluate_answer('How would you document a handoff?', 'Record the owner and next step.')
+
+        self.assertEqual(result['score'], 80)
+        self.assertEqual(
+            [call.kwargs['headers']['Authorization'] for call in mock_post.call_args_list],
+            ['Bearer test-key', 'Bearer backup-test-key', 'Bearer third-test-key'],
+        )
+        self.assertTrue(all(call.kwargs['json']['max_output_tokens'] == 350
+                            for call in mock_post.call_args_list))
 
     @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY2': 'backup-test-key'})
     @patch('services.api_service.requests.post')
@@ -227,7 +253,7 @@ class TestLocalInterviewQuestions(unittest.TestCase):
         self.assertFalse(set(easy) & set(hard))
         mock_post.assert_not_called()
 
-    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': '', 'OPENROUTER_EVALUATION_API_KEY2': ''})
+    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': '', 'OPENROUTER_EVALUATION_API_KEY2': '', 'OPENROUTER_EVALUATION_API_KEY3': ''})
     @patch('services.api_service.requests.post')
     def test_reference_is_available_without_fabricating_an_evaluation(self, mock_post):
         question, = fetch_unique_interview_questions(1, 'Network Engineer', 'Hard')
