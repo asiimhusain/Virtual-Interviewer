@@ -116,15 +116,18 @@ def _keep_authenticated_users_on_landing():
         return redirect(url_for('landing'))
 
 
-DEFAULT_ADMIN_EMAIL = (os.getenv('DEFAULT_ADMIN_EMAIL') or '').strip().lower()
+DEFAULT_ADMIN_USERID = (os.getenv('DEFAULT_ADMIN_USERID') or '').strip().lower()
 DEFAULT_ADMIN_PASSWORD = (os.getenv('DEFAULT_ADMIN_PASSWORD') or '').strip() or None
+_SEED_ADMIN_ACCOUNT_EMAIL = (
+    f'{DEFAULT_ADMIN_USERID}@admin.interviewbot.invalid' if DEFAULT_ADMIN_USERID else None
+)
 DEMO_USER_EMAILS = {
     email.strip().lower()
     for email in (os.getenv('DEMO_USER_EMAILS') or '').split(',')
     if email.strip()
 }
-if DEFAULT_ADMIN_EMAIL:
-    DEMO_USER_EMAILS.add(DEFAULT_ADMIN_EMAIL)
+if _SEED_ADMIN_ACCOUNT_EMAIL:
+    DEMO_USER_EMAILS.add(_SEED_ADMIN_ACCOUNT_EMAIL)
 
 TEST_USER_EMAIL_PATTERNS = [
     pattern.strip().lower()
@@ -427,31 +430,34 @@ def _get_excluded_user_ids():
 
 
 def _ensure_seed_admin():
-    """Create or promote a default admin user when env credentials are provided."""
-    admin_email = DEFAULT_ADMIN_EMAIL
+    """Create or update the account reserved for the configured administrator."""
+    admin_email = _SEED_ADMIN_ACCOUNT_EMAIL
     admin_password = DEFAULT_ADMIN_PASSWORD
     if not admin_email or not admin_password:
         return
 
     if len(admin_password) < 12 or admin_password == '9@$$Word!123':
         raise RuntimeError('DEFAULT_ADMIN_PASSWORD must be set to a strong value (>=12 chars) and differ from the default placeholder.')
+    if not re.fullmatch(r'[a-z0-9]{1,64}', DEFAULT_ADMIN_USERID):
+        raise RuntimeError('DEFAULT_ADMIN_USERID must contain 1 to 64 letters or digits.')
 
     user = User.query.filter_by(email=admin_email).first()
+    if user is not None and not user.is_admin:
+        raise RuntimeError('The reserved admin account identifier is already in use.')
+    if user is not None and user.check_password(admin_password):
+        return
+
+    password_hash = wz_generate_password_hash(admin_password)
     if user is None:
-        try:
-            pw_hash = wz_generate_password_hash(admin_password)
-            user = User(name='Administrator', email=admin_email, password_hash=pw_hash, is_admin=True)
-            db.session.add(user)
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
+        user = User(name='Administrator', email=admin_email, password_hash=password_hash, is_admin=True)
+        db.session.add(user)
     else:
-        if not user.is_admin:
-            try:
-                user.is_admin = True
-                db.session.commit()
-            except Exception:
-                db.session.rollback()
+        user.password_hash = password_hash
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
 
 
 def _start_user_session(user, avatar_override=None, extras=None):
@@ -1116,7 +1122,7 @@ _login_form = """
                                         <circle cx="16.5" cy="7.5" r=".5"></circle>
                                     </svg>
                                 </span>
-                                <input class="auth-input" type="password" name="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" value="testuser1" required />
+                                <input class="auth-input" type="password" name="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required />
                                 <button class="password-toggle" type="button" data-password-toggle="loginPassword" data-visible="false" aria-label="Show password" aria-pressed="false">
                                     <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7" />
@@ -1736,6 +1742,9 @@ def forgot_password():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    if request.args.get('admin') == '1':
+        return redirect(url_for('admin.admin_login'), code=307)
+
     if request.method == 'POST':
         identifier = request.form.get('email', '').strip()
         password = request.form.get('password', '')
@@ -1752,8 +1761,6 @@ def login():
         # Login success
         _start_user_session(user)
 
-        if user.is_admin and request.args.get('admin') == '1':
-            return redirect(url_for('admin.admin_dashboard'))
         return redirect(url_for('landing'))
 
     return render_template_string(_login_form)
@@ -1938,11 +1945,38 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
 @admin_bp.before_request
 def _require_admin():
+    if request.endpoint == 'admin.admin_login':
+        return
     if not session.get('user_id'):
-        return redirect(url_for('login', admin=1))
+        return redirect(url_for('admin.admin_login'))
     if not session.get('is_admin'):
         flash('Admin Access Required')
         return redirect(url_for('landing'))
+
+
+@admin_bp.route('/login', methods=['GET', 'POST'])
+def admin_login():
+    if session.get('user_id') and session.get('is_admin'):
+        return redirect(url_for('admin.admin_dashboard'))
+
+    if request.method == 'POST':
+        identifier = request.form.get('identifier', request.form.get('email', '')).strip()
+        password = request.form.get('password', '')
+        if not identifier or not password:
+            return render_template('admin-login.html', error='Enter your admin ID and password.'), 400
+
+        if DEFAULT_ADMIN_USERID and identifier.casefold() == DEFAULT_ADMIN_USERID:
+            user = User.query.filter_by(email=_SEED_ADMIN_ACCOUNT_EMAIL, is_admin=True).first()
+        else:
+            user = _find_user_by_login_identifier(identifier)
+        if not user or not user.check_password(password) or not user.is_admin:
+            return render_template('admin-login.html', error='Invalid admin credentials.'), 401
+
+        session.clear()
+        _start_user_session(user)
+        return redirect(url_for('admin.admin_dashboard'), code=303)
+
+    return render_template('admin-login.html')
 
 
 @admin_bp.route('/')

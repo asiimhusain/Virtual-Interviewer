@@ -1,0 +1,162 @@
+{% set view = current_view or 'dashboard' %}
+{% set people = (users if view == 'users' else recent_users) | default([]) %}
+<div class="admin-layout">
+  <header class="admin-masthead">
+    <div class="admin-masthead-inner">
+    <a class="admin-brand" href="{{ url_for('admin.admin_dashboard') }}">
+      <span class="admin-brand-mark" aria-hidden="true">IB</span>
+      <span>InterviewBot <small>Admin console</small></span>
+    </a>
+    <nav class="admin-navigation" aria-label="Administration">
+      <a href="{{ url_for('admin.admin_dashboard') }}"{% if view == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
+      <a href="{{ url_for('admin.admin_users') }}"{% if view == 'users' %} aria-current="page"{% endif %}>Users</a>
+    </nav>
+    <div class="admin-utilities">
+      <a href="{{ url_for('landing') }}">Open app <span aria-hidden="true">↗</span></a>
+      <form action="{{ url_for('logout') }}" method="post">
+        <button type="submit">Log out</button>
+      </form>
+    </div>
+    </div>
+  </header>
+
+  <main class="admin-workspace">
+    <header class="admin-header">
+      <h1>{{ 'Users' if view == 'users' else 'Overview' }}</h1>
+      {% if view == 'dashboard' %}
+        <a class="admin-action admin-action-primary" href="{{ url_for('admin.admin_users') }}">Manage users <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="admin-notices" role="status">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-content-grid{% if view == 'dashboard' %} admin-overview-grid{% endif %}">
+      {% if view == 'dashboard' %}
+        <dl class="admin-metrics">
+          <div class="admin-metric-card admin-metric-featured">
+            <dt>Total users</dt><dd>{{ total_users | default(0) }}</dd>
+          </div>
+          <div class="admin-metric-card">
+            <dt>Time logs</dt><dd>{{ total_time_logs | default(0) }}</dd>
+          </div>
+        </dl>
+      {% endif %}
+
+    <section class="admin-directory" aria-labelledby="admin-directory-title">
+      <header class="admin-directory-header">
+        <div>
+          <h2 id="admin-directory-title">{{ 'User directory' if view == 'users' else 'Recent users' }}</h2>
+          {% if view == 'users' %}
+            <p data-admin-user-count aria-live="polite">{{ people | length }} {{ 'account' if people | length == 1 else 'accounts' }}</p>
+          {% endif %}
+        </div>
+        {% if view == 'users' and people %}
+          <label class="admin-search">
+            <span class="admin-visually-hidden">Search users</span>
+            <input type="search" placeholder="Search name, email, or ID" data-admin-search>
+          </label>
+        {% endif %}
+      </header>
+
+      <div class="admin-table-scroll" tabindex="0" role="region" aria-labelledby="admin-directory-title">
+        <table class="admin-directory-table">
+          <thead>
+            <tr>
+              <th scope="col">Account</th>
+              <th scope="col">ID</th>
+              {% if view == 'users' %}<th scope="col">Location</th>{% endif %}
+              <th scope="col">Role</th>
+              {% if view == 'users' %}<th scope="col" class="admin-account-actions">Actions</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in people %}
+              {% set profile = profile_map.get(user.id) if profile_map is defined else none %}
+              <tr data-admin-user>
+                <th scope="row">
+                  <div class="admin-identity">
+                    <span class="admin-avatar" aria-hidden="true">{{ (user.name or user.email or '?')[:1] | upper }}</span>
+                    <div><strong>{{ user.name or 'Unnamed account' }}</strong><small>{{ user.email }}</small></div>
+                  </div>
+                </th>
+                <td class="admin-user-id">{{ user.id }}</td>
+                {% if view == 'users' %}<td>{{ profile.location if profile and profile.location else '—' }}</td>{% endif %}
+                <td><span class="admin-role{% if user.is_admin %} admin-role-elevated{% endif %}">{{ 'Admin' if user.is_admin else 'Member' }}</span></td>
+                {% if view == 'users' %}
+                  <td class="admin-account-actions">
+                    <button class="admin-action" type="button" data-admin-open="admin-account-{{ user.id }}" aria-label="Manage {{ user.email }}">Manage</button>
+                  </td>
+                {% endif %}
+              </tr>
+            {% else %}
+              <tr><td class="admin-empty" colspan="{{ 5 if view == 'users' else 3 }}">No users to display.</td></tr>
+            {% endfor %}
+            {% if view == 'users' and people %}
+              <tr data-admin-no-results hidden><td class="admin-empty" colspan="5">No accounts match your search.</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    </div>
+
+    {% if view == 'users' %}
+      {% for user in people %}
+        {% set profile = profile_map.get(user.id) if profile_map is defined else none %}
+        <dialog class="admin-dialog" id="admin-account-{{ user.id }}" aria-labelledby="admin-account-title-{{ user.id }}">
+          <header class="admin-dialog-header">
+            <div>
+              <h2 id="admin-account-title-{{ user.id }}">{{ user.name or 'Manage account' }}</h2>
+              <p>{{ user.email }}</p>
+            </div>
+            <form method="dialog">
+              <button type="submit" class="admin-action" autofocus>Close</button>
+            </form>
+          </header>
+          <div class="admin-dialog-body">
+            <form class="admin-management-section" method="post" action="{{ url_for('admin.admin_update_user', user_id=user.id) }}">
+              <h3>Profile details</h3>
+              <label>Name <input type="text" name="name" value="{{ user.name or '' }}"></label>
+              <label>Email <input type="email" name="email" value="{{ user.email or '' }}" required></label>
+              <label>Location <input type="text" name="location" value="{{ profile.location if profile and profile.location else '' }}"></label>
+              <button type="submit" class="admin-action admin-action-primary">Save profile</button>
+            </form>
+            <form class="admin-management-section" method="post" action="{{ url_for('admin.admin_reset_password', user_id=user.id) }}">
+              <h3>Password</h3>
+              <label>Temporary password <input type="password" name="temporary_password" autocomplete="new-password" required></label>
+              <button type="submit" class="admin-action">Reset password</button>
+            </form>
+            {% if user.id != session.get('user_id') %}
+              <form class="admin-management-section" method="post" action="{{ url_for('admin.admin_toggle_admin', user_id=user.id) }}">
+                <h3>Access</h3>
+                <button type="submit" class="admin-action">{{ 'Remove admin access' if user.is_admin else 'Grant admin access' }}</button>
+              </form>
+              <div class="admin-management-section">
+                <h3>Delete account</h3>
+                <button type="button" class="admin-action admin-action-danger" data-admin-open="admin-delete-{{ user.id }}">Delete user</button>
+              </div>
+            {% endif %}
+          </div>
+        </dialog>
+        {% if user.id != session.get('user_id') %}
+          <dialog class="admin-dialog admin-delete-dialog" id="admin-delete-{{ user.id }}" aria-labelledby="admin-delete-title-{{ user.id }}">
+            <form class="admin-delete-form" method="post" action="{{ url_for('admin.admin_delete_user', user_id=user.id) }}">
+              <h2 id="admin-delete-title-{{ user.id }}">Delete this account?</h2>
+              <p><strong>{{ user.email }}</strong> and their data will be permanently removed.</p>
+              <div class="admin-delete-actions">
+                <button class="admin-action" type="submit" formmethod="dialog" autofocus>Cancel</button>
+                <button class="admin-action admin-action-danger" type="submit">Delete account</button>
+              </div>
+            </form>
+          </dialog>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+  </main>
+</div>

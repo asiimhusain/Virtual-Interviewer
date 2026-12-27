@@ -27,25 +27,25 @@ AI-assisted interview practice meets timed quizzes, real-time analytics, and adm
 ---
 
 ## Overview
-Virtual Interviewer is a full-stack practice platform that delivers AI-generated interview sessions and dataset-driven quizzes. Users can speak or type their answers, receive structured feedback and tone analysis, and review detailed histories. Admins can manage accounts, reset credentials, and inspect activity, while the system enforces session limits, timed questions, and cached question pools for resilience.
+Virtual Interviewer is a full-stack practice platform that delivers role-based interview sessions and dataset-driven quizzes. Users can speak or type their answers, receive structured feedback and tone analysis, and review detailed histories. Admins can manage accounts, reset credentials, and inspect activity, while the system enforces session limits, timed questions, and cached question pools for resilience.
 
-Live instance: [InterviewBot](https://intervbot.vercel.app)
+[Live InterviewBot](https://intervbot.vercel.app)
 
 ---
 
 ## Feature Highlights
 
 ### AI Interview Mode
-- Generates role- and difficulty-aware questions via OpenRouter prompts.
-- Per-question timers (Easy 60s, Medium 90s, Hard 120s) with auto-submit on timeout.
-- Typed answers, live speech recognition (Web Speech API), and optional text-to-speech playback.
-- Evaluates responses with OpenRouter and captures tone using TextBlob sentiment analysis.
+- Draws from 10,300 local interview questions across 20 roles in `data/ai_questions.json`, filtered by role and difficulty. Draws avoid repeats within the running server process until the pool cycles.
+- Per-question timers (Easy 60s, Medium 90s, Hard 120s) with automatic progression on timeout.
+- Typed answers, live speech recognition (Web Speech API),.
+- **Next** saves the current answer. Final **Submit** evaluates all saved answers with OpenRouter and displays scores, feedback, tone, and suggested answers from the question bank. Successfully scored answers are retained if a submission needs a retry.
 - Saves results for authenticated users to support longitudinal progress tracking.
 
 ### Timed Quiz Mode
 - Curated multiple-choice questions from `data/questions.json` with deduplication and role/difficulty filters.
 - API-first retrieval with automatic fallback to the local dataset if the API is unavailable.
-- Auto-advance timers, score breakdowns, and optional PDF exports (jsPDF + html2canvas).
+- Timed questions, direct submission, question-by-question review, and optional PDF exports (jsPDF and html2canvas).
 - Saves quiz outcomes for logged-in users, contributing to analytics.
 
 ### Analytics & Dashboard
@@ -59,7 +59,7 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 - Profile management: bio, socials, location, and avatar uploads stored in the database.
 
 ### Admin Controls
-- Admin-only blueprint with guarded routes.
+- Dedicated admin-only sign-in at `/admin/login` and a protected console at `/admin/` with an overview and searchable user directory.
 - User management: grant/revoke admin access, reset passwords, update profile data, delete accounts.
 - Demo/test account exclusions for analytics and admin actions.
 
@@ -83,7 +83,7 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 | Layer | Responsibilities | Key Files |
 | --- | --- | --- |
 | Backend (Flask) | HTTP routing, session/auth, SQLAlchemy models, admin blueprint, REST APIs, OTP, OAuth integration | app.py |
-| Services | OpenRouter prompts, answer evaluation, tone analytics, dataset caching/deduplication | services/api_service.py |
+| Services | Local question selection, OpenRouter answer evaluation, legacy tone analysis, and dataset caching | services/api_service.py |
 | Frontend JS | Interview & quiz controllers, timers, voice I/O, result rendering, dashboard interactivity | static/js/app.js, static/js/quiz.js, static/js/start.js |
 | Styling | Core theme, quiz/interview layouts, admin UI, responsive adjustments | static/css/style.css, static/css/quiz.css, static/css/start.css, etc. |
 | Templates | Landing/start flow, quiz shell, dashboard, admin panel, auth pages | templates/index.html, templates/dashboard.html, others |
@@ -96,8 +96,8 @@ Live instance: [InterviewBot](https://intervbot.vercel.app)
 
 | Endpoint | Method(s) | Description |
 | --- | --- | --- |
-| /api/start_interview | POST | Start an interview session, generate questions, return a session ID. |
-| /api/submit_answer | POST | Evaluate an answer, return feedback/score, advance the interview session. |
+| /api/start_interview | POST | Start an interview session, sample local questions, and return a session ID. |
+| /api/submit_answer | POST | Save the current response. The final request evaluates all saved answers and returns the results. |
 | /api/get_question/<session_id>/<int:index> | GET | Fetch a specific interview question from an active session. |
 | /api/session/<session_id> | GET | Inspect session state (role, difficulty, progress). |
 | /api/end_session/<session_id> | DELETE | End and clean up an interview session. |
@@ -120,7 +120,7 @@ Auth, OTP, signup, password reset, and admin management endpoints are exposed vi
 ## Project Structure
 
 ```
-Virtual-Interviewaer/
+Virtual-Interviewer/
 ├── app.py                     # Flask application entry point and route handlers
 ├── services/
 │   └── api_service.py         # OpenRouter integration, dataset helpers, evaluation logic
@@ -129,11 +129,11 @@ Virtual-Interviewaer/
 │   ├── js/                    # Vanilla JS controllers for interviews, quizzes, start page
 │   └── assets/                # Icons, ambient imagery, badges
 ├── templates/
-│   ├── index.html             # Landing page, interview screen, quiz shell, admin layout
+│   ├── index.html             # Intro page, interview screen, quiz shell, and shared page layout
 │   ├── dashboard.html         # Authenticated user dashboard
-│   └── ...                    # Auth, error, admin-specific templates
+│   └── ...                    # Includes admin-login.html and admin-panel.html
 ├── Tests/
-│   ├── test_api_service.py    # Unit tests for prompt builders and evaluation helpers
+│   ├── test_api_service.py    # Unit tests for data selection and evaluation helpers
 │   └── test_app.py            # Flask endpoint tests with extensive mocking
 ├── data/
 │   ├── questions.json         # Quiz question bank
@@ -148,19 +148,16 @@ Virtual-Interviewaer/
 ## Getting Started
 
 ### Prerequisites
-- Python 3.8 or newer
+- Python 3.11 or 3.12 recommended for the pinned dependencies
 - pip (bundled with modern Python)
 - (Optional) A virtual environment tool such as venv or virtualenv
 
 ### Installation
 ```powershell
 python -m venv .venv
-\.venv\Scripts\activate
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# TextBlob requires corpora for sentiment analysis
-python -m textblob.download_corpora
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 ### Configure the database
@@ -216,17 +213,17 @@ Where to add environment variables:
 | --- | --- | --- |
 | SECRET_KEY | ✅ | Flask session secret; set to a strong random string. |
 | DATABASE_URL | ✅ | SQLAlchemy database URL. For Supabase PostgreSQL use: postgresql://<user>:<password>@<host>:6543/<db_name>?sslmode=require |
-| OPENROUTER_EVALUATION_API_KEY | Required for AI scoring | API key for interview evaluation through the OpenRouter Responses API. |
+| OPENROUTER_EVALUATION_API_KEY | Required for AI scoring | Primary key for interview evaluation through the OpenRouter Responses API, with a 750-token output limit per attempt. |
 | OPENROUTER_EVALUATION_API_KEY2 | Optional | Secondary key for retrying interview answer evaluation. |
 | OPENROUTER_BACKUP_MODEL | Optional | Model to use on the second evaluation attempt. |
-| DEFAULT_ADMIN_EMAIL | ⚙️ | Seed admin user email; auto-promoted on startup (requires password). |
-| DEFAULT_ADMIN_PASSWORD | ⚙️ | Password for the seed admin (>=12 chars). |
+| DEFAULT_ADMIN_USERID | Optional | Sign-in ID for the reserved admin account created on startup. |
+| DEFAULT_ADMIN_PASSWORD | Optional | Password for the reserved admin account, applied on startup (at least 12 characters). |
 | GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET | ⚙️ | Enable Google OAuth sign-in. |
 | GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET | ⚙️ | Enable GitHub OAuth sign-in. |
 | SMTP_EMAIL_ADDRESS / SMTP_APP_PASSWORD | ⚙️ | Gmail SMTP credentials for OTP + reset-password emails. |
 | SESSION_TTL_SECONDS | ⛭ | Override session expiry (default 1800 seconds, min 300). |
 | MAX_ACTIVE_SESSIONS | ⛭ | Limits concurrent interview sessions in memory (default 200). |
-| MAX_SESSION_QUESTIONS | ⛭ | Caps interview questions returned from the API (default 10). |
+| MAX_SESSION_QUESTIONS | Optional | Interview question limit (default 10, maximum 25). |
 | PROFILE_UPLOAD_MAX_MB | ⛭ | Max avatar upload size in MB (default 5). |
 | OTP_MAX_ATTEMPTS | ⛭ | Maximum OTP verification attempts (default 5). |
 | DEMO_USER_EMAILS / TEST_USER_EMAIL_PATTERNS | ⛭ | Comma-separated allowlists used to exclude demo/test accounts from analytics. |
@@ -239,7 +236,7 @@ Values marked ⚙️ are optional but unlock functionality; ⛭ denotes operatio
 
 ```powershell
 # Install dependencies, including the local WSGI server
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # Ensure environment variables are loaded (via .env) then run
 python app.py
@@ -251,7 +248,7 @@ python app.py
 - Visiting / opens the start page where you can launch interviews or quizzes.
 - Auth routes (/login, /signup, /verify-otp) deliver OTP-guarded forms and OAuth entry points.
 - Authenticated users can access /dashboard for analytics.
-- Admin users gain /admin navigation once logged in.
+- The intro page?s Admin icon opens `/admin/login`. Use your configured admin ID and password to reach the console.
 
 ---
 
@@ -267,7 +264,7 @@ python -m unittest discover -s Tests -p "*.py"
 
 ## Data & Assets
 - `data/questions.json` contains the curated quiz dataset.
-- `data/ai_questions.json` contains AI Interview questions and suggested answers.
+- `data/ai_questions.json` contains open-ended interview questions and suggested answers stored as `correct_answer`. Interview questions are selected locally without an API key.
 - Profile media: stored as BLOBs in the database and served via /media/profile/<user_id>.
 - Time logs: recorded per day per user, enabling streak analytics and aggregated charts.
 
@@ -275,7 +272,7 @@ python -m unittest discover -s Tests -p "*.py"
 
 ## Deployment
 - Vercel: vercel.json routes all traffic to app.py using the @vercel/python runtime.
-- Stateless execution: Interview sessions are held in memory; use sticky sessions or external storage if scaling horizontally.
+- Interview sessions and question draw state live in the server process. Multi-instance deployments need session affinity or shared state to keep an interview available across requests.
 - Persistent storage: configure DATABASE_URL for a managed Postgres instance in production.
 
 ---

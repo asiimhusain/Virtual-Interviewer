@@ -205,7 +205,8 @@ body.landing-page :is(#start-btn, #take-quiz-btn, .page-corner-logout .text-unde
 }
 
 body.landing-page .page-corner-dashboard .text-underline-action::after,
-body.landing-page .page-corner-logout .text-underline-action::after {
+body.landing-page .page-corner-logout .text-underline-action::after,
+.start-admin-link::after {
   content: attr(data-tooltip);
   position: absolute;
   top: calc(50% + 13.5px);
@@ -240,21 +241,24 @@ body.landing-page .page-corner-logout .text-underline-action:is(:hover, :focus-v
 }
 
 body.landing-page .page-corner-dashboard .text-underline-action:is(:hover, :focus-visible)::after,
-body.landing-page .page-corner-logout .text-underline-action:is(:hover, :focus-visible)::after {
+body.landing-page .page-corner-logout .text-underline-action:is(:hover, :focus-visible)::after,
+.start-admin-link:is(:hover, :focus-visible)::after {
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
 }
 
 body.theme-dark.landing-page .page-corner-dashboard .text-underline-action::after,
-body.theme-dark.landing-page .page-corner-logout .text-underline-action::after {
+body.theme-dark.landing-page .page-corner-logout .text-underline-action::after,
+body.theme-dark .start-admin-link::after {
   background: transparent;
   color: #93c5fd;
 }
 
 @media (prefers-reduced-motion: reduce) {
   body.landing-page .page-corner-dashboard .text-underline-action::after,
-  body.landing-page .page-corner-logout .text-underline-action::after {
+  body.landing-page .page-corner-logout .text-underline-action::after,
+  .start-admin-link::after {
     transition: none;
   }
 }

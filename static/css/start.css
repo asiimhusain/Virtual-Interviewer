@@ -21,8 +21,8 @@ body.start-page {
 
 .start-admin-link {
   position: absolute;
-  top: clamp(14px, 3vw, 28px);
-  left: clamp(14px, 3vw, 28px);
+  bottom: max(clamp(14px, 3vw, 28px), env(safe-area-inset-bottom));
+  left: max(clamp(14px, 3vw, 28px), env(safe-area-inset-left));
   z-index: 1;
   display: grid;
   width: 40px;

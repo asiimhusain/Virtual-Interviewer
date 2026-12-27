@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Login | InterviewBot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='console-3') }}">
+</head>
+<body class="admin-body admin-login-page">
+  <main class="admin-signin">
+    <section class="admin-signin-card" aria-labelledby="admin-signin-title">
+      <h1 id="admin-signin-title">Sign In</h1>
+      {% if error %}
+        <p class="admin-signin-error" id="admin-signin-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <form action="{{ url_for('admin.admin_login') }}" method="post"{% if error %} aria-describedby="admin-signin-error"{% endif %}>
+        <label class="admin-visually-hidden" for="admin-identifier">Email address or admin ID</label>
+        <input id="admin-identifier" name="identifier" type="text" placeholder="Email address or admin ID" autocomplete="username" required>
+        <label class="admin-visually-hidden" for="admin-password">Password</label>
+        <input id="admin-password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button class="admin-action admin-action-primary" type="submit">Sign In</button>
+      </form>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
+</body>
+</html>

@@ -289,36 +289,6 @@
     return { score, total: quizState.questions.length }
   }
 
-  const showConfirm = (onContinue) => {
-    const overlay = document.createElement('div')
-    overlay.className = 'center-confirm-overlay'
-    overlay.innerHTML = `
-      <div class="center-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <h3 id="confirm-title" class="center-confirm-title">Submit Quiz</h3>
-        <p class="center-confirm-text">Submit this quiz? You cannot change your answers afterward.</p>
-        <div class="center-confirm-actions">
-          <button type="button" class="delete-cancel-btn" id="confirm-cancel">Cancel</button>
-          <button type="button" class="delete-confirm-btn" id="confirm-continue">Continue</button>
-        </div>
-      </div>
-    `
-    document.body.appendChild(overlay)
-    const cancelBtn = overlay.querySelector('#confirm-cancel')
-    const contBtn = overlay.querySelector('#confirm-continue')
-    cancelBtn.focus()
-    cancelBtn.addEventListener('click', () => {
-      overlay.remove()
-      submitButtonEl?.focus()
-    })
-    overlay.addEventListener('keydown', event => {
-      if (event.key === 'Escape') cancelBtn.click()
-    })
-    contBtn.addEventListener('click', () => {
-      overlay.remove()
-      if (typeof onContinue === 'function') onContinue()
-    })
-  }
-
   const lockQuiz = () => {
     if (isLocked) return
     isLocked = true
@@ -766,7 +736,7 @@
     submitButtonEl.addEventListener('click', () => {
       if (isLocked) return
       if (!quizState || !Array.isArray(quizState.questions) || !quizState.questions.length) return
-      showConfirm(() => completeQuizSubmission({ reason: 'manual' }))
+      completeQuizSubmission({ reason: 'manual' })
     })
 
     retakeButtonEl.addEventListener('click', () => {

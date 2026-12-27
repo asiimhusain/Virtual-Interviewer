@@ -1,6 +1,6 @@
 # Unit tests for app.py
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import sys
 import os
 import json
@@ -130,6 +130,31 @@ class TestFlaskApp(unittest.TestCase):
         response = self.client.get('/dashboard', follow_redirects=False)
         self.assertEqual(response.status_code, 302)
         self.assertIn('no-store', response.headers.get('Cache-Control', ''))
+
+    def test_admin_redirect_uses_dedicated_login(self):
+        response = self.client.get('/admin/', follow_redirects=True)
+        self.assertEqual(response.request.path, '/admin/login')
+        self.assertIn(b'Admin Login', response.data)
+        self.assertNotIn(b'Sign up', response.data)
+
+    @patch('app._find_user_by_login_identifier')
+    def test_admin_login_rejects_regular_account(self, find_user):
+        find_user.return_value = Mock(is_admin=False)
+        find_user.return_value.check_password.return_value = True
+        response = self.client.post('/admin/login', data={'identifier': 'member', 'password': 'example'})
+        self.assertEqual(response.status_code, 401)
+        with self.client.session_transaction() as user_session:
+            self.assertNotIn('user_id', user_session)
+
+    @patch('app._start_user_session')
+    @patch('app._find_user_by_login_identifier')
+    def test_admin_login_redirects_authorized_user_to_panel(self, find_user, start_session):
+        find_user.return_value = Mock(is_admin=True)
+        find_user.return_value.check_password.return_value = True
+        response = self.client.post('/admin/login', data={'identifier': 'admin@example.test', 'password': 'example'})
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(response.headers.get('Location'), '/admin/')
+        start_session.assert_called_once_with(find_user.return_value)
     
     @patch('app.fetch_unique_interview_questions')
     def test_start_interview_success(self, mock_fetch):

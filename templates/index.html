@@ -6,21 +6,21 @@
     <title>{% if page == 'start' %}InterviewBot • Practice Smarter{% elif page == 'quiz' %}Quiz | Virtual Interviewer{% elif page == 'admin' %}{{ title or 'Admin Panel' }} • InterviewBot{% else %}Virtual Interviewer{% endif %}</title>
     {% if page == 'admin' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='console-3') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}">
     {% else %}
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='answer-text-size-4') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-logout-text-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-admin-bottom-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='thinking-size-reduced-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='interview-timer-bg-2') }}">
     {% if page == 'quiz' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmation.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='summary-option-size-8') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='quiz-nav-transparent-1') }}">
     {% endif %}
     {% endif %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='sage-actions-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css', v='admin-layout-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='admin-hover-label-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='11') }}">
@@ -58,10 +58,12 @@
   </div>
   <div class="start-shell">
     <canvas class="falling-particles" aria-hidden="true"></canvas>
-    <a class="start-admin-link" href="{{ url_for('admin.admin_dashboard') }}" aria-label="Admin" title="Admin">
+    <a class="start-admin-link" href="{{ url_for('admin.admin_login') }}" aria-label="Admin" data-tooltip="Admin">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3 4 6v5c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6l-8-3Z" />
-        <path d="m9 12 2 2 4-4" />
+        <circle cx="9" cy="7" r="3.5" />
+        <path d="M2.5 20v-2a4 4 0 0 1 4-4H11" />
+        <path d="m16 12 .5-1.5h2l.5 1.5 1.3.8 1.5-.3 1 1.7-1 1.2v1.6l1 1.2-1 1.7-1.5-.3-1.3.8-.5 1.5h-2l-.5-1.5-1.3-.8-1.5.3-1-1.7 1-1.2v-1.6l-1-1.2 1-1.7 1.5.3Z" />
+        <circle cx="17.5" cy="16.2" r="1.3" />
       </svg>
     </a>
     <h1 class="start-heading" aria-label="INTERVIEWBOT"><span class="start-heading-left">INTERVIEW</span><span class="start-heading-bar" aria-hidden="true"></span><span class="start-heading-right">BOT</span></h1>
@@ -112,235 +114,12 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js', v='summary-question-review-2') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='quiz-direct-submit-1') }}"></script>
     {% elif page == 'admin' %}
-    {% set view = current_view or 'dashboard' %}
-  <div class="admin-layout">
-    <main class="admin-main">
-      <nav class="admin-top-nav" aria-label="Admin navigation">
-        <a class="admin-top-nav-link{% if view == 'dashboard' %} active{% endif %}" href="{{ url_for('admin.admin_dashboard') }}">Overview</a>
-        <a class="admin-top-nav-link{% if view == 'users' %} active{% endif %}" href="{{ url_for('admin.admin_users') }}">Users</a>
-        <a class="admin-top-nav-link" href="{{ url_for('landing') }}">Home</a>
-        <form class="admin-logout-form" action="{{ url_for('logout') }}" method="post">
-          <button class="admin-top-nav-link" type="submit">Logout</button>
-        </form>
-      </nav>
-
-      {% with messages = get_flashed_messages() %}
-        {% set ns = namespace(hero=None, danger=None, fallback=None) %}
-        {% if messages %}
-        {% set hero_messages = ['Account Created Successfully', 'Verification Code Sent to Your Email', 'Temporary Password Sent to Your Email'] %}
-        {% set danger_messages = [
-          'Name, Email and Password are Required',
-          'Email and OTP are Required',
-          'No Code Found. Please Signup Again',
-          'Your Code is Expired. Resend Code',
-          'Incorrect Verification Code. Please Try Again',
-          'Your Signup Session Expired. Resend Code',
-          'Failed to Create Account. Please try Again',
-          'Failed to Send OTP. Please try Again',
-          'Account Already Exists',
-          'Email is Required',
-          'No Account Exists with this Email',
-          'Unable to Reset Password. Try Again',
-          'Failed to Send Password. Please try Again',
-          'Email and Password are Required',
-          'Invalid credentials',
-          'Unsupported Login Provider',
-          'Google Login is not Configured Yet',
-          'GitHub Login is not Configured Yet',
-          'Server Misconfiguration. Please Contact Support',
-          "Couldn't Signin. Please Try Again",
-          "Couldn't Retrieve Your Profile From Provider",
-          'Your Account Must Have Public Email to Signin',
-          'Unable to Sign You In Right Now. Please Try Again Later',
-          'Please Login to View Dashboard',
-          'Admin Access Required',
-          'Demo/test accounts are not managed from this panel.',
-          'You cannot change your own admin status from this panel.',
-          'User Not Found',
-          'Temporary Password is Required to Reset User Password',
-          'Email Already in Use. Try Another',
-          'Admin Cannot Delete own Account from Panel'
-        ] %}
-        {% for message in messages %}
-        {% if not ns.danger and message in danger_messages %}
-        {% set ns.danger = message %}
-        {% elif not ns.hero and message in hero_messages %}
-        {% set ns.hero = message %}
-        {% elif not ns.fallback %}
-        {% set ns.fallback = message %}
-        {% endif %}
-        {% endfor %}
-        {% endif %}
-        {% if ns.hero %}
-        <div id="logout-toast" class="logout-toast" role="alert" aria-live="polite" aria-hidden="false" data-logout-active="1" tabindex="-1" aria-labelledby="logout-toast-message">
-          <div class="logout-toast-content">
-            <p id="logout-toast-message" class="logout-toast-message">{{ ns.hero }}</p>
-            <button type="button" class="logout-toast-close" aria-label="Close" data-dismiss-toast>
-              <span class="sr-only">Close</span>
-              <svg class="logout-toast-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 6 6 18"></path>
-                <path d="m6 6 12 12"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-        {% elif ns.danger %}
-        <div id="logout-toast" class="logout-toast logout-toast--danger" role="alert" aria-live="assertive" aria-hidden="false" data-logout-active="1" tabindex="-1" aria-labelledby="logout-toast-message">
-          <div class="logout-toast-content">
-            <p id="logout-toast-message" class="logout-toast-message logout-toast-message--danger">&#9888;&#65039; {{ ns.danger }}</p>
-            <button type="button" class="logout-toast-close" aria-label="Close" data-dismiss-toast>
-              <span class="sr-only">Close</span>
-              <svg class="logout-toast-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 6 6 18"></path>
-                <path d="m6 6 12 12"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-        {% elif ns.fallback %}
-        <div id="logout-toast" class="logout-toast" role="alert" aria-live="polite" aria-hidden="false" data-logout-active="1" tabindex="-1" aria-labelledby="logout-toast-message">
-          <div class="logout-toast-content">
-            <p id="logout-toast-message" class="logout-toast-message">{{ ns.fallback }}</p>
-            <button type="button" class="logout-toast-close" aria-label="Close" data-dismiss-toast>
-              <span class="sr-only">Close</span>
-              <svg class="logout-toast-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 6 6 18"></path>
-                <path d="m6 6 12 12"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-        {% endif %}
-      {% endwith %}
-
-      <section class="admin-content">
-        {% if view == 'dashboard' %}
-          <div class="admin-metrics">
-            <article class="admin-card">
-              <h2>Total Users</h2>
-              <p class="admin-metric">{{ total_users | default(0) }}</p>
-            </article>
-            <article class="admin-card">
-              <h2>Time Logs</h2>
-              <p class="admin-metric">{{ total_time_logs | default(0) }}</p>
-            </article>
-          </div>
-
-          <div class="admin-panels">
-            <section class="admin-card">
-              <header class="admin-card-header">
-                <h2>Recent Users</h2>
-              </header>
-              <div class="admin-table-wrapper">
-                <table class="admin-table">
-                  <thead>
-                    <tr>
-                      <th>ID</th>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Admin</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% set recent = recent_users | default([]) %}
-                    {% for user in recent %}
-                    <tr>
-                      <td>{{ user.id }}</td>
-                      <td>{{ user.name or '—' }}</td>
-                      <td>{{ user.email }}</td>
-                      <td>{{ 'Yes' if user.is_admin else 'No' }}</td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="4" class="admin-empty">No users yet.</td></tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-        {% elif view == 'users' %}
-          <section class="admin-card">
-            <header class="admin-card-header">
-              <div>
-                <h2>Users</h2>
-                <p class="admin-card-sub">Promote trusted accounts and reset credentials when needed.</p>
-              </div>
-            </header>
-            <div class="admin-table-wrapper">
-              <table class="admin-table">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Location</th>
-                    <th>Toggle Admin</th>
-                    <th>Reset Password</th>
-                    <th>Edit</th>
-                    <th>Delete User</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% set all_users = users | default([]) %}
-                  {% for user in all_users %}
-                  {% set profile = profile_map.get(user.id) if profile_map is defined else None %}
-                  <tr>
-                    <td>{{ user.id }}</td>
-                    <td>{{ user.name or '—' }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ profile.location if profile and profile.location else '—' }}</td>
-                    <td>
-                      <form method="post" action="{{ url_for('admin.admin_toggle_admin', user_id=user.id) }}" class="admin-inline-form">
-                        <button type="submit" class="admin-btn admin-btn-secondary">{{ 'Remove Admin' if user.is_admin else 'Make Admin' }}</button>
-                      </form>
-                    </td>
-                    <td>
-                      <form method="post" action="{{ url_for('admin.admin_reset_password', user_id=user.id) }}" class="admin-inline-form">
-                        <input type="text" name="temporary_password" placeholder="Temporary password" required />
-                        <button type="submit" class="admin-btn">Set</button>
-                      </form>
-                    </td>
-                    <td>
-                      <details class="admin-inline-edit">
-                        <summary class="admin-inline-edit-trigger">Edit</summary>
-                        <form method="post" action="{{ url_for('admin.admin_update_user', user_id=user.id) }}" class="admin-inline-form admin-inline-edit-form">
-                          <input type="text" name="name" placeholder="Name" value="{{ user.name or '' }}" />
-                          <input type="email" name="email" placeholder="Email" value="{{ user.email or '' }}" required />
-                          <input type="text" name="location" placeholder="Location" value="{{ profile.location if profile and profile.location else '' }}" />
-                          <button type="submit" class="admin-btn">Save</button>
-                        </form>
-                      </details>
-                    </td>
-                    <td>
-                      <form method="post" action="{{ url_for('admin.admin_delete_user', user_id=user.id) }}" class="admin-inline-form">
-                        <button type="button" class="admin-btn admin-btn-danger" onclick="this.nextElementSibling.showModal()">Delete</button>
-                        <dialog class="admin-delete-dialog" aria-labelledby="delete-title-{{ user.id }}">
-                          <h3 id="delete-title-{{ user.id }}">Delete this user permanently?</h3>
-                          <p>This will remove their data.</p>
-                          <div class="admin-confirm-actions">
-                            <button class="admin-btn" type="button" autofocus onclick="this.closest('dialog').close()">Cancel</button>
-                            <button class="admin-btn" type="submit">Delete</button>
-                          </div>
-                        </dialog>
-                      </form>
-                    </td>
-                  </tr>
-                  {% else %}
-                  <tr><td colspan="8" class="admin-empty">No users found.</td></tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        {% endif %}
-      </section>
-    </main>
-  </div>
-  <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-  <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+    {% include "admin-panel.html" %}
+    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin.js', v='panel-1') }}"></script>
     {% else %}
     {% if session.get('user_id') %}
     <div class="page-corner-dashboard">
@@ -566,7 +345,7 @@
     <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='interview-next-delay-1s') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='interview-header-labels-4') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-dropdowns.js', v='1') }}"></script>
     {% endif %}

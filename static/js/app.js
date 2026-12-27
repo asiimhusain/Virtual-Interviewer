@@ -167,6 +167,7 @@ class VirtualInterviewer {
                 this.currentSession = data.session_id;
                 this.questions = data.questions;
                 this.currentQuestionIndex = 0;
+                this.role = role;
                 this.difficulty = difficulty;
                 this.questionTimeRemaining = this.getQuestionDurationSeconds(this.difficulty);
                 
@@ -502,7 +503,9 @@ class VirtualInterviewer {
 
         questionBox.innerHTML = `
             <p class="question-heading">
-                <strong>Question ${index + 1}:</strong>
+                <strong>Question ${index + 1}/${this.questions.length}</strong>
+                <span>${this.escapeHtml(this.role || 'General Interview')}</span>
+                <span>${this.escapeHtml(this.difficulty)}</span>
                 <span class="question-timer" id="question-timer" aria-live="polite">
                     <span class="timer-value" id="question-timer-value">${timerDisplay}</span>
                 </span>

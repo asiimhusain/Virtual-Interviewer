@@ -331,39 +331,19 @@ body.theme-dark .quiz-option:not(.is-selected):hover {
   padding: 5px 10px;
   border: 0;
   border-radius: 5px;
-  background: #eceef0;
+  background: transparent;
   box-shadow: none;
   font-family: inherit;
   font-size: inherit;
 }
 body.theme-dark .quiz-nav-text {
   color: #f1f5f9; /* near-white */
-  background: #383f43;
 }
 
-/* Preserve the later, compact grey fills for Next and Previous only. */
 .quiz-page .quiz-nav #next-question-btn,
 .quiz-page .quiz-nav #prev-question-btn {
   position: relative;
-  isolation: isolate;
   padding-inline: 1.35em;
-  background: transparent;
-}
-
-.quiz-page .quiz-nav #next-question-btn::before,
-.quiz-page .quiz-nav #prev-question-btn::before {
-  content: "";
-  position: absolute;
-  inset: 3px -3px;
-  z-index: -1;
-  border-radius: inherit;
-  background: #eceef0;
-  pointer-events: none;
-}
-
-body.theme-dark.quiz-page .quiz-nav #next-question-btn::before,
-body.theme-dark.quiz-page .quiz-nav #prev-question-btn::before {
-  background: #383f43;
 }
 .quiz-nav-text:hover, .quiz-nav-text:focus-visible {
   text-decoration: none;

@@ -17,6 +17,7 @@ body.interview-mode #interview-screen {
 
 body.interview-mode .question-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 0 0 16px;
@@ -25,8 +26,15 @@ body.interview-mode .question-heading {
 }
 
 body.interview-mode .question-heading .question-timer {
-  margin: 0;
-  justify-content: flex-start;
+  margin: 0 0 0 auto;
+  justify-content: flex-end;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #eee;
+}
+
+body.theme-dark.interview-mode .question-heading .question-timer {
+  background: #374151;
 }
 
 body.theme-dark.interview-mode .question-heading {
@@ -279,10 +287,20 @@ body.theme-dark #interview-submit-loader::backdrop { background: #171d19; }
   gap: 9px;
   margin: 0;
   font-family: "Poppins", sans-serif;
-  font-size: calc(clamp(18px, 3vw, 28px) - 8px);
+  font-size: calc(clamp(18px, 3vw, 28px) - 10px);
   font-weight: 400;
   letter-spacing: 0.24em;
   text-transform: uppercase;
+}
+
+#landing-working-loader .interview-submit-status {
+  font-size: 14px;
+}
+
+@media (max-width: 620px) {
+  #landing-working-loader .interview-submit-status {
+    font-size: 12px;
+  }
 }
 
 #interview-submit-loader .interview-submit-status {

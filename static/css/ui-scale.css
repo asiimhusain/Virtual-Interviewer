@@ -1,5 +1,5 @@
 /* Apply one proportional scale across app pages while leaving both landing views unchanged. */
-body:not(.start-page):not(.landing-page):not(.auth-page) {
+body:not(.start-page):not(.landing-page):not(.auth-page):not(.admin-body) {
   zoom: 0.8;
 }
 
