@@ -8,7 +8,6 @@ from flask import (
     flash,
     redirect,
     url_for,
-    render_template_string,
     Blueprint,
     send_from_directory,
     send_file,
@@ -20,6 +19,9 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
 import os
 import io
+from functools import lru_cache
+from hashlib import sha256
+from pathlib import Path
 from dotenv import load_dotenv
 from authlib.integrations.flask_client import OAuth
 from services.api_service import (
@@ -41,7 +43,7 @@ import string
 from email.mime.text import MIMEText
 import secrets
 from datetime import datetime, date, timedelta
-from sqlalchemy import text, or_, LargeBinary
+from sqlalchemy import Index, LargeBinary, literal, or_, text
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash as wz_generate_password_hash, check_password_hash as wz_check_password_hash
 from werkzeug.http import http_date
@@ -66,6 +68,12 @@ def _normalized_database_url():
 
 app.config["SQLALCHEMY_DATABASE_URI"] = _normalized_database_url()
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+if app.config["SQLALCHEMY_DATABASE_URI"].startswith("postgresql"):
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
+    if os.getenv("VERCEL") == "1":
+        app.config["SQLALCHEMY_ENGINE_OPTIONS"].update(
+            pool_size=2, max_overflow=2, pool_use_lifo=True
+        )
 
 db = SQLAlchemy(app)
 
@@ -90,15 +98,48 @@ app.secret_key = SECRET_KEY
 CORS(app)
 
 
+@lru_cache(maxsize=256)
+def _asset_digest(path, version):
+    return sha256(path.read_bytes()).hexdigest()[:24]
+
+
+def _asset_version(filename):
+    path = Path(app.static_folder, filename)
+    try:
+        if not app.debug:
+            # Normal runs use one asset revision until the server restarts.
+            return _asset_digest(path, None)
+        stat = path.stat()
+        return _asset_digest(path, (stat.st_mtime_ns, stat.st_size))
+    except OSError:
+        return os.getenv('VERCEL_GIT_COMMIT_SHA')
+
+
+@app.url_defaults
+def _version_static_urls(endpoint, values):
+    filename = values.get('filename')
+    if endpoint == 'static' and filename and Path(filename).suffix in {'.css', '.js'}:
+        version = _asset_version(filename)
+        if version:
+            values['v'] = version
+
+
 @app.after_request
 def _apply_secure_cache_headers(response):
     if request.endpoint == 'static':
+        filename = request.view_args['filename']
+        if (response.status_code in {200, 206, 304}
+                and Path(filename).suffix in {'.css', '.js'}
+                and request.args.get('v')
+                and request.args['v'] == _asset_version(filename)):
+            response.headers['Cache-Control'] = 'public, max-age=86400, immutable'
         return response
 
     is_protected_path = (
         request.path.startswith('/admin')
         or request.path.startswith('/dashboard')
         or request.path.startswith('/api')
+        or request.path.startswith('/auth/')
         or request.path == '/logout'
         or request.endpoint in {'start_page', 'login', 'signup', 'verify_otp', 'forgot_password'}
     )
@@ -351,6 +392,9 @@ class Result(db.Model):
     details = db.Column(db.Text, nullable=True)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     kind = db.Column(db.String(32), nullable=True)  # 'interview' or 'quiz'
+
+
+_results_history_index = Index('ix_result_user_timestamp', Result.user_id, Result.timestamp.desc())
 
 def _ensure_result_details_column():
     """Best-effort migration to add 'details' column to result table if missing.
@@ -763,8 +807,8 @@ def _is_sqlite_database():
         return False
 
 
-# Ensure DB and tables exist
-with app.app_context():
+def initialize_database():
+    """Create missing tables and prepare an existing installation."""
     db.create_all()
     # SQLite-only compatibility migrations for older local databases
     if _is_sqlite_database():
@@ -773,7 +817,38 @@ with app.app_context():
         _ensure_usermeta_columns()
         _ensure_otp_attempts_column()
     _ensure_seed_admin()
-    # Manual question management preferred; auto-generator removed
+
+
+app.cli.command("init-db")(initialize_database)
+
+
+@app.cli.command("index-results")
+def index_results():
+    """Index existing history rows without modifying result data."""
+    with db.engine.connect() as connection:
+        if connection.dialect.name == 'postgresql':
+            connection = connection.execution_options(isolation_level='AUTOCOMMIT')
+            connection.execute(text(
+                'CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_result_user_timestamp '
+                'ON result (user_id, timestamp DESC)'
+            ))
+        else:
+            with connection.begin():
+                _results_history_index.create(connection, checkfirst=True)
+
+
+if os.getenv("SKIP_DATABASE_INIT") != "1":
+    with app.app_context():
+        initialize_database()
+
+
+@lru_cache(maxsize=4)
+def _compile_auth_template(environment, source):
+    return environment.from_string(source)
+
+
+def _render_auth_template(source, **context):
+    return render_template(_compile_auth_template(app.jinja_env, source), **context)
 
 @app.route('/')
 def start_page():
@@ -1614,13 +1689,13 @@ def signup():
         # Basic validation
         if not name or not email or not password:
             flash('Name, Email and Password are Required')
-            return render_template_string(_signup_form)
+            return _render_auth_template(_signup_form)
 
         # Check existing user
         existing = User.query.filter_by(email=email).first()
         if existing:
             flash('Account Already Exists')
-            return render_template_string(_signup_form)
+            return _render_auth_template(_signup_form)
 
         otp_code = f"{secrets.randbelow(1_000_000):06d}"
         expiry_time = datetime.utcnow() + timedelta(minutes=5)
@@ -1645,12 +1720,12 @@ def signup():
             session.pop('pending_signup', None)
             session.pop('pending_signup_email', None)
             flash('Failed to Send OTP. Please try Again')
-            return render_template_string(_signup_form)
+            return _render_auth_template(_signup_form)
 
         flash('Verification Code Sent to Your Email')
         return redirect(url_for('verify_otp'))
 
-    return render_template_string(_signup_form)
+    return _render_auth_template(_signup_form)
 
 
 @app.route('/verify-otp', methods=['GET', 'POST'])
@@ -1663,12 +1738,12 @@ def verify_otp():
 
         if not email or not otp_value:
             flash('Email and OTP are Required')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         record = OTPVerification.query.filter_by(email=email).first()
         if not record:
             flash('No Code Found. Please Signup Again')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         if record.attempts >= OTP_MAX_ATTEMPTS:
             try:
@@ -1679,7 +1754,7 @@ def verify_otp():
             session.pop('pending_signup', None)
             session.pop('pending_signup_email', None)
             flash('Too Many Incorrect Attempts. Please Signup Again')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         if record.expiry_time < datetime.utcnow():
             try:
@@ -1690,7 +1765,7 @@ def verify_otp():
             session.pop('pending_signup', None)
             session.pop('pending_signup_email', None)
             flash('Your Code is Expired. Resend Code')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         if record.otp != otp_value:
             try:
@@ -1708,14 +1783,14 @@ def verify_otp():
                 session.pop('pending_signup', None)
                 session.pop('pending_signup_email', None)
                 flash('Too Many Incorrect Attempts. Please Signup Again')
-                return render_template_string(_verify_otp_form, email=email)
+                return _render_auth_template(_verify_otp_form, email=email)
             flash('Incorrect Verification Code. Please Try Again')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         pending = session.get('pending_signup')
         if not pending or pending.get('email') != email:
             flash('Your Signup Session Expired. Resend Code')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         try:
             user = User(
@@ -1736,14 +1811,14 @@ def verify_otp():
         except Exception:
             db.session.rollback()
             flash('Failed to Create Account. Please try Again')
-            return render_template_string(_verify_otp_form, email=email)
+            return _render_auth_template(_verify_otp_form, email=email)
 
         session.pop('pending_signup', None)
         session.pop('pending_signup_email', None)
         flash('Account Created Successfully')
         return redirect(url_for('login'))
 
-    return render_template_string(_verify_otp_form, email=prefill_email)
+    return _render_auth_template(_verify_otp_form, email=prefill_email)
 
 
 @app.route('/forgot-password', methods=['GET', 'POST'])
@@ -1755,12 +1830,12 @@ def forgot_password():
 
         if not email:
             flash('Email is Required')
-            return render_template_string(_forgot_password_form, email=email)
+            return _render_auth_template(_forgot_password_form, email=email)
 
         user = User.query.filter_by(email=email).first()
         if not user:
             flash('No Account Exists with this Email')
-            return render_template_string(_forgot_password_form, email=email)
+            return _render_auth_template(_forgot_password_form, email=email)
 
         temp_password = _generate_temp_password()
         new_hash = wz_generate_password_hash(temp_password)
@@ -1773,7 +1848,7 @@ def forgot_password():
         except Exception:
             db.session.rollback()
             flash('Unable to Reset Password. Try Again')
-            return render_template_string(_forgot_password_form, email=email)
+            return _render_auth_template(_forgot_password_form, email=email)
 
         try:
             _send_reset_password_email(email, temp_password)
@@ -1785,7 +1860,7 @@ def forgot_password():
             except Exception:
                 db.session.rollback()
             flash('Failed to Send Password. Please try Again')
-            return render_template_string(_forgot_password_form, email=email)
+            return _render_auth_template(_forgot_password_form, email=email)
 
         flash('Temporary Password Sent to Your Email')
         return redirect(url_for('login'))
@@ -1793,7 +1868,7 @@ def forgot_password():
     if request.method == 'GET' and prefill_email:
         prefill_email = prefill_email.strip().lower()
 
-    return render_template_string(_forgot_password_form, email=prefill_email)
+    return _render_auth_template(_forgot_password_form, email=prefill_email)
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -1807,19 +1882,19 @@ def login():
 
         if not identifier or not password:
             flash('Email and Password are Required')
-            return render_template_string(_login_form)
+            return _render_auth_template(_login_form)
 
         user = _find_user_by_login_identifier(identifier)
         if not user or not user.check_password(password):
             flash('Invalid credentials')
-            return render_template_string(_login_form)
+            return _render_auth_template(_login_form)
 
         # Login success
         _start_user_session(user)
 
         return redirect(url_for('landing'))
 
-    return render_template_string(_login_form)
+    return _render_auth_template(_login_form)
 
 
 @app.route('/auth/<provider>')
@@ -2024,20 +2099,20 @@ def admin_login():
         identifier = request.form.get('identifier', request.form.get('email', '')).strip()
         password = request.form.get('password', '')
         if not identifier or not password:
-            return render_template('admin-login.html', error='Enter your admin ID and password.'), 400
+            return render_template('admin-panel.html', error='Enter your admin ID and password.'), 400
 
         if DEFAULT_ADMIN_USERID and identifier.casefold() == DEFAULT_ADMIN_USERID:
             user = User.query.filter_by(email=_SEED_ADMIN_ACCOUNT_EMAIL, is_admin=True).first()
         else:
             user = _find_user_by_login_identifier(identifier)
         if not user or not user.check_password(password) or not user.is_admin:
-            return render_template('admin-login.html', error='Invalid admin credentials.'), 401
+            return render_template('admin-panel.html', error='Invalid admin credentials.'), 401
 
         session.clear()
         _start_user_session(user)
         return redirect(url_for('admin.admin_dashboard'), code=303)
 
-    return render_template('admin-login.html')
+    return render_template('admin-panel.html')
 
 
 @admin_bp.route('/')
@@ -2060,7 +2135,7 @@ def admin_dashboard():
     return render_template(
         'index.html',
         page='admin',
-        title='Admin Overview',
+        title='Admin',
         current_view='dashboard',
         total_users=total_users,
         total_time_logs=total_time_logs,
@@ -2426,9 +2501,17 @@ def api_profile():
 
     if request.method == 'GET':
         try:
-            user = db.session.get(User, user_id)
-            meta = UserMeta.query.filter_by(user_id=user_id).first()
-            prof = Profile.query.filter_by(user_id=user_id).first()
+            # Anchor to the session ID so legacy records remain readable even
+            # if their User row is missing.
+            owner = db.session.query(literal(user_id).label('id')).subquery()
+            user, meta, prof = (
+                db.session.query(User, UserMeta, Profile)
+                .select_from(owner)
+                .outerjoin(User, User.id == owner.c.id)
+                .outerjoin(UserMeta, UserMeta.user_id == owner.c.id)
+                .outerjoin(Profile, Profile.user_id == owner.c.id)
+                .one()
+            )
             data = {
                 'name': user.name if user else '',
                 'email': user.email if user else '',
@@ -3013,7 +3096,7 @@ def time_stats():
         start_day = end_day - timedelta(days=days-1)
         # Fetch rows in range
         rows = (
-            TimeLog.query
+            db.session.query(TimeLog.day, TimeLog.seconds)
             .filter(TimeLog.user_id == user_id)
             .filter(TimeLog.day >= start_day)
             .filter(TimeLog.day <= end_day)

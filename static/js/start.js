@@ -166,14 +166,19 @@
 
       const count = Math.max(96, Math.min(192, Math.round((canvasWidth * canvasHeight) / 8000)));
       for (let i = 0; i < count; i += 1) {
+        const hue = hues[i % hues.length];
+        const x = Math.random() * canvasWidth;
+        const y = Math.random() * canvasHeight;
+        const radius = 1.05 + Math.random() * 0.75;
+        const speed = 18 + Math.random() * 14;
+        const angle = (Math.random() - 0.5) * 1.05;
+        const opacity = 0.22 + Math.random() * 0.18;
         particles.push({
-          hue: hues[i % hues.length],
-          x: Math.random() * canvasWidth,
-          y: Math.random() * canvasHeight,
-          radius: 1.05 + Math.random() * 0.75,
-          speed: 18 + Math.random() * 14,
-          angle: (Math.random() - 0.5) * 1.05,
-          opacity: 0.22 + Math.random() * 0.18,
+          x, y, radius,
+          velocityX: Math.sin(angle) * speed,
+          velocityY: Math.cos(angle) * speed,
+          darkFill: `hsla(${hue}, 78%, 72%, ${opacity})`,
+          lightFill: `hsla(${hue}, 78%, 40%, ${opacity})`,
         });
       }
     };
@@ -187,12 +192,12 @@
       const elapsed = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 0;
       previousFrame = timestamp;
       particleContext.clearRect(0, 0, canvasWidth, canvasHeight);
-      const lightness = document.body.classList.contains('theme-dark') ? 72 : 40;
+      const dark = document.body.classList.contains('theme-dark');
 
       particles.forEach((particle) => {
         if (!reducedMotion) {
-          particle.y += Math.cos(particle.angle) * particle.speed * elapsed;
-          particle.x += Math.sin(particle.angle) * particle.speed * elapsed;
+          particle.y += particle.velocityY * elapsed;
+          particle.x += particle.velocityX * elapsed;
           if (particle.y > canvasHeight + particle.radius) {
             particle.y = -particle.radius;
             particle.x = Math.random() * canvasWidth;
@@ -202,7 +207,7 @@
         }
 
         particleContext.beginPath();
-        particleContext.fillStyle = `hsla(${particle.hue}, 78%, ${lightness}%, ${particle.opacity})`;
+        particleContext.fillStyle = dark ? particle.darkFill : particle.lightFill;
         particleContext.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
         particleContext.fill();
       });

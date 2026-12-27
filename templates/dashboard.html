@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Dashboard | GitHub-Style Sidebar + Charts + Table</title>
+  <title>Dashboard • InterviewBot</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css') }}" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script>
     window.IS_AUTHENTICATED = {{ 'true' if session.get('user_id') else 'false' }};
   </script>
@@ -1147,6 +1147,7 @@
 
   <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script>
+    document.addEventListener('DOMContentLoaded', () => {
     // Sidebar edit toggle
     const editBtn = document.getElementById("editBtn");
     const editCard = document.getElementById("editCard");
@@ -2058,6 +2059,7 @@
       if (document.visibilityState === 'visible') start();
       window.addEventListener('beforeunload', () => stop());
     }
+    });
   </script>
 </body>
 </html>

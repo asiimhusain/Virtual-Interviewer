@@ -308,11 +308,11 @@ class VirtualInterviewer {
                     });
                 };
 
-                const responses = [`/questions.json?t=${Date.now()}`];
+                const responses = ['/questions.json'];
                 let allQuestions = [];
                 for (const endpoint of responses) {
                     try {
-                        const resp = await fetch(endpoint, { cache: 'no-store' });
+                        const resp = await fetch(endpoint, { cache: 'no-cache' });
                         if (!resp.ok) continue;
                         const data = await resp.json();
                         if (Array.isArray(data)) {

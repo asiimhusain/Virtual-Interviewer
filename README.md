@@ -131,7 +131,7 @@ Virtual-Interviewer/
 ├── templates/
 │   ├── index.html             # Intro page, interview screen, quiz shell, and shared page layout
 │   ├── dashboard.html         # Authenticated user dashboard
-│   └── ...                    # Includes admin-login.html and admin-panel.html
+│   └── ...                    # Includes admin-panel.html
 ├── Tests/
 │   ├── test_api_service.py    # Unit tests for data selection and evaluation helpers
 │   └── test_app.py            # Flask endpoint tests with extensive mocking
@@ -272,9 +272,13 @@ python -m unittest discover -s Tests -p "*.py"
 ---
 
 ## Deployment
-- Vercel: vercel.json routes all traffic to app.py using the @vercel/python runtime.
+- Vercel publishes `static/` as static build output and routes application requests to `app.py`. Check that CSS and JavaScript resolve directly in a preview deployment. Their URLs include a content version.
+- Restart the local server after editing assets when running outside Flask debug mode so it refreshes asset versions.
 - Active interviews and submitted responses are stored in the database. The same browser tab can resume after a reload. Use the same database and a stable `SECRET_KEY` across server processes for signed-in recovery.
 - Persistent storage: configure DATABASE_URL for a managed Postgres instance in production.
+- For a provisioned database, set `SKIP_DATABASE_INIT=1` to avoid schema checks and admin seeding at every process start. Before enabling it on an installation, run `python -m flask --app app init-db` with the intended database configuration. Run that command again when provisioning a fresh database or changing the seeded admin.
+- Existing databases can add the result-history index with `python -m flask --app app index-results`. PostgreSQL builds it concurrently. New databases receive the index at table creation.
+- Check that the Vercel function region is close to the database region and that the deployment uses a supported Python version. Local and production runtime versions can differ.
 
 ---
 

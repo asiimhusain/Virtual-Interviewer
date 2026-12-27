@@ -7,16 +7,10 @@ import json
 import math
 from collections import defaultdict
 from functools import lru_cache
-from textblob import TextBlob
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
 QUESTION_DATA_DIR = os.path.join(BASE_DIR, 'data')
 QUESTIONS_DATASET_PATH = os.path.join(QUESTION_DATA_DIR, 'questions.json')
-
-_QUESTIONS_CACHE = {
-    'mtime': None,
-    'questions': None,
-}
 
 ALLOWED_ROLES = [
     "General Interview",
@@ -75,32 +69,18 @@ def format_code_blocks(text):
     return formatted
 
 
-def _load_question_dataset():
-    """Load and cache question dataset from disk with mtime invalidation."""
-    global _QUESTIONS_CACHE
-    try:
-        stat = os.stat(QUESTIONS_DATASET_PATH)
-        mtime = stat.st_mtime
-    except FileNotFoundError:
-        _QUESTIONS_CACHE['mtime'] = None
-        _QUESTIONS_CACHE['questions'] = []
-        return []
+@lru_cache(maxsize=1)
+def _quiz_dataset(path, file_version):
+    """Read one revision and keep its filtered pools together."""
+    with open(path, encoding='utf-8') as dataset_file:
+        payload = json.load(dataset_file)
+    dataset = payload if isinstance(payload, list) else ()
 
-    if _QUESTIONS_CACHE['questions'] is not None and _QUESTIONS_CACHE['mtime'] == mtime:
-        return _QUESTIONS_CACHE['questions']
+    @lru_cache(maxsize=84)
+    def pool(role, difficulty):
+        return _filter_quiz_questions(dataset, role, difficulty)
 
-    try:
-        with open(QUESTIONS_DATASET_PATH, 'r', encoding='utf-8') as dataset_file:
-            payload = json.load(dataset_file)
-    except (json.JSONDecodeError, OSError):
-        _QUESTIONS_CACHE['mtime'] = mtime
-        _QUESTIONS_CACHE['questions'] = []
-        return []
-
-    questions = payload if isinstance(payload, list) else []
-    _QUESTIONS_CACHE['mtime'] = mtime
-    _QUESTIONS_CACHE['questions'] = questions
-    return questions
+    return pool
 
 
 def _normalize_question_key(question_text, *, options=None, role=None, difficulty=None):
@@ -155,13 +135,7 @@ def _normalize_difficulty_filter(difficulty):
     return None
 
 
-def get_random_quiz_questions(role=None, difficulty=None, limit=None):
-    dataset = _load_question_dataset()
-    if not dataset:
-        return [], 0
-
-    role_filter = _normalize_role_filter(role)
-    difficulty_filter = _normalize_difficulty_filter(difficulty)
+def _filter_quiz_questions(dataset, role_filter, difficulty_filter):
 
     seen_keys = set()
     filtered = []
@@ -191,16 +165,21 @@ def get_random_quiz_questions(role=None, difficulty=None, limit=None):
         seen_keys.add(key)
         filtered.append(item)
 
+    return tuple(filtered)
+
+
+def get_random_quiz_questions(role=None, difficulty=None, limit=None):
+    try:
+        stat = os.stat(QUESTIONS_DATASET_PATH)
+        version = (stat.st_ino, stat.st_mtime_ns, stat.st_size)
+        pool = _quiz_dataset(QUESTIONS_DATASET_PATH, version)
+    except (json.JSONDecodeError, OSError):
+        return [], 0
+
+    filtered = pool(_normalize_role_filter(role), _normalize_difficulty_filter(difficulty))
     available = len(filtered)
-    if available <= 1:
-        return filtered[:limit] if isinstance(limit, int) and limit and limit > 0 else filtered, available
-
-    random.shuffle(filtered)
-
-    if isinstance(limit, int) and limit > 0:
-        filtered = filtered[:limit]
-
-    return filtered, available
+    count = min(limit, available) if isinstance(limit, int) and limit > 0 else available
+    return random.sample(filtered, count), available
 
 
 @lru_cache(maxsize=1)
@@ -257,6 +236,8 @@ def _get_interview_reference(question, role, difficulty):
 
 # Analyze Tone Function 
 def analyze_tone(text):
+    from textblob import TextBlob
+
     blob = TextBlob(text)
     result = blob.sentiment.polarity
 

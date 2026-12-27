@@ -3,17 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page == 'start' %}InterviewBot • Practice Smarter{% elif page == 'quiz' %}Quiz | Virtual Interviewer{% elif page == 'admin' %}{{ title or 'Admin Panel' }} • InterviewBot{% else %}Virtual Interviewer{% endif %}</title>
+    <title>{% if page == 'quiz' %}Quiz • InterviewBot{% elif page == 'admin' %}{{ title or 'Admin Panel' }} • InterviewBot{% else %}InterviewBot{% endif %}</title>
     {% if page == 'admin' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v='console-3') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css') }}">
     {% else %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='answer-text-size-4') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/start.css', v='intro-admin-bottom-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
+    {% if page == 'landing' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='interview-timer-bg-2') }}">
+    {% endif %}
     {% if page == 'quiz' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='quiz-nav-transparent-1') }}">
     {% endif %}
@@ -21,8 +25,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-scale.css', v='admin-layout-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='admin-hover-label-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
+    {% if page == 'landing' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='12') }}">
+    {% endif %}
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -338,7 +344,7 @@
     <dialog id="interview-submit-loader" aria-label="Interview evaluation">
         {{ working_loader_content() }}
     </dialog>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
