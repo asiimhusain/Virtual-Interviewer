@@ -36,7 +36,7 @@ Virtual Interviewer is a full-stack practice platform that delivers role-based i
 ## Feature Highlights
 
 ### AI Interview Mode
-- Draws from 10,300 local interview questions across 20 roles in `data/ai_questions.json`, filtered by role and difficulty. Draws avoid repeats within the running server process until the pool cycles.
+- Draws from 10,300 local interview questions across 20 roles in `data/ai_questions.json`, filtered by role and difficulty. Database-backed history tracks which questions each account has seen, using the oldest questions again only when there are too few unseen ones.
 - Per-question timers (Easy 60s, Medium 90s, Hard 120s) with automatic progression on timeout.
 - Typed answers, live speech recognition (Web Speech API),.
 - **Next** saves the current answer. Final **Submit** evaluates all saved answers with OpenRouter and displays scores, feedback, tone, and suggested answers from the question bank. Successfully scored answers are retained if a submission needs a retry.
@@ -221,8 +221,8 @@ Where to add environment variables:
 | GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET | ⚙️ | Enable Google OAuth sign-in. |
 | GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET | ⚙️ | Enable GitHub OAuth sign-in. |
 | SMTP_EMAIL_ADDRESS / SMTP_APP_PASSWORD | ⚙️ | Gmail SMTP credentials for OTP + reset-password emails. |
-| SESSION_TTL_SECONDS | ⛭ | Override session expiry (default 1800 seconds, min 300). |
-| MAX_ACTIVE_SESSIONS | ⛭ | Limits concurrent interview sessions in memory (default 200). |
+| SESSION_TTL_SECONDS | ⛭ | Interview recovery window after the last saved response (default 1800 seconds, minimum 300). |
+| MAX_ACTIVE_SESSIONS | ⛭ | Limits active interviews in the database (default 200). |
 | MAX_SESSION_QUESTIONS | Optional | Interview question limit (default 10, maximum 25). |
 | PROFILE_UPLOAD_MAX_MB | ⛭ | Max avatar upload size in MB (default 5). |
 | OTP_MAX_ATTEMPTS | ⛭ | Maximum OTP verification attempts (default 5). |
@@ -272,7 +272,7 @@ python -m unittest discover -s Tests -p "*.py"
 
 ## Deployment
 - Vercel: vercel.json routes all traffic to app.py using the @vercel/python runtime.
-- Interview sessions and question draw state live in the server process. Multi-instance deployments need session affinity or shared state to keep an interview available across requests.
+- Active interviews and submitted responses are stored in the database. The same browser tab can resume after a reload. Use the same database and a stable `SECRET_KEY` across server processes for signed-in recovery.
 - Persistent storage: configure DATABASE_URL for a managed Postgres instance in production.
 
 ---

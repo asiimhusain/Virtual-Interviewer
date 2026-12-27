@@ -12,6 +12,7 @@ from services.api_service import (
     analyze_tone,
     evaluate_answer,
     fetch_unique_interview_questions,
+    interview_question_ids,
 )
 
 
@@ -216,7 +217,8 @@ class TestLocalInterviewQuestions(unittest.TestCase):
     @patch('services.api_service.requests.post')
     def test_draw_uses_local_role_and_difficulty_without_an_api_key(self, mock_post):
         easy = fetch_unique_interview_questions(20, 'Network Engineer', 'Easy')
-        next_easy = fetch_unique_interview_questions(20, 'Network Engineer', 'Easy')
+        seen = interview_question_ids(easy, 'Network Engineer', 'Easy')
+        next_easy = fetch_unique_interview_questions(20, 'Network Engineer', 'Easy', seen_ids=seen)
         hard = fetch_unique_interview_questions(20, 'Network Engineer', 'Hard')
         self.assertEqual(len(easy), 20)
         self.assertEqual(len(next_easy), 20)
@@ -225,7 +227,7 @@ class TestLocalInterviewQuestions(unittest.TestCase):
         self.assertFalse(set(easy) & set(hard))
         mock_post.assert_not_called()
 
-    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': ''})
+    @patch.dict(os.environ, {'OPENROUTER_EVALUATION_API_KEY': '', 'OPENROUTER_EVALUATION_API_KEY2': ''})
     @patch('services.api_service.requests.post')
     def test_reference_is_available_without_fabricating_an_evaluation(self, mock_post):
         question, = fetch_unique_interview_questions(1, 'Network Engineer', 'Hard')

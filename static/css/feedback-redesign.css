@@ -276,10 +276,18 @@ body.feedback-mode .feedback-restart #restart-btn {
   letter-spacing: 0.28em;
 }
 
-body.feedback-mode .feedback-restart #restart-btn.dashboard-action,
+body.feedback-mode .feedback-restart #restart-btn.dashboard-action {
+  background: transparent;
+  color: #1d4ed8;
+}
+
 body.feedback-mode .feedback-restart #restart-btn.dashboard-action:is(:hover, :focus-visible) {
   background: transparent;
+  color: #111827;
 }
+
+body.theme-dark.feedback-mode .feedback-restart #restart-btn.dashboard-action { color: #93c5fd; }
+body.theme-dark.feedback-mode .feedback-restart #restart-btn.dashboard-action:is(:hover, :focus-visible) { color: #f1f5f9; }
 
 body.theme-dark.feedback-mode { background: #171d19; }
 body.theme-dark.feedback-mode .feedback-overview { background: transparent; }

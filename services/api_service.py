@@ -7,7 +7,6 @@ import json
 import math
 from collections import defaultdict
 from functools import lru_cache
-from threading import Lock
 from textblob import TextBlob
 
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
@@ -213,65 +212,46 @@ def _load_interview_bank():
 
     pools = defaultdict(list)
     references = {}
+    ids = {}
     for row in rows:
         question = row['question']
         key = (row['role'], row['difficulty'])
         pools[key].append(question)
         references[(*key, question)] = row['correct_answer']
-    return pools, references
+        ids[(*key, question)] = row['id']
+    return pools, references, ids
 
 
-_interview_draw_lock = Lock()
-_interview_remaining = {}
-_interview_last_draw = {}
+def interview_question_ids(questions, role, difficulty):
+    _, _, ids = _load_interview_bank()
+    return [ids[key] for question in questions if (key := (role, difficulty, question)) in ids]
 
 
-def fetch_unique_interview_questions(count, role, difficulty):
-    """Draw without replacement for the role and difficulty on this process."""
-    if count < 1:
-        return []
-    role = role if role in ALLOWED_ROLES else 'General Interview'
-    difficulty = (difficulty or 'Easy').title()
-    if difficulty not in {'Easy', 'Medium', 'Hard'}:
-        difficulty = 'Easy'
-
+def fetch_unique_interview_questions(count, role, difficulty, *, seen_ids=()):
+    """Prefer unseen questions, then reuse the oldest eligible questions."""
+    pools, _, ids = _load_interview_bank()
     key = (role, difficulty)
-    pools, _ = _load_interview_bank()
-    pool = pools[key]
-    count = min(count, len(pool))
+    pool = pools.get(key, ())
+    history = {question_id: index for index, question_id in enumerate(seen_ids)}
+    remaining = random.sample(pool, len(pool))
+    candidates = [(question, history.get(ids[(*key, question)], -1)) for question in remaining]
+    selected = []
+    scenarios = set()
 
-    with _interview_draw_lock:
-        remaining = _interview_remaining.get(key, []).copy()
-        last_draw = _interview_last_draw.get(key, set())
-        selected = []
-        selected_scenarios = set()
-        if not remaining:
-            remaining = random.sample(pool, len(pool))
-
-        while len(selected) < count:
-            if not remaining:
-                selected_set = set(selected)
-                remaining = [question for question in pool if question not in selected_set]
-                random.shuffle(remaining)
-            # Prefer different scenarios within one interview when possible.
-            index = min(
-                range(len(remaining)),
-                key=lambda i: (
-                    remaining[i] in last_draw,
-                    remaining[i].split('. ', 1)[0] in selected_scenarios,
-                ),
-            )
-            question = remaining.pop(index)
-            selected.append(question)
-            selected_scenarios.add(question.split('. ', 1)[0])
-        _interview_remaining[key] = remaining
-        _interview_last_draw[key] = set(selected)
-
+    for _ in range(min(count, len(candidates))):
+        index = min(range(len(candidates)), key=lambda i: (
+            candidates[i][1] != -1,
+            candidates[i][0].split('. ', 1)[0] in scenarios if candidates[i][1] == -1 else False,
+            candidates[i][1],
+        ))
+        question, _ = candidates.pop(index)
+        selected.append(question)
+        scenarios.add(question.split('. ', 1)[0])
     return selected
 
 
 def _get_interview_reference(question, role, difficulty):
-    _, references = _load_interview_bank()
+    _, references, _ = _load_interview_bank()
     return references.get((role, difficulty, question), 'Not available')
 
 

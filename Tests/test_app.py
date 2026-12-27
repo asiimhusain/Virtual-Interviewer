@@ -9,13 +9,15 @@ import string
 from datetime import datetime, timedelta
 
 from flask import session
+from requests import ConnectionError
 
 # Add parent directory to path for imports
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from app import (
     app,
-    user_sessions,
+    InterviewSession,
+    InterviewQuestionHistory,
     db,
     User,
     UserMeta,
@@ -36,6 +38,33 @@ from app import (
 )
 import io
 import uuid
+
+
+class InterviewFixtures:
+    def clear(self):
+        with app.app_context():
+            InterviewSession.query.delete()
+            InterviewQuestionHistory.query.delete()
+            db.session.commit()
+
+    def __setitem__(self, session_id, payload):
+        payload = dict(payload)
+        started = payload.get('started_at') or time.time()
+        if isinstance(started, datetime):
+            started = (started - datetime(1970, 1, 1)).total_seconds()
+        payload['started_at'] = started
+        with app.app_context():
+            db.session.add(InterviewSession(
+                id=session_id, expires_at=started + SESSION_TTL_SECONDS, payload=payload
+            ))
+            db.session.commit()
+
+    def __contains__(self, session_id):
+        with app.app_context():
+            return db.session.get(InterviewSession, session_id) is not None
+
+
+user_sessions = InterviewFixtures()
 
 
 class TestFlaskApp(unittest.TestCase):
@@ -163,7 +192,7 @@ class TestFlaskApp(unittest.TestCase):
         
         response = self.client.post('/api/start_interview',
                                    json={
-                                       'role': 'Technical',
+                                       'role': 'Software Engineer',
                                        'limit': 2,
                                        'difficulty': 'Easy'
                                    })
@@ -188,6 +217,24 @@ class TestFlaskApp(unittest.TestCase):
         question = response.get_json()['current_question']
         self.assertTrue(question.endswith('?'))
         self.assertNotIn('Options:', question)
+
+    def test_second_interview_uses_saved_question_history(self):
+        selection = {'role': 'Full Stack Dev', 'difficulty': 'Easy', 'limit': 10}
+        with self.client.session_transaction() as state:
+            state['user_id'] = 987
+        first = self.client.post('/api/start_interview', json=selection)
+        self.assertEqual(first.status_code, 200)
+
+        another_client = app.test_client()
+        with another_client.session_transaction() as state:
+            state['user_id'] = 987
+        second = another_client.post('/api/start_interview', json=selection)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(len(second.json['questions']), 10)
+        self.assertFalse(set(first.json['questions']) & set(second.json['questions']))
+        with app.app_context():
+            history = InterviewQuestionHistory.query.filter_by(owner='user:987', role='Full Stack Dev', difficulty='Easy').one()
+            self.assertEqual(len(history.seen_ids), 20)
     
     @patch('app.fetch_unique_interview_questions')
     def test_start_interview_default_values(self, mock_fetch):
@@ -208,13 +255,21 @@ class TestFlaskApp(unittest.TestCase):
         mock_fetch.side_effect = Exception("API Error")
         
         response = self.client.post('/api/start_interview',
-                                   json={'role': 'Technical'})
+                                   json={'role': 'ML Engineer'})
         
         self.assertEqual(response.status_code, 500)
         data = json.loads(response.data)
         
         self.assertFalse(data['success'])
         self.assertIn('error', data)
+
+    @patch('app.fetch_unique_interview_questions')
+    def test_interview_rejects_invalid_role_or_difficulty_without_fallback(self, fetch):
+        for selection in ({'role': 'Unknown'}, {'role': 'ML Engineer', 'difficulty': 'Unknown'}):
+            with self.subTest(selection=selection):
+                response = self.client.post('/api/start_interview', json=selection)
+                self.assertEqual(response.status_code, 400)
+        fetch.assert_not_called()
     
     @patch('app.evaluate_answer')
     @patch('app.analyze_tone')
@@ -460,7 +515,7 @@ class TestFlaskApp(unittest.TestCase):
         mock_tone.return_value = { 'tone': 'Neutral' }
 
         # Start interview
-        start = self.client.post('/api/start_interview', json={'role':'Technical','limit':1,'difficulty':'Easy'})
+        start = self.client.post('/api/start_interview', json={'role':'Software Engineer','limit':1,'difficulty':'Easy'})
         self.assertEqual(start.status_code, 200)
         sid = json.loads(start.data)['session_id']
 
@@ -484,13 +539,23 @@ class TestFlaskApp(unittest.TestCase):
         r2 = self.client.post('/api/profile', json={})
         self.assertEqual(r2.status_code, 401)
 
-    def test_oauth_route_redirects_or_external(self):
+    @patch.dict('app.OAUTH_PROVIDERS', {'google': True})
+    @patch('app.oauth.create_client')
+    def test_oauth_route_redirects_or_external(self, create_client):
+        from flask import redirect
+
+        create_client.return_value.authorize_redirect.return_value = redirect('https://accounts.google.com/')
         response = self.client.get('/auth/google')
         self.assertEqual(response.status_code, 302)
-        target = response.headers.get('Location', '')
-        self.assertTrue(target, 'Expected redirect location to be present')
-        if '/login' not in target:
-            self.assertTrue(target.startswith('https://accounts.google.com/'))
+        self.assertEqual(response.headers.get('Location'), 'https://accounts.google.com/')
+
+    @patch.dict('app.OAUTH_PROVIDERS', {'google': True})
+    @patch('app.oauth.create_client')
+    def test_oauth_provider_unavailable_returns_to_login(self, create_client):
+        create_client.return_value.authorize_redirect.side_effect = ConnectionError()
+        response = self.client.get('/auth/google')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers.get('Location'), '/login')
 
     def test_oauth_callback_redirects_when_unconfigured(self):
         response = self.client.get('/auth/google/callback')
@@ -638,6 +703,30 @@ class TestSessionManagement(unittest.TestCase):
         
         self.assertEqual(data1['session']['role'], data2['session']['role'])
         self.assertEqual(len(data1['session']['questions']), len(data2['session']['questions']))
+
+    @patch('app.evaluate_answer')
+    def test_saved_answers_survive_new_request_and_finalization_is_idempotent(self, evaluate):
+        evaluate.return_value = {
+            'score': 80, 'tone': 'Clear', 'feedback': 'Good', 'expected_answer': 'Example',
+        }
+        start = self.client.post('/api/start_interview', json={'limit': 2})
+        session_id = start.json['session_id']
+        self.client.post('/api/submit_answer', json={
+            'session_id': session_id, 'question_index': 0, 'answer': 'First answer',
+        })
+        client = app.test_client()
+        saved = client.get(f'/api/session/{session_id}').json['session']
+        self.assertEqual(saved['current_index'], 1)
+        self.assertEqual(saved['draft_answers'], {'0': 'First answer'})
+
+        final = {
+            'session_id': session_id, 'question_index': 1,
+            'answer': 'Second answer', 'finalize': True,
+        }
+        result = client.post('/api/submit_answer', json=final)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(client.post('/api/submit_answer', json=final).json, result.json)
+        self.assertEqual(evaluate.call_count, 2)
     
     def test_multiple_sessions(self):
         """Test handling multiple concurrent sessions"""
@@ -705,7 +794,8 @@ class TestAppHelpers(unittest.TestCase):
         }
         user_sessions[active_id] = {'started_at': datetime.utcnow()}
 
-        _cleanup_sessions()
+        with app.app_context():
+            _cleanup_sessions()
 
         self.assertNotIn(expired_id, user_sessions)
         self.assertIn(active_id, user_sessions)

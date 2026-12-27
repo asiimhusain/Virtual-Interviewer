@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-calm.css', v='icons-adjust-2') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/interview-controls.css', v='interview-timer-bg-2') }}">
     {% if page == 'quiz' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/confirmation.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css', v='quiz-nav-transparent-1') }}">
     {% endif %}
     {% endif %}
@@ -23,7 +22,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/buttons.css', v='admin-hover-label-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-uiverse-actions.css', v='compact-bg-1') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-review.css', v='wide-layout-1') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='11') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback-redesign.css', v='12') }}">
     <link rel="icon" href="{{ url_for('static', filename='assets/favicon.png') }}">
     <script>
       // Expose auth state to client scripts to prevent unauthorized calls
@@ -79,10 +78,10 @@
 
   
 
-  <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
   <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js', v='heading-3') }}"></script>
-  <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
+  <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
     {% elif page == 'quiz' %}
     <canvas class="falling-particles" aria-hidden="true"></canvas>
     <div class="quiz-shell">
@@ -111,13 +110,11 @@
     
 
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/quiz.js', v='quiz-direct-submit-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/quiz.js', v='quiz-pdf-on-demand-2') }}"></script>
     {% elif page == 'admin' %}
     {% include "admin-panel.html" %}
-    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
     <script src="{{ url_for('static', filename='js/admin.js', v='panel-1') }}"></script>
     {% else %}
@@ -342,10 +339,10 @@
         {{ working_loader_content() }}
     </dialog>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
     <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-    <script src="{{ url_for('static', filename='js/start.js', v='landing-4') }}"></script>
-    <script src="{{ url_for('static', filename='js/app.js', v='interview-header-labels-4') }}"></script>
+    <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='interview-recovery-1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-history.js', v='1') }}"></script>
     <script src="{{ url_for('static', filename='js/landing-dropdowns.js', v='1') }}"></script>
     {% endif %}

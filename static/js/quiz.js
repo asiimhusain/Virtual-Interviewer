@@ -564,7 +564,10 @@
             const s = document.createElement('script')
             s.src = src
             s.onload = () => resolve()
-            s.onerror = (e) => reject(e)
+            s.onerror = (error) => {
+              s.remove()
+              reject(error)
+            }
             document.head.appendChild(s)
           })
 
@@ -697,26 +700,10 @@
           }
         }
 
-        // If jsPDF is present, generate immediately; otherwise try loading it dynamically then generate
-        const hasJsPdf = !!((window.jspdf && window.jspdf.jsPDF) || window.jsPDF)
-        if (hasJsPdf) {
-          generatePdf()
-          return
-        }
-
-        // Dynamically load jsPDF if not present
-        const scriptSrc = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
-        const existingScript = document.querySelector(`script[src="${scriptSrc}"]`)
-        if (existingScript) {
-          existingScript.addEventListener('load', generatePdf)
-          existingScript.addEventListener('error', generatePdf)
-          return
-        }
-        const s = document.createElement('script')
-        s.src = scriptSrc
-        s.onload = generatePdf
-        s.onerror = generatePdf
-        document.head.appendChild(s)
+        btn.disabled = true
+        generatePdf().finally(() => {
+          btn.disabled = false
+        })
       })
     } catch (e) {
       console.warn('Failed to attach download button', e)

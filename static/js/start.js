@@ -210,29 +210,28 @@
       if (!reducedMotion) frameId = window.requestAnimationFrame(drawParticles);
     };
 
-    const startParticles = () => {
-      if (!reducedMotion && frameId === null && !document.hidden) {
+    const syncParticles = () => {
+      if (document.hidden || particleCanvas.getClientRects().length === 0) {
+        if (frameId !== null) window.cancelAnimationFrame(frameId);
+        frameId = null;
+        return;
+      }
+      if (reducedMotion) {
+        drawParticles(0);
+      } else if (frameId === null) {
         previousFrame = 0;
         frameId = window.requestAnimationFrame(drawParticles);
-      } else if (reducedMotion) {
-        drawParticles(0);
       }
     };
 
     resizeCanvas();
-    startParticles();
+    syncParticles();
     window.addEventListener('resize', () => {
       resizeCanvas();
-      if (reducedMotion) drawParticles(0);
+      syncParticles();
     }, { passive: true });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-        frameId = null;
-      } else {
-        startParticles();
-      }
-    });
+    document.addEventListener('visibilitychange', syncParticles);
+    new ResizeObserver(syncParticles).observe(particleCanvas);
   }
 
 })();

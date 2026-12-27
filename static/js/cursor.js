@@ -117,6 +117,9 @@
             },
             get velocity() {
                 return velocity;
+            },
+            get resting() {
+                return value === target && velocity === 0;
             }
         };
 
@@ -206,6 +209,13 @@
         let scaleTimeoutId = null;
         let isHidden = true;
         let isCleaned = false;
+        let frameId = null;
+        function scheduleFrame() {
+            if (frameId === null && !isCleaned && !isHidden) {
+                lastTime = performance.now();
+                frameId = requestAnimationFrame(animate);
+            }
+        }
         const handleThemeChange = (event) => {
             const theme = event && event.detail ? event.detail.theme : null;
             if (theme === 'theme-dark') {
@@ -236,15 +246,15 @@
         function onMouseMove(event) {
             pointerX = event.clientX;
             pointerY = event.clientY;
-            storePointerPosition(pointerX, pointerY);
             showCursor();
+            scheduleFrame();
         }
 
         function onPointerDown(event) {
             pointerX = event.clientX;
             pointerY = event.clientY;
-            storePointerPosition(pointerX, pointerY);
             showCursor();
+            scheduleFrame();
         }
 
         function onMouseLeave() {
@@ -272,11 +282,11 @@
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('mouseleave', onMouseLeave);
             window.removeEventListener('pointerdown', onPointerDown);
-            window.removeEventListener('beforeunload', cleanup);
             window.removeEventListener('pagehide', pageHideHandler);
             document.removeEventListener('visibilitychange', onVisibilityChange);
             document.removeEventListener('iv-theme-change', handleThemeChange);
             storePointerPosition(pointerX, pointerY);
+            if (frameId !== null) cancelAnimationFrame(frameId);
             if (cursor.parentElement) {
                 cursor.parentElement.removeChild(cursor);
             }
@@ -290,11 +300,11 @@
             cleanup();
         }
 
-        window.addEventListener('beforeunload', cleanup);
         window.addEventListener('pagehide', pageHideHandler);
 
         function animate(now) {
-            if (isCleaned) {
+            frameId = null;
+            if (isCleaned || isHidden) {
                 return;
             }
             const deltaSeconds = Math.min((now - lastTime) / 1000, MAX_DELTA_SECONDS);
@@ -332,6 +342,7 @@
                 }
                 scaleTimeoutId = window.setTimeout(() => {
                     scaleSpring.setTarget(1);
+                    scheduleFrame();
                 }, SCALE_RESET_DELAY);
             }
 
@@ -340,13 +351,10 @@
 
             cursor.style.transform = 'translate3d(' + currentX + 'px, ' + currentY + 'px, 0) translate(-50%, -50%) rotate(' + currentRotation + 'deg) scale(' + currentScale + ')';
 
-            requestAnimationFrame(animate);
+            if (![cursorX, cursorY, rotationSpring, scaleSpring].every(spring => spring.resting)) {
+                frameId = requestAnimationFrame(animate);
+            }
         }
-
-        requestAnimationFrame((time) => {
-            lastTime = time;
-            animate(time);
-        });
     }
 
     window.addEventListener('pageshow', (event) => {

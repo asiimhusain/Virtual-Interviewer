@@ -165,6 +165,7 @@ class VirtualInterviewer {
             if (data.success) {
                 await loadingDelay;
                 this.currentSession = data.session_id;
+                sessionStorage.setItem('ivActiveInterview', this.currentSession);
                 this.questions = data.questions;
                 this.currentQuestionIndex = 0;
                 this.role = role;
@@ -186,6 +187,52 @@ class VirtualInterviewer {
             // Hide loading state
             this.setLandingLoading(false);
         }
+    }
+
+    async resumeInterview() {
+        const sessionId = sessionStorage.getItem('ivActiveInterview');
+        if (!sessionId) return;
+
+        try {
+            const response = await fetch(`/api/session/${encodeURIComponent(sessionId)}`);
+            if (response.status === 404) {
+                sessionStorage.removeItem('ivActiveInterview');
+                return;
+            }
+            if (!response.ok) return;
+
+            const { session: saved } = await response.json();
+            if (this.currentSession) return;
+            this.currentSession = sessionId;
+            this.questions = saved.questions;
+            this.currentQuestionIndex = saved.current_index;
+            this.role = saved.role;
+            this.difficulty = saved.difficulty;
+            this.answers = this.questions.slice(0, saved.final_response ? this.questions.length : this.currentQuestionIndex)
+                .map((_, index) => saved.draft_answers?.[index] ?? saved.answers[index] ?? '');
+
+            if (saved.final_response) {
+                this.applyInterviewResults(saved.final_response.evaluations);
+            } else {
+                this.showInterviewScreen();
+                this.displayQuestion(this.questions[this.currentQuestionIndex], this.currentQuestionIndex);
+                const savedAnswer = saved.draft_answers?.[this.currentQuestionIndex];
+                if (typeof savedAnswer === 'string') {
+                    document.getElementById('answer-box').value = savedAnswer;
+                    this.clearQuestionTimer();
+                }
+            }
+        } catch (error) {
+            console.error('Could not resume interview:', error);
+        }
+    }
+
+    applyInterviewResults(evaluations) {
+        this.feedbacks = evaluations.map(result => result.feedback);
+        this.scores = evaluations.map(result => result.score);
+        this.tones = evaluations.map(result => result.tone);
+        this.expectedAnswers = evaluations.map(result => result.expected_answer);
+        this.showResults();
     }
 
     async handleTakeQuiz() {
@@ -452,11 +499,7 @@ class VirtualInterviewer {
                 submissionCompleted = true;
 
                 if (data.is_complete) {
-                    this.feedbacks = data.evaluations.map(result => result.feedback);
-                    this.scores = data.evaluations.map(result => result.score);
-                    this.tones = data.evaluations.map(result => result.tone);
-                    this.expectedAnswers = data.evaluations.map(result => result.expected_answer);
-                    this.showResults();
+                    this.applyInterviewResults(data.evaluations);
                 } else {
                     this.currentQuestionIndex++;
                     this.displayQuestion(data.next_question, this.currentQuestionIndex);
@@ -700,11 +743,13 @@ class VirtualInterviewer {
 
     handleRestart() {
         this.stopMic();
+        sessionStorage.removeItem('ivActiveInterview');
         
         window.location.assign('/landing');
     }
 
     resetInterview() {
+        sessionStorage.removeItem('ivActiveInterview');
         this.currentSession = null;
         this.questions = [];
         this.answers = [];
@@ -775,6 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isStartPage = document.body.classList.contains('start-page');
         if (!isStartPage) {
                 virtualInterviewer = new VirtualInterviewer();
+                virtualInterviewer.resumeInterview();
         }
 
     const streakCountEl = document.getElementById('streakCount');

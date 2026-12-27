@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 from authlib.integrations.flask_client import OAuth
 from services.api_service import (
     fetch_unique_interview_questions,
+    interview_question_ids,
     evaluate_answer,
     analyze_tone,
     get_random_quiz_questions,
@@ -41,8 +42,10 @@ from email.mime.text import MIMEText
 import secrets
 from datetime import datetime, date, timedelta
 from sqlalchemy import text, or_, LargeBinary
+from sqlalchemy.exc import IntegrityError
 from werkzeug.security import generate_password_hash as wz_generate_password_hash, check_password_hash as wz_check_password_hash
 from werkzeug.http import http_date
+from requests import RequestException
 
 load_dotenv()
 
@@ -222,9 +225,6 @@ def favicon():
     return send_from_directory(os.path.join(app.root_path, 'static', 'assets'), 'favicon.png')
 
 # Store user sessions 
-user_sessions = {}
-
-
 def _is_session_expired(data):
     if not isinstance(data, dict):
         return False
@@ -237,14 +237,6 @@ def _is_session_expired(data):
     if isinstance(started_at, (int, float)):
         return (time.time() - float(started_at)) > SESSION_TTL_SECONDS
     return False
-
-
-def _cleanup_sessions():
-    if not user_sessions:
-        return
-    expired_ids = [sid for sid, payload in user_sessions.items() if _is_session_expired(payload)]
-    for sid in expired_ids:
-        user_sessions.pop(sid, None)
 
 
 SMTP_EMAIL = (os.getenv('SMTP_EMAIL_ADDRESS') or '').strip()
@@ -279,6 +271,75 @@ class User(db.Model):
                 return False
 
         return False
+
+
+class InterviewSession(db.Model):
+    id = db.Column(db.String(64), primary_key=True)
+    user_id = db.Column(db.Integer, index=True)
+    expires_at = db.Column(db.Float, nullable=False, index=True)
+    busy_until = db.Column(db.Float, nullable=False, default=0)
+    payload = db.Column(db.JSON, nullable=False)
+
+
+class InterviewQuestionHistory(db.Model):
+    owner = db.Column(db.String(80), primary_key=True)
+    role = db.Column(db.String(64), primary_key=True)
+    difficulty = db.Column(db.String(16), primary_key=True)
+    seen_ids = db.Column(db.JSON, nullable=False)
+
+
+def _lock_interview_question_history(role, difficulty):
+    user_id = session.get('user_id')
+    if user_id is None:
+        owner = 'browser:' + session.setdefault('interview_history_id', uuid.uuid4().hex)
+    else:
+        owner = f'user:{user_id}'
+
+    key = dict(owner=owner, role=role, difficulty=difficulty)
+    query = InterviewQuestionHistory.query.filter_by(**key)
+    # A write locks this history row until the interview and its draw commit together.
+    if not query.update({InterviewQuestionHistory.seen_ids: InterviewQuestionHistory.seen_ids},
+                        synchronize_session=False):
+        try:
+            with db.session.begin_nested():
+                db.session.add(InterviewQuestionHistory(**key, seen_ids=[]))
+        except IntegrityError:
+            query.update({InterviewQuestionHistory.seen_ids: InterviewQuestionHistory.seen_ids},
+                         synchronize_session=False)
+    return query.one()
+
+
+def _cleanup_sessions():
+    InterviewSession.query.filter(
+        InterviewSession.expires_at <= time.time(),
+        InterviewSession.busy_until <= time.time(),
+    ).delete(synchronize_session=False)
+    db.session.commit()
+
+
+def _get_interview_session(session_id):
+    if not isinstance(session_id, str):
+        return None
+    row = db.session.get(InterviewSession, session_id)
+    if row and row.expires_at > time.time() and row.user_id == session.get('user_id'):
+        return row
+    return None
+
+
+def _save_interview_session(row, payload, lease, *, keep_lease=False):
+    updates = {
+        InterviewSession.payload: payload,
+        InterviewSession.expires_at: time.time() + SESSION_TTL_SECONDS,
+    }
+    if not keep_lease:
+        updates[InterviewSession.busy_until] = 0
+    saved = InterviewSession.query.filter_by(id=row.id, busy_until=lease).update(
+        updates, synchronize_session=False
+    )
+    if not saved:
+        db.session.rollback()
+        raise RuntimeError('Interview changed while the request was in progress.')
+    db.session.commit()
 
 
 # Optional: store past interview/quiz results
@@ -610,7 +671,7 @@ def _find_user_by_login_identifier(identifier):
     profile = Profile.query.filter_by(username=sanitized).first()
     if profile:
         try:
-            return User.query.get(profile.user_id)
+            return db.session.get(User, profile.user_id)
         except Exception:
             return None
     return None
@@ -711,11 +772,6 @@ with app.app_context():
         _ensure_user_admin_column()
         _ensure_usermeta_columns()
         _ensure_otp_attempts_column()
-    # Ensure Profile table exists
-    try:
-        db.create_all()
-    except Exception:
-        pass
     _ensure_seed_admin()
     # Manual question management preferred; auto-generator removed
 
@@ -966,9 +1022,9 @@ _signup_form = """
                 }
             })();
         </script>
-        <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-        <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
     </body>
 </html>
 """
@@ -1198,9 +1254,9 @@ _login_form = """
                 }
             })();
         </script>
-        <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-        <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
     </body>
 </html>
 """
@@ -1372,9 +1428,9 @@ _verify_otp_form = """
                 }
             })();
         </script>
-        <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-        <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
     </body>
 </html>
 """
@@ -1522,9 +1578,9 @@ _forgot_password_form = """
             </div>
             
         </main>
-        <script src="{{ url_for('static', filename='js/cursor.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/cursor.js', v='idle-cursor-1') }}"></script>
         <script src="{{ url_for('static', filename='js/theme.js', v='system-1') }}"></script>
-        <script src="{{ url_for('static', filename='js/start.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/start.js', v='visible-particles-1') }}"></script>
         <script>
             // Disable the submit button and show a spinner while sending
             (function() {
@@ -1784,9 +1840,14 @@ def oauth_login(provider):
         return redirect(url_for('login'))
 
     redirect_uri = url_for('oauth_callback', provider=provider, _external=True)
-    if provider == 'github':
-        return client.authorize_redirect(redirect_uri, scope='read:user user:email')
-    return client.authorize_redirect(redirect_uri)
+    try:
+        if provider == 'github':
+            return client.authorize_redirect(redirect_uri, scope='read:user user:email')
+        return client.authorize_redirect(redirect_uri)
+    except RequestException as error:
+        app.logger.warning('OAuth authorization unavailable for %s: %s', provider, type(error).__name__)
+        flash('Unable to Sign You In Right Now. Please Try Again Later')
+        return redirect(url_for('login'))
 
 
 @app.route('/auth/<provider>/callback')
@@ -1906,7 +1967,7 @@ def dashboard():
     user_email = session.get('user_email')
     if not user_email and session.get('user_id'):
         try:
-            u = User.query.get(session['user_id'])
+            u = db.session.get(User, session['user_id'])
             user_email = u.email if u else None
         except Exception:
             user_email = None
@@ -2148,17 +2209,9 @@ def admin_delete_user(user_id):
         return redirect(url_for('admin.admin_users'))
 
     try:
-        for record in Profile.query.filter_by(user_id=user_id).all():
-            db.session.delete(record)
-        for record in UserMeta.query.filter_by(user_id=user_id).all():
-            db.session.delete(record)
-        for record in Result.query.filter_by(user_id=user_id).all():
-            db.session.delete(record)
-        for record in TimeLog.query.filter_by(user_id=user_id).all():
-            db.session.delete(record)
-        media_entry = ProfileMedia.query.filter_by(user_id=user_id).first()
-        if media_entry:
-            db.session.delete(media_entry)
+        for model in (Profile, UserMeta, Result, TimeLog, ProfileMedia, InterviewSession):
+            model.query.filter_by(user_id=user_id).delete(synchronize_session=False)
+        InterviewQuestionHistory.query.filter_by(owner=f'user:{user_id}').delete(synchronize_session=False)
 
         db.session.delete(user)
         db.session.commit()
@@ -2289,7 +2342,7 @@ def profile_update():
     name = data.get('name')
     contact = data.get('contact')
     try:
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if name:
             user.name = name
         db.session.add(user)
@@ -2324,7 +2377,7 @@ def update_profile():
         for k, v in request.form.items():
             data[k] = v
     try:
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if not user:
             return jsonify({'success': False, 'error': 'User not found'}), 404
         # update simple fields
@@ -2373,7 +2426,7 @@ def api_profile():
 
     if request.method == 'GET':
         try:
-            user = User.query.get(user_id)
+            user = db.session.get(User, user_id)
             meta = UserMeta.query.filter_by(user_id=user_id).first()
             prof = Profile.query.filter_by(user_id=user_id).first()
             data = {
@@ -2400,7 +2453,7 @@ def api_profile():
     # POST -> update
     try:
         payload = request.get_json() or {}
-        user = User.query.get(user_id)
+        user = db.session.get(User, user_id)
         if not user:
             return jsonify({'success': False, 'error': 'User not found'}), 404
         # Update name if provided
@@ -2459,7 +2512,7 @@ def change_password():
     if len(new_password) < 6:
         return jsonify({'success': False, 'error': 'New password must be at least 6 characters long.'}), 400
 
-    user = User.query.get(session['user_id'])
+    user = db.session.get(User, session['user_id'])
     if not user or not user.check_password(current_password):
         return jsonify({'success': False, 'error': 'Current password is incorrect.'}), 400
 
@@ -2514,10 +2567,14 @@ def start_interview():
         data = request.get_json(silent=True) or {}
 
         role_raw = str(data.get('role', 'General Interview')).strip()
-        role = role_raw if role_raw in ALLOWED_ROLES else 'General Interview'
+        if role_raw not in ALLOWED_ROLES:
+            return jsonify({'success': False, 'error': 'Select a valid interview role.'}), 400
+        role = role_raw
 
         difficulty_raw = str(data.get('difficulty', 'Easy')).strip().title()
-        difficulty = difficulty_raw if difficulty_raw in ALLOWED_DIFFICULTIES else 'Easy'
+        if difficulty_raw not in ALLOWED_DIFFICULTIES:
+            return jsonify({'success': False, 'error': 'Select a valid interview difficulty.'}), 400
+        difficulty = difficulty_raw
 
         try:
             limit = int(data.get('limit', 1))
@@ -2530,14 +2587,16 @@ def start_interview():
                 'error': f'Question limit must be between 1 and {MAX_SESSION_QUESTIONS}.',
             }), 400
 
-        if len(user_sessions) >= MAX_ACTIVE_SESSIONS:
+        if InterviewSession.query.filter(InterviewSession.expires_at > time.time()).count() >= MAX_ACTIVE_SESSIONS:
             return jsonify({
                 'success': False,
                 'error': 'Too many active interview sessions. Please try again shortly.',
             }), 429
 
-        questions = fetch_unique_interview_questions(limit, role, difficulty)
+        history = _lock_interview_question_history(role, difficulty)
+        questions = fetch_unique_interview_questions(limit, role, difficulty, seen_ids=history.seen_ids)
         if not questions:
+            db.session.rollback()
             return jsonify({
                 'success': False,
                 'error': 'No interview questions are available for the selected role and difficulty.',
@@ -2549,7 +2608,7 @@ def start_interview():
 
         session_id = str(uuid.uuid4())
 
-        user_sessions[session_id] = {
+        payload = {
             'role': role,
             'limit': limit,
             'difficulty': difficulty,
@@ -2562,8 +2621,17 @@ def start_interview():
             'expected_answers': [],
             'show_answer_warning': False,
             'is_submitting': False,
-            'started_at': datetime.utcnow(),
+            'started_at': time.time(),
         }
+
+        drawn_ids = interview_question_ids(questions, role, difficulty)
+        drawn_set = set(drawn_ids)
+        history.seen_ids = [item for item in history.seen_ids if item not in drawn_set] + drawn_ids
+        db.session.add(InterviewSession(
+            id=session_id, user_id=session.get('user_id'),
+            expires_at=time.time() + SESSION_TTL_SECONDS, payload=payload,
+        ))
+        db.session.commit()
 
         return jsonify({
             'success': True,
@@ -2581,29 +2649,34 @@ def start_interview():
 @app.route('/api/submit_answer', methods=['POST'])
 def submit_answer():
     try:
-        data = request.json
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({'success': False, 'error': 'Invalid interview response.'}), 400
         session_id = data.get('session_id')
         answer = data.get('answer', '')
         
-        _cleanup_sessions()
-
-        if session_id not in user_sessions:
+        row = _get_interview_session(session_id)
+        if row is None:
             return jsonify({'success': False, 'error': 'Session not found'}), 404
-        
-        session_data = user_sessions[session_id]
-        if _is_session_expired(session_data):
-            user_sessions.pop(session_id, None)
-            return jsonify({'success': False, 'error': 'Session expired'}), 404
 
-        if data.get('finalize') and 'final_response' in session_data:
+        now = time.time()
+        lease = now + 600
+        claimed = InterviewSession.query.filter(
+            InterviewSession.id == row.id,
+            InterviewSession.busy_until <= now,
+        ).update({InterviewSession.busy_until: lease}, synchronize_session=False)
+        db.session.commit()
+        if not claimed:
+            return jsonify({'success': False, 'error': 'Evaluation is already in progress.'}), 409
+
+        session_data = dict(row.payload)
+        if 'final_response' in session_data:
             return jsonify(session_data['final_response'])
 
         current_index = session_data['current_index']
         questions = session_data.get('questions') or []
-        if not questions or current_index < 0 or current_index >= len(questions):
+        if not questions or not 0 <= current_index < len(questions):
             return jsonify({'success': False, 'error': 'Interview state is invalid.'}), 400
-        if session_data.get('is_submitting'):
-            return jsonify({'success': False, 'error': 'Evaluation is already in progress.'}), 409
 
         batch = 'question_index' in data
         if batch:
@@ -2612,17 +2685,18 @@ def submit_answer():
                 return jsonify({'success': False, 'error': 'Invalid answer or question index.'}), 400
 
             drafts = session_data.setdefault('draft_answers', {})
-            drafts[index] = answer
+            drafts[str(index)] = answer
             if not data.get('finalize'):
                 if index >= len(questions) - 1:
                     return jsonify({'success': False, 'error': 'Submit the final question to evaluate.'}), 400
                 session_data['current_index'] = max(current_index, index + 1)
+                _save_interview_session(row, session_data, lease)
                 return jsonify({'success': True, 'is_complete': False, 'next_question': questions[index + 1]})
 
             if index != len(questions) - 1 or len(drafts) != len(questions):
                 return jsonify({'success': False, 'error': 'Save every response before submitting.'}), 400
 
-        session_data['is_submitting'] = True
+        _save_interview_session(row, session_data, lease, keep_lease=True)
 
         def assess(item):
             prompt, response = item
@@ -2634,11 +2708,11 @@ def submit_answer():
         if batch:
             from concurrent.futures import ThreadPoolExecutor
 
-            answers = [drafts[index] for index in range(len(questions))]
+            answers = [drafts[str(index)] for index in range(len(questions))]
             cached = session_data.setdefault('completed_evaluations', {})
             pending = [
                 index for index, answer in enumerate(answers)
-                if index not in cached or cached[index][0] != answer
+                if str(index) not in cached or cached[str(index)][0] != answer
             ]
             with ThreadPoolExecutor(max_workers=5) as executor:
                 new_results = list(executor.map(assess, (
@@ -2646,18 +2720,18 @@ def submit_answer():
                 )))
             for index, evaluation in zip(pending, new_results):
                 if evaluation['score'] is not None:
-                    cached[index] = (answers[index], evaluation)
+                    cached[str(index)] = (answers[index], evaluation)
                 else:
-                    cached.pop(index, None)
+                    cached.pop(str(index), None)
             failures = [result for result in new_results if result['score'] is None]
             if failures:
-                session_data['is_submitting'] = False
+                _save_interview_session(row, session_data, lease)
                 return jsonify({
                     'success': False,
                     'error': f"{len(failures)} of {len(questions)} answers could not be scored. {failures[0]['feedback']}",
                     'retryable': True,
                 }), 503
-            evaluations = [cached[index][1] for index in range(len(questions))]
+            evaluations = [cached[str(index)][1] for index in range(len(questions))]
         else:
             answers = [answer]
             evaluations = [assess((questions[current_index], answer))]
@@ -2687,86 +2761,48 @@ def submit_answer():
         }
         if batch:
             response_data['evaluations'] = evaluations
-        # Persist result for logged-in users when session completes
-        try:
-            if is_complete and session.get('user_id'):
-                user_id = session.get('user_id')
-                # attempt to compute numeric average from stored scores
-                nums = []
-                for s in session_data.get('scores', []):
-                    try:
-                        nums.append(float(s))
-                    except Exception:
-                        try:
-                            nums.append(float(str(s).strip().rstrip('%')))
-                        except Exception:
-                            pass
-                avg = (sum(nums) / len(nums)) if nums else None
-                title = f"{session_data.get('role','Interview')} ({session_data.get('difficulty','')})"
-                # Prepare detailed payload to persist: questions, answers, feedbacks, scores, tones, expected answers
-                details = {
-                    'role': session_data.get('role'),
-                    'difficulty': session_data.get('difficulty'),
-                    'questions': session_data.get('questions', []),
-                    'answers': session_data.get('answers', []),
-                    'feedbacks': session_data.get('feedbacks', []),
-                    'scores': session_data.get('scores', []),
-                    'tones': session_data.get('tones', []),
-                    'expected_answers': session_data.get('expected_answers', [])
-                }
-                try:
-                    started_at = session_data.get('started_at')
-                    if isinstance(started_at, (int, float)):
-                        duration_seconds = max(0.0, (time.time() - started_at))
-                    elif isinstance(started_at, datetime):
-                        duration_seconds = max(0.0, (datetime.utcnow() - started_at).total_seconds())
-                    else:
-                        duration_seconds = 0.0
-                    details['duration_seconds'] = round(duration_seconds, 2)
-                    details['duration_minutes'] = round(duration_seconds / 60.0, 2)
-                except Exception:
-                    details['duration_seconds'] = 0.0
-                    details['duration_minutes'] = 0.0
-                try:
-                    r = Result(user_id=user_id, title=title, score=avg or 0.0, kind='interview', details=json.dumps(details))
-                    db.session.add(r)
-                    db.session.commit()
-                except Exception:
-                    # If the DB schema doesn't support details or commit fails, fallback to saving minimal result
-                    db.session.rollback()
-                    try:
-                        r = Result(user_id=user_id, title=title, score=avg or 0.0, kind='interview')
-                        db.session.add(r)
-                        db.session.commit()
-                    except Exception as e:
-                        db.session.rollback()
-                        print(f"Failed to persist result: {e}")
-        except Exception as e:
-            print(f"Failed to persist result: {e}")
-
         if batch and is_complete:
             session_data['final_response'] = response_data
-            session_data['is_submitting'] = False
-        elif is_complete:
-            user_sessions.pop(session_id, None)
+        if is_complete and row.user_id is not None:
+            scores = [float(score) for score in session_data['scores'] if score is not None]
+            details = {
+                key: session_data[key]
+                for key in ('role', 'difficulty', 'questions', 'answers', 'feedbacks',
+                            'scores', 'tones', 'expected_answers')
+            }
+            duration = max(0, time.time() - session_data['started_at'])
+            details.update(duration_seconds=round(duration, 2), duration_minutes=round(duration / 60, 2))
+            db.session.add(Result(
+                user_id=row.user_id, title=f"{row.payload['role']} ({row.payload['difficulty']})",
+                score=sum(scores) / len(scores) if scores else 0,
+                kind='interview', details=json.dumps(details),
+            ))
 
+        if is_complete and not batch:
+            db.session.delete(row)
+            db.session.commit()
+        else:
+            _save_interview_session(row, session_data, lease)
         return jsonify(response_data)
-    
-    except Exception as e:
-        if 'session_data' in locals():
-            session_data['is_submitting'] = False
-        return jsonify({
-            'success': False,
-            'error': str(e)
-        }), 500
+
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('Interview submission failed')
+        return jsonify({'success': False, 'error': 'Could not save the interview response.'}), 500
+    finally:
+        if locals().get('claimed'):
+            InterviewSession.query.filter_by(id=session_id, busy_until=lease).update(
+                {InterviewSession.busy_until: 0}, synchronize_session=False
+            )
+            db.session.commit()
+
 
 @app.route('/api/get_question/<session_id>/<int:question_index>')
 def get_question(session_id, question_index):
-    _cleanup_sessions()
-    payload = user_sessions.get(session_id)
-    if not payload or _is_session_expired(payload):
-        user_sessions.pop(session_id, None)
+    row = _get_interview_session(session_id)
+    if row is None:
         return jsonify({'success': False, 'error': 'Question not found'}), 404
+    payload = row.payload
     questions = payload.get('questions') or []
     if 0 <= question_index < len(questions):
         return jsonify({
@@ -2777,20 +2813,26 @@ def get_question(session_id, question_index):
 
 @app.route('/api/session/<session_id>')
 def get_session(session_id):
-    _cleanup_sessions()
-    payload = user_sessions.get(session_id)
-    if payload and not _is_session_expired(payload):
-        return jsonify({'success': True, 'session': payload})
-    user_sessions.pop(session_id, None)
-    return jsonify({'success': False, 'error': 'Session not found'}), 404
+    row = _get_interview_session(session_id)
+    if row is None:
+        return jsonify({'success': False, 'error': 'Session not found'}), 404
+    return jsonify({'success': True, 'session': row.payload})
+
 
 @app.route('/api/end_session/<session_id>', methods=['DELETE'])
 def end_session(session_id):
-    _cleanup_sessions()
-    if session_id in user_sessions:
-        del user_sessions[session_id]
-        return jsonify({'success': True})
-    return jsonify({'success': False, 'error': 'Session not found'}), 404
+    row = _get_interview_session(session_id)
+    if row is None:
+        return jsonify({'success': False, 'error': 'Session not found'}), 404
+    deleted = InterviewSession.query.filter(
+        InterviewSession.id == row.id,
+        InterviewSession.busy_until <= time.time(),
+    ).delete(synchronize_session=False)
+    db.session.commit()
+    if not deleted:
+        return jsonify({'success': False, 'error': 'Evaluation is already in progress.'}), 409
+    return jsonify({'success': True})
+
 
 # Return only real results saved in DB for the logged-in user
 @app.route('/api/results')

@@ -37206,8 +37206,8 @@
   },
   {
     "id": 5316,
-    "question": "An app loses an unsent form after a rotation. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Keep draft state outside the view and restore it after recreation. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An app loses an unsent form after a rotation. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Keep draft state outside the view and restore it after recreation. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -37500,8 +37500,8 @@
   },
   {
     "id": 5358,
-    "question": "List scrolling becomes choppy on low-end devices. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Profile frame time, reuse cells, and defer image decoding. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "List scrolling becomes choppy on low-end devices. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Profile frame time, reuse cells, and defer image decoding. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -37794,8 +37794,8 @@
   },
   {
     "id": 5400,
-    "question": "An offline edit conflicts with a newer server update. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Queue changes with versions and make conflict resolution explicit. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An offline edit conflicts with a newer server update. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Queue changes with versions and make conflict resolution explicit. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -38088,8 +38088,8 @@
   },
   {
     "id": 5442,
-    "question": "Push notifications arrive but open the wrong screen. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Validate the deep-link payload and handle cold and warm launches consistently. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Push notifications arrive but open the wrong screen. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Validate the deep-link payload and handle cold and warm launches consistently. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -38382,8 +38382,8 @@
   },
   {
     "id": 5484,
-    "question": "Battery use rises after a background-sync release. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure background wakeups and batch work under platform scheduling constraints. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Battery use rises after a background-sync release. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure background wakeups and batch work under platform scheduling constraints. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -38676,8 +38676,8 @@
   },
   {
     "id": 5526,
-    "question": "Users abandon the app at a permissions prompt. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Ask in context and provide a usable path when permission is denied. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Users abandon the app at a permissions prompt. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Ask in context and provide a usable path when permission is denied. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -38970,8 +38970,8 @@
   },
   {
     "id": 5568,
-    "question": "A release crashes only on one operating-system version. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Segment crash reports by version and stage a targeted fix. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A release crashes only on one operating-system version. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Segment crash reports by version and stage a targeted fix. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Mobile App Dev",
     "difficulty": "Easy"
   },
@@ -39264,8 +39264,8 @@
   },
   {
     "id": 5610,
-    "question": "A service runs out of capacity during a traffic spike. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure demand and saturation, then scale the constrained resource against an SLO. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A service runs out of capacity during a traffic spike. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure demand and saturation, then scale the constrained resource against an SLO. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -39558,8 +39558,8 @@
   },
   {
     "id": 5652,
-    "question": "A deployment succeeds in staging but fails in production. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare configuration and permissions, and roll back to a tested revision. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A deployment succeeds in staging but fails in production. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Compare configuration and permissions, and roll back to a tested revision. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -39852,8 +39852,8 @@
   },
   {
     "id": 5694,
-    "question": "A restore procedure exists but has never been exercised. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Restore to an isolated environment and measure data loss and recovery time. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A restore procedure exists but has never been exercised. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Restore to an isolated environment and measure data loss and recovery time. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -40146,8 +40146,8 @@
   },
   {
     "id": 5736,
-    "question": "Cloud spend rises without a traffic increase. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Break cost down by tagged service and correlate changes with deployments. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Cloud spend rises without a traffic increase. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Break cost down by tagged service and correlate changes with deployments. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -40440,8 +40440,8 @@
   },
   {
     "id": 5778,
-    "question": "A workload needs to read from a private storage bucket. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use a workload identity with narrowly scoped access and audit its use. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A workload needs to read from a private storage bucket. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use a workload identity with narrowly scoped access and audit its use. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -40734,8 +40734,8 @@
   },
   {
     "id": 5820,
-    "question": "Two zones share a dependency that becomes unavailable. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Map the shared dependency and test failover independently of the zones. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Two zones share a dependency that becomes unavailable. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Map the shared dependency and test failover independently of the zones. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -41028,8 +41028,8 @@
   },
   {
     "id": 5862,
-    "question": "A batch job repeatedly exceeds its execution window. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure queue time and processing throughput, then partition work or adjust capacity. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A batch job repeatedly exceeds its execution window. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure queue time and processing throughput, then partition work or adjust capacity. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Cloud Engineer",
     "difficulty": "Easy"
   },
@@ -41322,8 +41322,8 @@
   },
   {
     "id": 5904,
-    "question": "A model has high validation accuracy and poor production recall. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check label timing, cohort drift, and whether the chosen threshold matches the goal. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A model has high validation accuracy and poor production recall. Which metric would you compare between validation and production to investigate the drop?",
+    "correct_answer": "Compare recall at the same threshold and for comparable labeled cohorts. Check label delay and changes in the production population before attributing the drop to the model.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -41616,8 +41616,8 @@
   },
   {
     "id": 5946,
-    "question": "Training data includes duplicate users across the split. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Split by user before feature construction and compare against a clean baseline. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Training data includes duplicate users across the split. How would you split the dataset to keep the same user out of both sets?",
+    "correct_answer": "Split by user ID so all records for a user stay in one partition. Confirm the user-ID sets do not overlap before computing validation metrics.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -41910,8 +41910,8 @@
   },
   {
     "id": 5988,
-    "question": "A new feature is missing for many production records. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure missingness by cohort and define consistent training and serving behavior. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A new feature is missing for many production records. What would you measure to see how widespread the missing feature is?",
+    "correct_answer": "Measure the missing-value rate for the feature overall and by serving cohort. Compare it with training data and check whether the model receives the intended default.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -42204,8 +42204,8 @@
   },
   {
     "id": 6030,
-    "question": "A classifier performs poorly on a rare class. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Inspect precision and recall at different thresholds and validate against a representative holdout. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A classifier performs poorly on a rare class. Which two metrics would you check for the rare class?",
+    "correct_answer": "Check precision and recall for the rare class. Overall accuracy can stay high even if the classifier misses most rare examples.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -42498,8 +42498,8 @@
   },
   {
     "id": 6072,
-    "question": "Two models have similar accuracy but different latency. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare both at the real operating point and choose against the product constraints. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Two models have similar accuracy but different latency. Which latency measurement would help you choose a model for a real-time service?",
+    "correct_answer": "Measure end-to-end inference latency under representative load, including a tail percentile such as p95, and compare it with the service latency target.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -42792,8 +42792,8 @@
   },
   {
     "id": 6114,
-    "question": "A retrain degrades performance for one demographic slice. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check slice sample sizes and regressions before promotion and retain the prior model. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A retrain degrades performance for one demographic slice. What would you compare to confirm the performance drop for that slice?",
+    "correct_answer": "Compare the old and new models on the same labeled slice using the same metric and threshold. Report sample size so a noisy estimate is not mistaken for a reliable regression.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -43086,8 +43086,8 @@
   },
   {
     "id": 6156,
-    "question": "Labels arrive weeks after inference. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Track proxy metrics cautiously and reconcile delayed labels against prediction timestamps. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Labels arrive weeks after inference. How would you measure production accuracy when ground-truth labels arrive weeks after prediction?",
+    "correct_answer": "Save each prediction with a stable ID and timestamp. Join it to the ground-truth label when available and calculate accuracy for cohorts whose labels have had time to arrive.",
     "role": "ML Engineer",
     "difficulty": "Easy"
   },
@@ -43380,8 +43380,8 @@
   },
   {
     "id": 6198,
-    "question": "A model invents a citation that does not exist. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Ground answers in retrieved sources and verify citations independently. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A model invents a citation that does not exist. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Ground answers in retrieved sources and verify citations independently. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -43674,8 +43674,8 @@
   },
   {
     "id": 6240,
-    "question": "A prompt change improves one task and degrades another. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use a versioned evaluation set with per-task metrics and release gates. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A prompt change improves one task and degrades another. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use a versioned evaluation set with per-task metrics and release gates. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -43968,8 +43968,8 @@
   },
   {
     "id": 6282,
-    "question": "An assistant sends private fields to an external service. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Minimize fields, filter sensitive data, and enforce permission checks at the integration boundary. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An assistant sends private fields to an external service. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Minimize fields, filter sensitive data, and enforce permission checks at the integration boundary. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -44262,8 +44262,8 @@
   },
   {
     "id": 6324,
-    "question": "A retrieval system misses relevant documents. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure retrieval recall, inspect chunking and metadata, and compare reranking strategies. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A retrieval system misses relevant documents. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure retrieval recall, inspect chunking and metadata, and compare reranking strategies. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -44556,8 +44556,8 @@
   },
   {
     "id": 6366,
-    "question": "A structured-output workflow intermittently returns invalid JSON. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Validate against a schema and retry boundedly while retaining valid partial results. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A structured-output workflow intermittently returns invalid JSON. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Validate against a schema and retry boundedly while retaining valid partial results. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -44850,8 +44850,8 @@
   },
   {
     "id": 6408,
-    "question": "Latency rises when many users make long requests. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure input size and queue delay, then bound context and control concurrency. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Latency rises when many users make long requests. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure input size and queue delay, then bound context and control concurrency. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -45144,8 +45144,8 @@
   },
   {
     "id": 6450,
-    "question": "Human reviewers disagree about response quality. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Define an explicit rubric, calibrate with examples, and track inter-rater agreement. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Human reviewers disagree about response quality. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Define an explicit rubric, calibrate with examples, and track inter-rater agreement. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "AI Engineer",
     "difficulty": "Easy"
   },
@@ -45438,8 +45438,8 @@
   },
   {
     "id": 6492,
-    "question": "A form succeeds on retry and creates duplicate orders. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Attach an idempotency key and enforce uniqueness at the persistence boundary. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A form succeeds on retry and creates duplicate orders. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Attach an idempotency key and enforce uniqueness at the persistence boundary. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -45732,8 +45732,8 @@
   },
   {
     "id": 6534,
-    "question": "A page loads quickly locally but slowly over mobile networks. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure the request waterfall and reduce payloads and render-blocking work. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A page loads quickly locally but slowly over mobile networks. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure the request waterfall and reduce payloads and render-blocking work. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -46026,8 +46026,8 @@
   },
   {
     "id": 6576,
-    "question": "A newly deployed client sends fields an older API cannot parse. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Add backward-compatible defaults and coordinate rollout using contract tests. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A newly deployed client sends fields an older API cannot parse. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Add backward-compatible defaults and coordinate rollout using contract tests. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -46320,8 +46320,8 @@
   },
   {
     "id": 6618,
-    "question": "A filtered results page shows stale data after edits. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Invalidate the affected cache keys and preserve the active filter during refresh. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A filtered results page shows stale data after edits. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Invalidate the affected cache keys and preserve the active filter during refresh. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -46614,8 +46614,8 @@
   },
   {
     "id": 6660,
-    "question": "Users see a blank screen when one dependency fails. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Isolate the failing component and show a recoverable error state. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Users see a blank screen when one dependency fails. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Isolate the failing component and show a recoverable error state. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -46908,8 +46908,8 @@
   },
   {
     "id": 6702,
-    "question": "A background export blocks interactive traffic. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Queue the job separately and expose reliable progress and retry semantics. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A background export blocks interactive traffic. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Queue the job separately and expose reliable progress and retry semantics. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -47202,8 +47202,8 @@
   },
   {
     "id": 6744,
-    "question": "Concurrent edits overwrite changes in a shared record. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use version checks and present a conflict resolution path. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Concurrent edits overwrite changes in a shared record. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use version checks and present a conflict resolution path. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Full Stack Dev",
     "difficulty": "Easy"
   },
@@ -47496,8 +47496,8 @@
   },
   {
     "id": 6786,
-    "question": "A function works for typical inputs but fails on boundaries. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Specify the contract and test empty, minimum, maximum, and invalid cases. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A function works for typical inputs but fails on boundaries. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Specify the contract and test empty, minimum, maximum, and invalid cases. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -47790,8 +47790,8 @@
   },
   {
     "id": 6828,
-    "question": "A worker processes one message twice after a restart. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use idempotent writes and acknowledge only after durable completion. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A worker processes one message twice after a restart. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use idempotent writes and acknowledge only after durable completion. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -48084,8 +48084,8 @@
   },
   {
     "id": 6870,
-    "question": "A refactor breaks an undocumented caller. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify the existing contract, restore compatibility, and add a regression test. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A refactor breaks an undocumented caller. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify the existing contract, restore compatibility, and add a regression test. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -48378,8 +48378,8 @@
   },
   {
     "id": 6912,
-    "question": "A service becomes slower as records grow. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Profile the expensive path, measure complexity, and verify an improvement on representative data. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A service becomes slower as records grow. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Profile the expensive path, measure complexity, and verify an improvement on representative data. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -48672,8 +48672,8 @@
   },
   {
     "id": 6954,
-    "question": "A shared component has tightly coupled responsibilities. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Separate boundaries around independently changing behavior and preserve public contracts. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A shared component has tightly coupled responsibilities. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Separate boundaries around independently changing behavior and preserve public contracts. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -48966,8 +48966,8 @@
   },
   {
     "id": 6996,
-    "question": "A flaky test fails only during parallel runs. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Look for shared mutable state and isolate test resources with deterministic cleanup. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A flaky test fails only during parallel runs. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Look for shared mutable state and isolate test resources with deterministic cleanup. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -49260,8 +49260,8 @@
   },
   {
     "id": 7038,
-    "question": "An operation leaves inconsistent state when step two fails. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use a transaction where possible or define compensating actions and retry semantics. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An operation leaves inconsistent state when step two fails. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use a transaction where possible or define compensating actions and retry semantics. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Software Engineer",
     "difficulty": "Easy"
   },
@@ -49554,8 +49554,8 @@
   },
   {
     "id": 7080,
-    "question": "An ingestion job replays a file after a retry. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use stable record keys and an idempotent write or merge. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An ingestion job replays a file after a retry. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use stable record keys and an idempotent write or merge. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -49848,8 +49848,8 @@
   },
   {
     "id": 7122,
-    "question": "A producer adds a field with an incompatible type. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Validate schemas at ingestion and quarantine incompatible payloads. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A producer adds a field with an incompatible type. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Validate schemas at ingestion and quarantine incompatible payloads. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -50142,8 +50142,8 @@
   },
   {
     "id": 7164,
-    "question": "Late events cause daily aggregates to change. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Define event-time windows, a watermark, and a policy for recomputing affected partitions. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Late events cause daily aggregates to change. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Define event-time windows, a watermark, and a policy for recomputing affected partitions. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -50436,8 +50436,8 @@
   },
   {
     "id": 7206,
-    "question": "A join multiplies records unexpectedly. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure key cardinality on both sides and validate the intended grain. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A join multiplies records unexpectedly. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure key cardinality on both sides and validate the intended grain. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -50730,8 +50730,8 @@
   },
   {
     "id": 7248,
-    "question": "A backfill competes with production workloads. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Isolate resources and bound backfill slices while monitoring freshness. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A backfill competes with production workloads. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Isolate resources and bound backfill slices while monitoring freshness. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -51024,8 +51024,8 @@
   },
   {
     "id": 7290,
-    "question": "Partition skew slows a distributed job. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure partition distribution and rebalance heavy keys or split skewed work. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Partition skew slows a distributed job. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure partition distribution and rebalance heavy keys or split skewed work. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -51318,8 +51318,8 @@
   },
   {
     "id": 7332,
-    "question": "Two dashboards disagree after a transformation release. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Trace lineage to the changed definition and reconcile at a shared grain. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Two dashboards disagree after a transformation release. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Trace lineage to the changed definition and reconcile at a shared grain. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Engineer",
     "difficulty": "Easy"
   },
@@ -51612,8 +51612,8 @@
   },
   {
     "id": 7374,
-    "question": "Stakeholders request the same feature for different reasons. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Separate the desired outcomes and agree on measurable acceptance criteria. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Stakeholders request the same feature for different reasons. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Separate the desired outcomes and agree on measurable acceptance criteria. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -51906,8 +51906,8 @@
   },
   {
     "id": 7416,
-    "question": "A workflow has an undocumented manual exception. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Map the exception with operators and validate how frequently it occurs. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A workflow has an undocumented manual exception. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Map the exception with operators and validate how frequently it occurs. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -52200,8 +52200,8 @@
   },
   {
     "id": 7458,
-    "question": "A project sponsor changes priorities halfway through delivery. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Assess impact on scope and dependencies, then document the revised decision. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A project sponsor changes priorities halfway through delivery. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Assess impact on scope and dependencies, then document the revised decision. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -52494,8 +52494,8 @@
   },
   {
     "id": 7500,
-    "question": "A requirement cannot be tested objectively. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Rewrite it with observable inputs, outputs, and acceptance criteria. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A requirement cannot be tested objectively. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Rewrite it with observable inputs, outputs, and acceptance criteria. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -52788,8 +52788,8 @@
   },
   {
     "id": 7542,
-    "question": "A proposed automation saves time for one team but creates work elsewhere. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure end-to-end effort and compare the impact across owners. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A proposed automation saves time for one team but creates work elsewhere. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure end-to-end effort and compare the impact across owners. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -53082,8 +53082,8 @@
   },
   {
     "id": 7584,
-    "question": "Two departments define completion differently. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Agree on process boundaries and document an explicit shared definition. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Two departments define completion differently. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Agree on process boundaries and document an explicit shared definition. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -53376,8 +53376,8 @@
   },
   {
     "id": 7626,
-    "question": "A dashboard request has no clear decision it will support. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Ask what action changes when the metric moves and choose a useful measure. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A dashboard request has no clear decision it will support. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Ask what action changes when the metric moves and choose a useful measure. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Business Analyst",
     "difficulty": "Easy"
   },
@@ -53670,8 +53670,8 @@
   },
   {
     "id": 7668,
-    "question": "A dashboard metric jumps after a tracking release. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Reconcile event counts with a stable source and inspect definition or instrumentation changes. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A dashboard metric jumps after a tracking release. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Reconcile event counts with a stable source and inspect definition or instrumentation changes. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -53964,8 +53964,8 @@
   },
   {
     "id": 7710,
-    "question": "An experiment shows an effect only in a tiny segment. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check sample size and multiple comparisons, then validate independently. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An experiment shows an effect only in a tiny segment. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check sample size and multiple comparisons, then validate independently. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -54258,8 +54258,8 @@
   },
   {
     "id": 7752,
-    "question": "Averages hide a growing tail of slow transactions. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Inspect percentiles and segment distributions alongside the mean. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Averages hide a growing tail of slow transactions. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Inspect percentiles and segment distributions alongside the mean. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -54552,8 +54552,8 @@
   },
   {
     "id": 7794,
-    "question": "Survey responses overrepresent power users. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare respondent and target populations and report the selection limitation. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Survey responses overrepresent power users. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Compare respondent and target populations and report the selection limitation. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -54846,8 +54846,8 @@
   },
   {
     "id": 7836,
-    "question": "A report uses a denominator that changes between months. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Restate the definition and compare on a consistent population. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A report uses a denominator that changes between months. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Restate the definition and compare on a consistent population. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -55140,8 +55140,8 @@
   },
   {
     "id": 7878,
-    "question": "A SQL join changes totals unexpectedly. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Verify grain, duplicate keys, and row counts before and after the join. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A SQL join changes totals unexpectedly. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Verify grain, duplicate keys, and row counts before and after the join. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -55434,8 +55434,8 @@
   },
   {
     "id": 7920,
-    "question": "Leadership asks whether correlation proves a campaign worked. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify confounders and recommend an experiment or credible comparison. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Leadership asks whether correlation proves a campaign worked. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify confounders and recommend an experiment or credible comparison. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Data Analyst",
     "difficulty": "Easy"
   },
@@ -55728,8 +55728,8 @@
   },
   {
     "id": 7962,
-    "question": "Users overlook the primary action on a crowded screen. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use visual hierarchy and test whether people find the action unaided. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Users overlook the primary action on a crowded screen. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use visual hierarchy and test whether people find the action unaided. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -56022,8 +56022,8 @@
   },
   {
     "id": 8004,
-    "question": "A form error tells users only that something went wrong. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify the affected field, explain the correction, and retain entered data. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A form error tells users only that something went wrong. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify the affected field, explain the correction, and retain entered data. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -56316,8 +56316,8 @@
   },
   {
     "id": 8046,
-    "question": "Keyboard users cannot understand where focus is. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Provide a visible focus indicator and verify logical tab order. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Keyboard users cannot understand where focus is. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Provide a visible focus indicator and verify logical tab order. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -56610,8 +56610,8 @@
   },
   {
     "id": 8088,
-    "question": "A navigation label means different things to different audiences. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Test terminology with target users and choose wording based on the task. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A navigation label means different things to different audiences. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Test terminology with target users and choose wording based on the task. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -56904,8 +56904,8 @@
   },
   {
     "id": 8130,
-    "question": "An interface works on desktop but becomes confusing on mobile. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Prioritize content and controls, then test realistic narrow-screen tasks. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An interface works on desktop but becomes confusing on mobile. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Prioritize content and controls, then test realistic narrow-screen tasks. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -57198,8 +57198,8 @@
   },
   {
     "id": 8172,
-    "question": "Screen reader users hear an icon without its purpose. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Give the interactive control an accessible name and test the announcement. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Screen reader users hear an icon without its purpose. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Give the interactive control an accessible name and test the announcement. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -57492,8 +57492,8 @@
   },
   {
     "id": 8214,
-    "question": "A usability session shows users get stuck at a confirmation step. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify what information is missing and test clearer decision cues. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A usability session shows users get stuck at a confirmation step. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify what information is missing and test clearer decision cues. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "UI/UX Designer",
     "difficulty": "Easy"
   },
@@ -57786,8 +57786,8 @@
   },
   {
     "id": 8256,
-    "question": "A redesign increases engagement but also increases support tickets. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure conversion and support by journey segment before deciding what to keep. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A redesign increases engagement but also increases support tickets. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure conversion and support by journey segment before deciding what to keep. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -58080,8 +58080,8 @@
   },
   {
     "id": 8298,
-    "question": "A requested feature conflicts with a simpler workflow. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Map customer needs and prototype alternatives before committing to complexity. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A requested feature conflicts with a simpler workflow. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Map customer needs and prototype alternatives before committing to complexity. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -58374,8 +58374,8 @@
   },
   {
     "id": 8340,
-    "question": "A prototype tests well but implementation effort is too high. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify the essential interaction and stage lower-cost alternatives. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A prototype tests well but implementation effort is too high. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify the essential interaction and stage lower-cost alternatives. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -58668,8 +58668,8 @@
   },
   {
     "id": 8382,
-    "question": "A design system component is used inconsistently across products. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Audit variants and document the intended states and usage rules. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A design system component is used inconsistently across products. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Audit variants and document the intended states and usage rules. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -58962,8 +58962,8 @@
   },
   {
     "id": 8424,
-    "question": "Product metrics improve while accessibility feedback worsens. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Treat accessibility as a release criterion and review affected tasks directly. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Product metrics improve while accessibility feedback worsens. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Treat accessibility as a release criterion and review affected tasks directly. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -59256,8 +59256,8 @@
   },
   {
     "id": 8466,
-    "question": "A team wants to launch with an incomplete onboarding flow. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify the minimum complete path, document known gaps, and plan follow-up measures. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A team wants to launch with an incomplete onboarding flow. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify the minimum complete path, document known gaps, and plan follow-up measures. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -59550,8 +59550,8 @@
   },
   {
     "id": 8508,
-    "question": "Customer interviews and usage data point to different priorities. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Investigate sample bias and compare observed tasks with stated needs. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Customer interviews and usage data point to different priorities. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Investigate sample bias and compare observed tasks with stated needs. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Product Designer",
     "difficulty": "Easy"
   },
@@ -59844,8 +59844,8 @@
   },
   {
     "id": 8550,
-    "question": "A checkout defect reproduces only with one locale. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Capture environment details and test representative locale and formatting boundaries. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A checkout defect reproduces only with one locale. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Capture environment details and test representative locale and formatting boundaries. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -60138,8 +60138,8 @@
   },
   {
     "id": 8592,
-    "question": "A test suite intermittently fails on shared infrastructure. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Identify resource conflicts and make test state deterministic and isolated. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A test suite intermittently fails on shared infrastructure. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Identify resource conflicts and make test state deterministic and isolated. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -60432,8 +60432,8 @@
   },
   {
     "id": 8634,
-    "question": "A release has too many changes for a full manual regression. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Prioritize critical paths by impact and change risk, then automate targeted coverage. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A release has too many changes for a full manual regression. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Prioritize critical paths by impact and change risk, then automate targeted coverage. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -60726,8 +60726,8 @@
   },
   {
     "id": 8676,
-    "question": "A bug report does not include steps to reproduce. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Gather expected and actual behavior, environment, and a minimal reproduction. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A bug report does not include steps to reproduce. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Gather expected and actual behavior, environment, and a minimal reproduction. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -61020,8 +61020,8 @@
   },
   {
     "id": 8718,
-    "question": "An integration contract changes without a corresponding test update. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Validate schema compatibility and run provider and consumer checks. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An integration contract changes without a corresponding test update. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Validate schema compatibility and run provider and consumer checks. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -61314,8 +61314,8 @@
   },
   {
     "id": 8760,
-    "question": "A load test passes on averages but users report long delays. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Inspect percentiles, concurrency, and the production traffic distribution. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A load test passes on averages but users report long delays. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Inspect percentiles, concurrency, and the production traffic distribution. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -61608,8 +61608,8 @@
   },
   {
     "id": 8802,
-    "question": "An automated check passes even though the product is broken. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Verify assertions, test oracles, and that the test actually exercised the intended path. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An automated check passes even though the product is broken. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Verify assertions, test oracles, and that the test actually exercised the intended path. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "QA Engineer",
     "difficulty": "Easy"
   },
@@ -61902,8 +61902,8 @@
   },
   {
     "id": 8844,
-    "question": "A device reaches its local subnet but cannot reach the internet. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check gateway, routing, and filtering in order using observations at each hop. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A device reaches its local subnet but cannot reach the internet. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check gateway, routing, and filtering in order using observations at each hop. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -62196,8 +62196,8 @@
   },
   {
     "id": 8886,
-    "question": "DNS requests fail while connections by IP still work. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check resolver settings and query the configured resolver directly. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "DNS requests fail while connections by IP still work. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check resolver settings and query the configured resolver directly. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -62490,8 +62490,8 @@
   },
   {
     "id": 8928,
-    "question": "Loss appears only when a link is under load. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare interface errors, queue drops, and traffic rates before attributing it to congestion. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Loss appears only when a link is under load. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Compare interface errors, queue drops, and traffic rates before attributing it to congestion. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -62784,8 +62784,8 @@
   },
   {
     "id": 8970,
-    "question": "Devices in a new VLAN cannot obtain an address. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Verify VLAN tagging, relay configuration, and DHCP reachability. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Devices in a new VLAN cannot obtain an address. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Verify VLAN tagging, relay configuration, and DHCP reachability. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -63078,8 +63078,8 @@
   },
   {
     "id": 9012,
-    "question": "Two redundant paths cause asymmetric return traffic. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Trace both directions and check whether stateful policy requires symmetry. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Two redundant paths cause asymmetric return traffic. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Trace both directions and check whether stateful policy requires symmetry. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -63372,8 +63372,8 @@
   },
   {
     "id": 9054,
-    "question": "An OSPF adjacency fails after an interface change. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check neighbor state, compatible timers and area, and interface MTU. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An OSPF adjacency fails after an interface change. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check neighbor state, compatible timers and area, and interface MTU. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -63666,8 +63666,8 @@
   },
   {
     "id": 9096,
-    "question": "Voice quality declines during nightly backups. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure delay, jitter, and loss and verify queue behavior before applying changes. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Voice quality declines during nightly backups. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure delay, jitter, and loss and verify queue behavior before applying changes. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Network Engineer",
     "difficulty": "Easy"
   },
@@ -63960,8 +63960,8 @@
   },
   {
     "id": 9138,
-    "question": "A sensor intermittently goes offline on battery power. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Correlate disconnects with voltage, radio conditions, and firmware logs. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A sensor intermittently goes offline on battery power. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Correlate disconnects with voltage, radio conditions, and firmware logs. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -64254,8 +64254,8 @@
   },
   {
     "id": 9180,
-    "question": "A device buffers samples while disconnected. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use bounded durable storage with timestamps and replay safely after reconnect. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A device buffers samples while disconnected. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use bounded durable storage with timestamps and replay safely after reconnect. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -64548,8 +64548,8 @@
   },
   {
     "id": 9222,
-    "question": "A firmware rollout leaves some devices on the old version. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Track versions and delivery status, and stage retries with rollback support. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A firmware rollout leaves some devices on the old version. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Track versions and delivery status, and stage retries with rollback support. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -64842,8 +64842,8 @@
   },
   {
     "id": 9264,
-    "question": "Temperature measurements drift after deployment. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare against a reference and inspect calibration and environmental effects. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Temperature measurements drift after deployment. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Compare against a reference and inspect calibration and environmental effects. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -65136,8 +65136,8 @@
   },
   {
     "id": 9306,
-    "question": "Retries overwhelm the gateway after a network outage. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use jittered backoff and limit concurrent reconnects. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Retries overwhelm the gateway after a network outage. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use jittered backoff and limit concurrent reconnects. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -65430,8 +65430,8 @@
   },
   {
     "id": 9348,
-    "question": "An edge device has tight memory and timing constraints. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Budget buffers, use bounded work per cycle, and measure worst-case behavior. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An edge device has tight memory and timing constraints. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Budget buffers, use bounded work per cycle, and measure worst-case behavior. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -65724,8 +65724,8 @@
   },
   {
     "id": 9390,
-    "question": "Duplicate telemetry skews an aggregate. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Assign stable event identifiers and deduplicate at the consumer. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Duplicate telemetry skews an aggregate. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Assign stable event identifiers and deduplicate at the consumer. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "IoT Engineer",
     "difficulty": "Easy"
   },
@@ -66018,8 +66018,8 @@
   },
   {
     "id": 9432,
-    "question": "A prospect asks for a demo without sharing their goals. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Ask what success looks like and tailor the demo to a measurable workflow. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A prospect asks for a demo without sharing their goals. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Ask what success looks like and tailor the demo to a measurable workflow. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -66312,8 +66312,8 @@
   },
   {
     "id": 9474,
-    "question": "A customer requirement is outside the supported feature set. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Confirm the need, communicate the limitation, and evaluate feasible alternatives. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A customer requirement is outside the supported feature set. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Confirm the need, communicate the limitation, and evaluate feasible alternatives. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -66606,8 +66606,8 @@
   },
   {
     "id": 9516,
-    "question": "A proof of concept succeeds technically but has no decision criteria. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Agree on exit criteria, evidence owners, and the decision timeline before extending it. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A proof of concept succeeds technically but has no decision criteria. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Agree on exit criteria, evidence owners, and the decision timeline before extending it. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -66900,8 +66900,8 @@
   },
   {
     "id": 9558,
-    "question": "A prospect worries about migration downtime. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Map cutover constraints and present a staged migration and rollback plan. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A prospect worries about migration downtime. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Map cutover constraints and present a staged migration and rollback plan. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -67194,8 +67194,8 @@
   },
   {
     "id": 9600,
-    "question": "A demo environment fails during a customer call. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Switch to a prepared fallback and explain the limitation without overstating results. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A demo environment fails during a customer call. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Switch to a prepared fallback and explain the limitation without overstating results. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -67488,8 +67488,8 @@
   },
   {
     "id": 9642,
-    "question": "Technical and business stakeholders ask for different outcomes. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Link technical evidence to business success criteria and present both clearly. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Technical and business stakeholders ask for different outcomes. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Link technical evidence to business success criteria and present both clearly. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -67782,8 +67782,8 @@
   },
   {
     "id": 9684,
-    "question": "A sales promise conflicts with the integration documentation. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Verify with engineering and correct expectations before commitments are finalized. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A sales promise conflicts with the integration documentation. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Verify with engineering and correct expectations before commitments are finalized. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Sales Engineer",
     "difficulty": "Easy"
   },
@@ -68076,8 +68076,8 @@
   },
   {
     "id": 9726,
-    "question": "A game pauses briefly whenever a new area loads. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Profile asset loading and stage asynchronous work against a frame budget. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A game pauses briefly whenever a new area loads. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Profile asset loading and stage asynchronous work against a frame budget. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -68370,8 +68370,8 @@
   },
   {
     "id": 9768,
-    "question": "Collision outcomes differ between fast and slow devices. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check timestep behavior and use deterministic or continuous collision handling where appropriate. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "Collision outcomes differ between fast and slow devices. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check timestep behavior and use deterministic or continuous collision handling where appropriate. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -68664,8 +68664,8 @@
   },
   {
     "id": 9810,
-    "question": "A multiplayer client sees intermittent position corrections. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure latency and packet loss and tune prediction and reconciliation. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A multiplayer client sees intermittent position corrections. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure latency and packet loss and tune prediction and reconciliation. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -68958,8 +68958,8 @@
   },
   {
     "id": 9852,
-    "question": "A save file breaks after gameplay data changes. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Version the save schema and test migrations using representative old files. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A save file breaks after gameplay data changes. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Version the save schema and test migrations using representative old files. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -69252,8 +69252,8 @@
   },
   {
     "id": 9894,
-    "question": "A particle system reduces frame rate on low-end devices. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Measure overdraw and emitter cost, then reduce work within the visual budget. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A particle system reduces frame rate on low-end devices. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Measure overdraw and emitter cost, then reduce work within the visual budget. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -69546,8 +69546,8 @@
   },
   {
     "id": 9936,
-    "question": "A difficulty change makes early levels less accessible. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Compare completion by skill group and test a targeted adjustment. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A difficulty change makes early levels less accessible. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Compare completion by skill group and test a targeted adjustment. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -69840,8 +69840,8 @@
   },
   {
     "id": 9978,
-    "question": "A physics update creates inconsistent replay results. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Control nondeterministic inputs and verify fixed-step simulation and event ordering. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A physics update creates inconsistent replay results. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Control nondeterministic inputs and verify fixed-step simulation and event ordering. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Game Developer",
     "difficulty": "Easy"
   },
@@ -70134,8 +70134,8 @@
   },
   {
     "id": 10020,
-    "question": "A dashboard reports an event before its transaction is final. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Distinguish pending, confirmed, and finalized states and reconcile changed history. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A dashboard reports an event before its transaction is final. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Distinguish pending, confirmed, and finalized states and reconcile changed history. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -70428,8 +70428,8 @@
   },
   {
     "id": 10062,
-    "question": "An indexer receives the same event after reconnecting. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Use a stable network, transaction, and event identifier for idempotent indexing. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An indexer receives the same event after reconnecting. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Use a stable network, transaction, and event identifier for idempotent indexing. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -70722,8 +70722,8 @@
   },
   {
     "id": 10104,
-    "question": "An application needs to estimate transaction cost before signing. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Estimate gas from current state, explain uncertainty, and show expected fees clearly. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An application needs to estimate transaction cost before signing. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Estimate gas from current state, explain uncertainty, and show expected fees clearly. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -71016,8 +71016,8 @@
   },
   {
     "id": 10146,
-    "question": "A contract upgrade requires migrating stored application state. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Check storage compatibility, test migration on representative state, and stage release verification. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A contract upgrade requires migrating stored application state. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Check storage compatibility, test migration on representative state, and stage release verification. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -71310,8 +71310,8 @@
   },
   {
     "id": 10188,
-    "question": "An application displays an incorrect token amount. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Apply token decimals consistently and use integer arithmetic for base units. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An application displays an incorrect token amount. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Apply token decimals consistently and use integer arithmetic for base units. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -71604,8 +71604,8 @@
   },
   {
     "id": 10230,
-    "question": "An RPC provider falls behind and serves stale blocks. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Monitor block height and freshness, compare endpoints, and fail over when appropriate. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "An RPC provider falls behind and serves stale blocks. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Monitor block height and freshness, compare endpoints, and fail over when appropriate. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
@@ -71898,8 +71898,8 @@
   },
   {
     "id": 10272,
-    "question": "A deployment process needs independent approvals. What would you do if this happened at the end of your shift?",
-    "correct_answer": "Separate roles, require auditable approvals, and rehearse recovery before release. Stabilize the situation when possible and hand over the evidence, outstanding risk, and next action.",
+    "question": "A deployment process needs independent approvals. What role-specific evidence would you capture to verify this situation before changing anything?",
+    "correct_answer": "Separate roles, require auditable approvals, and rehearse recovery before release. Record a representative example and the relevant baseline so you can compare them after any change.",
     "role": "Blockchain Developer",
     "difficulty": "Easy"
   },
