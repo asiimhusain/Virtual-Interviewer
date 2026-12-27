@@ -169,16 +169,16 @@
         const hue = hues[i % hues.length];
         const x = Math.random() * canvasWidth;
         const y = Math.random() * canvasHeight;
-        const radius = 1.05 + Math.random() * 0.75;
+        const radius = 0.85 + Math.random() * 0.25;
         const speed = 18 + Math.random() * 14;
         const angle = (Math.random() - 0.5) * 1.05;
-        const opacity = 0.22 + Math.random() * 0.18;
+        const opacity = 0.8 + Math.random() * 0.18;
         particles.push({
           x, y, radius,
           velocityX: Math.sin(angle) * speed,
           velocityY: Math.cos(angle) * speed,
-          darkFill: `hsla(${hue}, 78%, 72%, ${opacity})`,
-          lightFill: `hsla(${hue}, 78%, 40%, ${opacity})`,
+          darkFill: `hsla(${hue}, 95%, 65%, ${opacity})`,
+          lightFill: `hsla(${hue}, 95%, 34%, ${opacity})`,
         });
       }
     };
@@ -236,6 +236,7 @@
       syncParticles();
     }, { passive: true });
     document.addEventListener('visibilitychange', syncParticles);
+    if (reducedMotion) document.addEventListener('iv-theme-change', syncParticles);
     new ResizeObserver(syncParticles).observe(particleCanvas);
   }
 

@@ -214,7 +214,7 @@ body.theme-dark .logout-toast-close:focus-visible {
   transform: translate(-50%, -50%) translateY(8px);
   margin: 0;
   font-family: 'Poppins', sans-serif;
-  font-size: clamp(14px, 2.2vw, 22px);
+  font-size: calc(clamp(14px, 2.2vw, 22px) - 9px);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -239,7 +239,7 @@ body.theme-dark .start-subheading {
   position: absolute;
   top: calc(42% + clamp(74px, 6.2vw, 112px));
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(0.81);
   padding: 4px 6px;
   border: none;
   color: #111827;
@@ -286,7 +286,7 @@ body.theme-dark .start-subheading {
 .start-cta:focus-visible {
   color: #1d4ed8;
   background: rgba(148, 163, 184, 0.26);
-  transform: translate(-50%, -50%) translateY(-1px);
+  transform: translate(-50%, -50%) translateY(-1px) scale(0.81);
 }
 
 body.theme-dark .start-cta {
@@ -305,6 +305,8 @@ body.theme-dark .start-heading {
 }
 
 .start-heading-left, .start-heading-right, .start-heading-bar { display:inline-block; will-change:clip-path; transform:translateZ(0); }
+.start-heading-left, .start-heading-right { font-size: calc(1em - 12px); }
+
 /* Override color only for INTERVIEW segment based on theme */
 .start-heading-left { color:#1D4ED8; }
 body.theme-dark .start-heading-left { color:#1D4ED8; }
@@ -425,6 +427,10 @@ body :is(#submit-quiz-btn, #retake-quiz-btn, #submit-btn, #restart-btn).dashboar
   border-radius: 7px;
   color: #111827;
   transition: background-color 160ms ease;
+}
+
+.start-page .start-auth .start-auth-link {
+  transform: scale(0.9);
 }
 
 .start-auth-link::after {
